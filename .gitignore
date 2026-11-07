@@ -1,0 +1,71 @@
+# Unity project: source-controlled folders are Assets, Packages, ProjectSettings
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/[Ss]erverData/
+/UIElementsSchema/
+.utmp/
+
+# IDE & OS generated
+.vs/
+.vscode/.ropeproject/
+.idea/
+.gradle/
+.consulo/
+ExportedObj/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.DotSettings.user
+.DS_Store
+Thumbs.db
+
+# Unity/third-party generated
+/[Aa]ssets/Plugins/Editor/JetBrains*/
+*.blend1
+*.blend1.meta
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+*.log
+/[Aa]ssets/[Ss]ceneDependencyCache*
+/[Aa]ssets/Addressables_Temp*
+/[Aa]ssets/StreamingAssets/aa*
+/[Aa]ssets/AddressableAssetsData/link.xml*
+/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db*
+/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers*
+
+# Build packages and executables
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+
+# Local credentials - keep secrets out of source control
+.env
+.env.*
+!.env.example
+*.p12
+*.keystore
+*.jks
