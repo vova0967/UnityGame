@@ -1,0 +1,26 @@
+# Keep Unity YAML and metadata reviewable in pull requests.
+* text=auto
+*.meta text
+*.unity text
+*.prefab text
+*.asset text
+*.mat text
+*.controller text
+*.overrideController text
+*.anim text
+*.mask text
+*.playable text
+*.asmdef text
+*.asmref text
+*.uxml text
+*.uss text
+*.shader text
+*.cginc text
+*.hlsl text
+*.compute text
+*.cs text
+*.json text
+*.yaml text
+*.yml text
+
+# Large binary assets can be migrated to Git LFS later after checking quotas.
