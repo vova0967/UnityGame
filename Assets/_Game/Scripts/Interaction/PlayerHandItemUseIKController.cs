@@ -198,36 +198,39 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
 
     private void TickUse(float deltaTime)
     {
-        switch (phase)
+        float remaining = Mathf.Max(0f, deltaTime);
+        // Each phase has one successor. Carry the unused part of a long frame
+        // through the sequence, including a zero-length hold.
+        for (int step = 0; step < 5 && IsUsingItem; step++)
         {
-            case UsePhase.MoveToUse:
-                TickMoveToUse(deltaTime);
-                break;
-
-            case UsePhase.ActionIn:
-                TickActionIn(deltaTime);
-                break;
-
-            case UsePhase.ActionHold:
-                TickActionHold(deltaTime);
-                break;
-
-            case UsePhase.ActionOut:
-                TickActionOut(deltaTime);
-                break;
-
-            case UsePhase.ReturnToHold:
-                TickReturnToHold(deltaTime);
+            UsePhase previous = phase;
+            switch (phase)
+            {
+                case UsePhase.MoveToUse:
+                    TickMoveToUse(Advance(ref remaining, activeMotion.moveToUseDuration));
+                    break;
+                case UsePhase.ActionIn:
+                    TickActionIn(Advance(ref remaining, activeMotion.actionInDuration));
+                    break;
+                case UsePhase.ActionHold:
+                    TickActionHold(Advance(ref remaining, activeMotion.actionHoldDuration));
+                    break;
+                case UsePhase.ActionOut:
+                    TickActionOut(Advance(ref remaining, activeMotion.actionOutDuration));
+                    break;
+                case UsePhase.ReturnToHold:
+                    TickReturnToHold(Advance(ref remaining, activeMotion.returnToHoldDuration));
+                    break;
+                default:
+                    return;
+            }
+            if (previous == phase)
                 break;
         }
     }
 
-    private void TickMoveToUse(float deltaTime)
+    private void TickMoveToUse(float t)
     {
-        float t = AdvancePhase(
-            deltaTime,
-            activeMotion.moveToUseDuration);
-
         GetHoldSocketPose(
             out Vector3 fromPosition,
             out Quaternion fromRotation);
@@ -249,12 +252,8 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         }
     }
 
-    private void TickActionIn(float deltaTime)
+    private void TickActionIn(float t)
     {
-        float t = AdvancePhase(
-            deltaTime,
-            activeMotion.actionInDuration);
-
         GetBaseUseSocketPose(
             out Vector3 fromPosition,
             out Quaternion fromRotation);
@@ -276,10 +275,11 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         }
 
         TryConsumeAtActionPeak();
-        BeginPhase(UsePhase.ActionHold);
+        if (phase == UsePhase.ActionIn)
+            BeginPhase(UsePhase.ActionHold);
     }
 
-    private void TickActionHold(float deltaTime)
+    private void TickActionHold(float t)
     {
         GetActionSocketPose(
             out Vector3 position,
@@ -289,29 +289,12 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
             position,
             rotation);
 
-        float duration =
-            Mathf.Max(0f, activeMotion.actionHoldDuration);
-
-        if (duration <= 0f)
-        {
+        if (t >= 1f)
             BeginPhase(UsePhase.ActionOut);
-            return;
-        }
-
-        phaseElapsed += Mathf.Max(0f, deltaTime);
-
-        if (phaseElapsed >= duration)
-        {
-            BeginPhase(UsePhase.ActionOut);
-        }
     }
 
-    private void TickActionOut(float deltaTime)
+    private void TickActionOut(float t)
     {
-        float t = AdvancePhase(
-            deltaTime,
-            activeMotion.actionOutDuration);
-
         GetActionSocketPose(
             out Vector3 fromPosition,
             out Quaternion fromRotation);
@@ -333,12 +316,8 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         }
     }
 
-    private void TickReturnToHold(float deltaTime)
+    private void TickReturnToHold(float t)
     {
-        float t = AdvancePhase(
-            deltaTime,
-            activeMotion.returnToHoldDuration);
-
         GetBaseUseSocketPose(
             out Vector3 fromPosition,
             out Quaternion fromRotation);
@@ -395,20 +374,10 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         consumeAttempted = false;
     }
 
-    private float AdvancePhase(
-        float deltaTime,
-        float duration)
+    private float Advance(ref float remaining, float duration)
     {
-        phaseElapsed += Mathf.Max(0f, deltaTime);
-
-        float raw =
-            phaseElapsed /
-            Mathf.Max(0.01f, duration);
-
-        return Mathf.SmoothStep(
-            0f,
-            1f,
-            Mathf.Clamp01(raw));
+        float t = HandMotion.Step(ref phaseElapsed, ref remaining, Mathf.Max(0f, duration));
+        return Mathf.SmoothStep(0f, 1f, t);
     }
 
     private void BeginPhase(UsePhase newPhase)

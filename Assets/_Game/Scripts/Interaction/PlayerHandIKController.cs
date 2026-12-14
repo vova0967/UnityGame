@@ -109,8 +109,8 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
     private FirstPersonHandController.HandVisualState previousHandState;
 
-    private Vector3 transitionStartPosition;
-    private Quaternion transitionStartRotation;
+    private Vector3 startInCamera;
+    private Quaternion rotationInCamera;
     private float transitionElapsed;
 
     private bool subscribed;
@@ -142,27 +142,28 @@ public sealed class PlayerHandIKController : MonoBehaviour
         EnsureIKTargetOutsideCameraHierarchy();
         Subscribe();
 
-        previousHandState =
-            handController != null
-                ? handController.State
-                : FirstPersonHandController.HandVisualState.Hidden;
-
-        if (handController == null ||
-            handController.State ==
-                FirstPersonHandController.HandVisualState.Hidden)
+        if (handController == null || handController.State == FirstPersonHandController.HandVisualState.Hidden)
         {
+            previousHandState = FirstPersonHandController.HandVisualState.Hidden;
             ResetIKImmediate();
         }
+        // Keep the phase and its elapsed time when re-enabled during a grab or release.
     }
 
     private void OnDisable()
     {
         Unsubscribe();
+        if (handInteractionRig != null)
+            handInteractionRig.weight = 0f;
     }
 
     private void Update()
     {
-        ResolveReferences();
+        if (!IsConfigured || !subscribed)
+        {
+            ResolveReferences();
+            Subscribe();
+        }
 
         if (!IsConfigured)
         {
@@ -170,7 +171,13 @@ public sealed class PlayerHandIKController : MonoBehaviour
         }
 
         DetectHandStateChange();
-        TickIK(Time.deltaTime);
+        float remaining = Time.deltaTime;
+        // A reach can trigger MoveToHold and a release can trigger FadeOut synchronously.
+        IKPhase previous = phase;
+        TickIK(ref remaining);
+        if (remaining > 0f && phase != previous &&
+            (phase == IKPhase.MoveToHold || phase == IKPhase.FadeOut))
+            TickIK(ref remaining);
     }
 
     public void Configure(
@@ -418,6 +425,14 @@ public sealed class PlayerHandIKController : MonoBehaviour
         }
     }
 
+    // Anchors move with the camera. A world-space start would trail behind
+    // the player when walking or rotating during the transfer.
+    private void CaptureStart(Transform source)
+    {
+        startInCamera = transform.InverseTransformPoint(source.position);
+        rotationInCamera = Quaternion.Inverse(transform.rotation) * source.rotation;
+    }
+
     private void BeginReachIK()
     {
         if (!IsConfigured)
@@ -430,15 +445,8 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
         transitionElapsed = 0f;
 
-        transitionStartPosition =
-            rightHandBone.position;
-
-        transitionStartRotation =
-            rightHandBone.rotation;
-
-        rightHandIKTarget.SetPositionAndRotation(
-            transitionStartPosition,
-            transitionStartRotation);
+        CaptureStart(rightHandBone);
+        rightHandIKTarget.SetPositionAndRotation(rightHandBone.position, rightHandBone.rotation);
 
         rightArmIK.weight = 1f;
         handInteractionRig.weight = 0f;
@@ -462,11 +470,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
         transitionElapsed = 0f;
 
-        transitionStartPosition =
-            rightHandIKTarget.position;
-
-        transitionStartRotation =
-            rightHandIKTarget.rotation;
+        CaptureStart(rightHandIKTarget);
     }
 
     private void HandleReachFinished()
@@ -504,11 +508,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
         transitionElapsed = 0f;
 
-        transitionStartPosition =
-            rightHandIKTarget.position;
-
-        transitionStartRotation =
-            rightHandIKTarget.rotation;
+        CaptureStart(rightHandIKTarget);
 
         handInteractionRig.weight = 1f;
     }
@@ -538,7 +538,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
     }
 
     private void TickIK(
-        float deltaTime)
+        ref float deltaTime)
     {
         switch (phase)
         {
@@ -548,7 +548,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
             case IKPhase.ReachToTransfer:
                 TickReachToTransfer(
-                    deltaTime);
+                    ref deltaTime);
                 break;
 
             case IKPhase.WaitingForGrab:
@@ -563,7 +563,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
                     handHoldTarget,
                     grabToHoldDuration,
                     IKPhase.Holding,
-                    deltaTime);
+                    ref deltaTime);
                 break;
 
             case IKPhase.Holding:
@@ -578,7 +578,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
                     handTransferPoint,
                     holdToReleaseDuration,
                     IKPhase.WaitingForRelease,
-                    deltaTime);
+                    ref deltaTime);
                 break;
 
             case IKPhase.WaitingForRelease:
@@ -590,25 +590,15 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
             case IKPhase.FadeOut:
                 TickFadeOut(
-                    deltaTime);
+                    ref deltaTime);
                 break;
         }
     }
 
     private void TickReachToTransfer(
-        float deltaTime)
+        ref float deltaTime)
     {
-        transitionElapsed +=
-            Mathf.Max(
-                0f,
-                deltaTime);
-
-        float t =
-            Mathf.Clamp01(
-                transitionElapsed /
-                Mathf.Max(
-                    0.01f,
-                    reachToTransferDuration));
+        float t = HandMotion.Step(ref transitionElapsed, ref deltaTime, Mathf.Max(0.01f, reachToTransferDuration));
 
         float smooth =
             Mathf.SmoothStep(
@@ -623,13 +613,13 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
         rightHandIKTarget.position =
             Vector3.Lerp(
-                transitionStartPosition,
+                transform.TransformPoint(startInCamera),
                 endPosition,
                 smooth);
 
         rightHandIKTarget.rotation =
             Quaternion.Slerp(
-                transitionStartRotation,
+                transform.rotation * rotationInCamera,
                 endRotation,
                 smooth);
 
@@ -660,19 +650,9 @@ public sealed class PlayerHandIKController : MonoBehaviour
         Transform socketAnchor,
         float duration,
         IKPhase completedPhase,
-        float deltaTime)
+        ref float deltaTime)
     {
-        transitionElapsed +=
-            Mathf.Max(
-                0f,
-                deltaTime);
-
-        float t =
-            Mathf.Clamp01(
-                transitionElapsed /
-                Mathf.Max(
-                    0.01f,
-                    duration));
+        float t = HandMotion.Step(ref transitionElapsed, ref deltaTime, Mathf.Max(0.01f, duration));
 
         float smooth =
             Mathf.SmoothStep(
@@ -687,13 +667,13 @@ public sealed class PlayerHandIKController : MonoBehaviour
 
         rightHandIKTarget.position =
             Vector3.Lerp(
-                transitionStartPosition,
+                transform.TransformPoint(startInCamera),
                 endPosition,
                 smooth);
 
         rightHandIKTarget.rotation =
             Quaternion.Slerp(
-                transitionStartRotation,
+                transform.rotation * rotationInCamera,
                 endRotation,
                 smooth);
 
@@ -736,19 +716,9 @@ public sealed class PlayerHandIKController : MonoBehaviour
     }
 
     private void TickFadeOut(
-        float deltaTime)
+        ref float deltaTime)
     {
-        transitionElapsed +=
-            Mathf.Max(
-                0f,
-                deltaTime);
-
-        float t =
-            Mathf.Clamp01(
-                transitionElapsed /
-                Mathf.Max(
-                    0.01f,
-                    releaseFadeOutDuration));
+        float t = HandMotion.Step(ref transitionElapsed, ref deltaTime, Mathf.Max(0.01f, releaseFadeOutDuration));
 
         SetIKTargetForSocketAnchor(
             handTransferPoint);
@@ -878,35 +848,14 @@ public sealed class PlayerHandIKController : MonoBehaviour
             return;
         }
 
-        Quaternion socketLocalRotation =
-            handItemSocket.parent ==
-                rightHandBone
-                ? handItemSocket.localRotation
-                : Quaternion.Inverse(
-                    rightHandBone.rotation) *
-                  handItemSocket.rotation;
+        Quaternion inverseHand = Quaternion.Inverse(rightHandBone.rotation);
+        Quaternion socketLocalRotation = inverseHand * handItemSocket.rotation;
+        Vector3 offset = HandMotion.Offset(rightHandBone, handItemSocket);
 
-        Vector3 socketLocalPosition =
-            handItemSocket.parent ==
-                rightHandBone
-                ? handItemSocket.localPosition
-                : rightHandBone.InverseTransformPoint(
-                    handItemSocket.position);
-
-        desiredHandRotation =
-            socketWorldRotation *
-            Quaternion.Inverse(
-                socketLocalRotation);
-
-        Vector3 scaledOffset =
-            Vector3.Scale(
-                socketLocalPosition,
-                rightHandBone.lossyScale);
-
-        desiredHandPosition =
-            socketWorldPosition -
-            desiredHandRotation *
-            scaledOffset;
+        desiredHandRotation = followTargetRotation
+            ? socketWorldRotation * Quaternion.Inverse(socketLocalRotation)
+            : rightHandIKTarget.rotation;
+        desiredHandPosition = socketWorldPosition - desiredHandRotation * offset;
     }
 
 #if UNITY_EDITOR

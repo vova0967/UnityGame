@@ -170,9 +170,7 @@ public sealed class NPCHeadLookIK :
             return;
         }
 
-        if (currentWeight <=
-            0.0001f ||
-            lookTarget == null)
+        if (currentWeight <= 0.0001f)
         {
             animator.SetLookAtWeight(
                 0f);
@@ -180,9 +178,9 @@ public sealed class NPCHeadLookIK :
             return;
         }
 
-        currentLookPosition =
-            lookTarget.position +
-            targetWorldOffset;
+        // Retain the last valid world point while fading out a lost target.
+        if (lookTarget != null)
+            currentLookPosition = lookTarget.position + targetWorldOffset;
 
         animator.SetLookAtWeight(
             currentWeight,
@@ -212,8 +210,7 @@ public sealed class NPCHeadLookIK :
         lookEnabled =
             enabled;
 
-        if (!enabled &&
-            lookTarget == null)
+        if (!enabled && lookTarget == null && currentWeight <= 0f)
         {
             currentLookPosition =
                 Vector3.zero;

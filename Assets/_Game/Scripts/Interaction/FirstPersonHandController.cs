@@ -570,19 +570,24 @@ public sealed class FirstPersonHandController : MonoBehaviour
         SetInteractionLayerWeight(0f);
     }
 
+    private PlayerHandIKController ikDriver;
+
     private void TickFallbacks(
         float deltaTime)
     {
-        if (useIKDrivenInteractionEvents ||
-            !useFallbackAnimationEvents)
-        {
+        if (state == HandVisualState.Hidden || state == HandVisualState.Holding)
             return;
-        }
 
-        if (state ==
-                HandVisualState.Hidden ||
-            state ==
-                HandVisualState.Holding)
+        if (useIKDrivenInteractionEvents)
+        {
+            // The intro scenes instantiate this controller without the hand Rig.
+            // Keep the transfer alive if no driver can send its completion events.
+            if (ikDriver == null)
+                TryGetComponent(out ikDriver);
+            if (ikDriver != null && ikDriver.isActiveAndEnabled && ikDriver.IsConfigured)
+                return;
+        }
+        else if (!useFallbackAnimationEvents)
         {
             return;
         }

@@ -22,6 +22,8 @@ public class cameralLoock : MonoBehaviour
         Quaternion.identity;
 
     private bool alcoholVisualOffsetApplied;
+    private Quaternion appliedAlcoholRotation;
+    internal event System.Action BeforeCameraUpdate;
 
     private void Start()
     {
@@ -33,9 +35,11 @@ public class cameralLoock : MonoBehaviour
 
     private void Update()
     {
+        // Remove the outermost visual layer before restoring the camera base pose.
+        BeforeCameraUpdate?.Invoke();
         RemoveAppliedAlcoholVisualOffset();
 
-        if (followHeadRotation || isLocked)
+        if (followHeadRotation || isLocked || Time.deltaTime <= 0f)
         {
             return;
         }
@@ -49,11 +53,14 @@ public class cameralLoock : MonoBehaviour
             return;
         }
 
+        // Mouse axes already report displacement per frame. Preserve the previous
+        // sensitivity at 60 FPS without scaling a second time by frame duration.
+        const float referenceFrame = 1f / 60f;
         float mouseX =
-            Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+            Input.GetAxis("Mouse X") * mouseSensitivity * referenceFrame;
 
         float mouseY =
-            Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+            Input.GetAxis("Mouse Y") * mouseSensitivity * referenceFrame;
 
         xRotation = Mathf.Clamp(xRotation - mouseY, -70f, 78f);
         transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
@@ -89,10 +96,9 @@ public class cameralLoock : MonoBehaviour
 
     public void ClearAlcoholVisualRotationOffset()
     {
-        alcoholVisualRotationOffset =
-            Quaternion.identity;
-
+        BeforeCameraUpdate?.Invoke();
         RemoveAppliedAlcoholVisualOffset();
+        alcoholVisualRotationOffset = Quaternion.identity;
     }
 
     private void ApplyAlcoholVisualOffset()
@@ -112,6 +118,7 @@ public class cameralLoock : MonoBehaviour
             transform.localRotation *
             alcoholVisualRotationOffset;
 
+        appliedAlcoholRotation = alcoholVisualRotationOffset;
         alcoholVisualOffsetApplied = true;
     }
 
@@ -124,8 +131,7 @@ public class cameralLoock : MonoBehaviour
 
         transform.localRotation =
             transform.localRotation *
-            Quaternion.Inverse(
-                alcoholVisualRotationOffset);
+            Quaternion.Inverse(appliedAlcoholRotation);
 
         alcoholVisualOffsetApplied = false;
     }

@@ -111,7 +111,7 @@ public class TestCharecterController : MonoBehaviour
             ? crouchSpeed
             : (wantsToRun ? runSpeed : normalMoveSpeed);
 
-        if (Input.GetButtonDown("Jump") && isGrounded)
+        if (Input.GetButtonDown("Jump") && isGrounded && gravity < 0f && jumpHeight > 0f)
         {
             if (isCrouching)
             {
@@ -127,13 +127,16 @@ public class TestCharecterController : MonoBehaviour
             }
         }
 
-        playerVelocity.y += gravity * Time.deltaTime;
+        // Integrate constant acceleration over the frame, including the jump frame.
+        float dt = Time.deltaTime;
+        float verticalStep = (playerVelocity.y + 0.5f * gravity * dt) * dt;
+        playerVelocity.y += gravity * dt;
 
-        Vector3 finalMovement =
-            move * currentMoveSpeed +
-            Vector3.up * playerVelocity.y;
-
-        controller.Move(finalMovement * Time.deltaTime);
+        CollisionFlags collisions = controller.Move(
+            move * (currentMoveSpeed * dt) + Vector3.up * verticalStep);
+        if ((collisions & CollisionFlags.Above) != 0 && playerVelocity.y > 0f)
+            playerVelocity.y = 0f;
+        isGrounded = controller.isGrounded;
 
         Vector3 horizontalVelocity = controller.velocity;
         horizontalVelocity.y = 0f;
@@ -192,7 +195,7 @@ public class TestCharecterController : MonoBehaviour
     /// </summary>
     public void ExecuteStep()
     {
-        if (!isGrounded || controller.velocity.sqrMagnitude < 0.01f)
+        if (!isGrounded || HorizontalSpeed < 0.1f)
         {
             return;
         }
@@ -210,11 +213,11 @@ public class TestCharecterController : MonoBehaviour
             return;
         }
 
-        if (hit.collider is TerrainCollider)
+        if (hit.collider is TerrainCollider terrainCollider)
         {
             if (terrainChecker != null)
             {
-                int index = terrainChecker.GetActiveTerrainTextureIdx(transform.position);
+                int index = terrainChecker.GetActiveTerrainTextureIdx(hit.point, terrainCollider);
                 PlayRandomClip(GetTerrainClips(index));
             }
 
@@ -245,9 +248,11 @@ public class TestCharecterController : MonoBehaviour
             return;
         }
 
+        AudioClip clip = clips[UnityEngine.Random.Range(0, clips.Length)];
+        if (clip == null) return;
         audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
         audioSource.volume = isCrouching ? 0.4f : 0.8f;
-        audioSource.PlayOneShot(clips[UnityEngine.Random.Range(0, clips.Length)]);
+        audioSource.PlayOneShot(clip);
     }
 
     private AudioClip[] GetTerrainClips(int index)

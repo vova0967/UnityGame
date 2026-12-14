@@ -33,6 +33,9 @@ namespace Game.Player.Survival
         private Quaternion appliedRotationOffset =
             Quaternion.identity;
 
+        private cameralLoock cameraLook;
+        private Transform boundTransform;
+
         private float seedX;
         private float seedY;
         private float seedZ;
@@ -50,7 +53,7 @@ namespace Game.Player.Survival
             PlayerHangoverSystem hangoverSystem,
             Transform cameraEffectTransform)
         {
-            RemoveAppliedOffset();
+            UnbindCamera();
 
             hangover = hangoverSystem;
             effectTransform =
@@ -113,6 +116,15 @@ namespace Game.Player.Survival
 
         private void OnDisable()
         {
+            UnbindCamera();
+        }
+
+        private void UnbindCamera()
+        {
+            if (cameraLook != null)
+                cameraLook.BeforeCameraUpdate -= RemoveAppliedOffset;
+            cameraLook = null;
+            boundTransform = null;
             RemoveAppliedOffset();
         }
 
@@ -186,6 +198,15 @@ namespace Game.Player.Survival
                 if (camera != null)
                     effectTransform =
                         camera.transform;
+            }
+
+            // The camera overwrites its transform in Update / LateUpdate. Removing
+            // last frame's shake after that overwrite would distort the new pose.
+            if (effectTransform != null && boundTransform != effectTransform)
+            {
+                boundTransform = effectTransform;
+                if (effectTransform.TryGetComponent(out cameraLook))
+                    cameraLook.BeforeCameraUpdate += RemoveAppliedOffset;
             }
         }
     }

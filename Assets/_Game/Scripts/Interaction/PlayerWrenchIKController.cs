@@ -197,9 +197,7 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
 
         // Относительный pose рабочего конца ключа относительно HandItemSocket.
         // Он остаётся постоянным, пока ключ удерживается в руке.
-        workPointLocalPosition =
-            socket.InverseTransformPoint(
-                workPoint.position);
+        workPointLocalPosition = HandMotion.Offset(socket, workPoint);
 
         workPointLocalRotation =
             Quaternion.Inverse(
@@ -210,11 +208,8 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
             wrench,
             workPoint);
 
-        startSocketPosition =
-            socket.position;
-
-        startSocketRotation =
-            socket.rotation;
+        startSocketPosition = transform.InverseTransformPoint(socket.position);
+        startSocketRotation = Quaternion.Inverse(transform.rotation) * socket.rotation;
 
         phase = WrenchUsePhase.MoveToBolt;
         phaseElapsed = 0f;
@@ -235,37 +230,38 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
         actionAtTurnPeak = null;
     }
 
-    private void TickUse(
-        float deltaTime)
+    private void TickUse(float deltaTime)
     {
-        switch (phase)
+        float remaining = Mathf.Max(0f, deltaTime);
+        // Each phase has one successor. Carry the unused part of a long frame
+        // through the sequence, including a zero-length hold.
+        for (int step = 0; step < 4 && IsUsingWrench; step++)
         {
-            case WrenchUsePhase.MoveToBolt:
-                TickMoveToBolt(deltaTime);
-                break;
-
-            case WrenchUsePhase.TurnForward:
-                TickTurnForward(deltaTime);
-                break;
-
-            case WrenchUsePhase.TurnBack:
-                TickTurnBack(deltaTime);
-                break;
-
-            case WrenchUsePhase.ReturnToHold:
-                TickReturnToHold(deltaTime);
+            WrenchUsePhase previous = phase;
+            switch (phase)
+            {
+                case WrenchUsePhase.MoveToBolt:
+                    TickMoveToBolt(Advance(ref remaining, moveToBoltDuration));
+                    break;
+                case WrenchUsePhase.TurnForward:
+                    TickTurnForward(Advance(ref remaining, turnForwardDuration));
+                    break;
+                case WrenchUsePhase.TurnBack:
+                    TickTurnBack(Advance(ref remaining, turnBackDuration));
+                    break;
+                case WrenchUsePhase.ReturnToHold:
+                    TickReturnToHold(Advance(ref remaining, returnToHoldDuration));
+                    break;
+                default:
+                    return;
+            }
+            if (previous == phase)
                 break;
         }
     }
 
-    private void TickMoveToBolt(
-        float deltaTime)
+    private void TickMoveToBolt(float t)
     {
-        float t =
-            Advance(
-                deltaTime,
-                moveToBoltDuration);
-
         GetBoltSocketPose(
             0f,
             out Vector3 targetPosition,
@@ -273,11 +269,11 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
 
         ApplySocketPose(
             Vector3.Lerp(
-                startSocketPosition,
+                transform.TransformPoint(startSocketPosition),
                 targetPosition,
                 t),
             Quaternion.Slerp(
-                startSocketRotation,
+                transform.rotation * startSocketRotation,
                 targetRotation,
                 t));
 
@@ -288,14 +284,8 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
         }
     }
 
-    private void TickTurnForward(
-        float deltaTime)
+    private void TickTurnForward(float t)
     {
-        float t =
-            Advance(
-                deltaTime,
-                turnForwardDuration);
-
         float angle =
             Mathf.Lerp(
                 0f,
@@ -317,19 +307,12 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
         }
 
         ApplyActionAtPeak();
-
-        BeginPhase(
-            WrenchUsePhase.TurnBack);
+        if (phase == WrenchUsePhase.TurnForward)
+            BeginPhase(WrenchUsePhase.TurnBack);
     }
 
-    private void TickTurnBack(
-        float deltaTime)
+    private void TickTurnBack(float t)
     {
-        float t =
-            Advance(
-                deltaTime,
-                turnBackDuration);
-
         float angle =
             Mathf.Lerp(
                 wrenchTurnDegrees * direction,
@@ -354,14 +337,8 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
             WrenchUsePhase.ReturnToHold);
     }
 
-    private void TickReturnToHold(
-        float deltaTime)
+    private void TickReturnToHold(float t)
     {
-        float t =
-            Advance(
-                deltaTime,
-                returnToHoldDuration);
-
         GetBoltSocketPose(
             0f,
             out Vector3 fromPosition,
@@ -522,23 +499,7 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
             Quaternion.Inverse(
                 workPointLocalRotation);
 
-        Transform socket =
-            handIKController.HandItemSocket;
-
-        Vector3 socketScale =
-            socket != null
-                ? socket.lossyScale
-                : Vector3.one;
-
-        Vector3 scaledLocalOffset =
-            Vector3.Scale(
-                workPointLocalPosition,
-                socketScale);
-
-        socketPosition =
-            desiredWorkPosition -
-            socketRotation *
-            scaledLocalOffset;
+        socketPosition = desiredWorkPosition - socketRotation * workPointLocalPosition;
     }
 
     private Quaternion CalculateBaseWorkRotation(
@@ -718,26 +679,10 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
                 rotation);
     }
 
-    private float Advance(
-        float deltaTime,
-        float duration)
+    private float Advance(ref float remaining, float duration)
     {
-        phaseElapsed +=
-            Mathf.Max(
-                0f,
-                deltaTime);
-
-        float normalized =
-            Mathf.Clamp01(
-                phaseElapsed /
-                Mathf.Max(
-                    0.01f,
-                    duration));
-
-        return Mathf.SmoothStep(
-            0f,
-            1f,
-            normalized);
+        float t = HandMotion.Step(ref phaseElapsed, ref remaining, Mathf.Max(0f, duration));
+        return Mathf.SmoothStep(0f, 1f, t);
     }
 
     private void BeginPhase(
