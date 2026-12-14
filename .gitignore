@@ -69,3 +69,7 @@ mono_crash.*
 *.p12
 *.keystore
 *.jks
+*.wav
+*.WAV
+*.wav.meta
+*.WAV.meta

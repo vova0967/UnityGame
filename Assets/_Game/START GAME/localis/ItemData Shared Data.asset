@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: ItemData Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: ItemData
+  m_TableCollectionNameGuidString: f7dd7f39bde13b44ebcc4dc3f48edde4
+  m_Entries:
+  - m_Id: 38127255552
+    m_Key: letter_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 357175377920
+    m_Key: door_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3225433391104
+    m_Key: Bagage_01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3291237826560
+    m_Key: Bagage_02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3295864143872
+    m_Key: Bagage_03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3298653356032
+    m_Key: Bagage_04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10259377668096
+    m_Key: Bagage_05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34524729537708032
+    m_Key: wrench_13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35248990023827456
+    m_Key: _beer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35251250317475840
+    m_Key: _sosage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36231753459810304
+    m_Key: _cucumber
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2646161123183427775
+  references:
+    version: 2
+    RefIds:
+    - rid: 2646161123183427775
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1782391907676

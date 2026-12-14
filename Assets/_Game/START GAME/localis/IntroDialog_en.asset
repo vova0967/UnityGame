@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: IntroDialog_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: a244a4f0ab1a04b45b402eb9f5e8f47c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 78279327744
+    m_Localized: Finally done writing this code, time to test it out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 744338997248
+    m_Localized: I'm sick of you! You lazy bum, go to bed. You're 30 years old and completely useless.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13514270818304
+    m_Localized: Holy crap! It crashed again!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16096783482880
+    m_Localized: "I\u2019m messing around with stupid stuff. Who plays pixelated cube games in the 21st century anyway?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17330613501952
+    m_Localized: '"No job, no wife, no kids. I''m just leeching off my mom. Tomorrow, I''m deleting the whole project and getting a real job!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95355707310080
+    m_Localized: Man, I hit my head so hard, and it hurts like hell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97385674948608
+    m_Localized: "What's this letter, and what is it doing here? Mom must\u2019ve brought it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 299829470150656
+    m_Localized: "Dear Grandson! Your grandmother and I have decided to move to warmer climes, leaving all our belongings and the house to you. I know you've been having trouble with work and are still living with your mother. This is your chance to start an independent life. Come to the countryside as soon as you can, before the local kids steal everything. There\u2019s a surprise waiting for you in the garage\u2014my legacy to you. Don't miss your chance. P.S. The moonshine still is over at the neighbor\u2019s\u2014grab it if you want. Your grandma forbade me from touching it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 303062942990336
+    m_Localized: "E \u2014 close letter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309448875687936
+    m_Localized: "\"Well, here\u2019s my chance to move from one shithole to another! Time to pack my bags.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 315784812281856
+    m_Localized: I haven't even packed my bags yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32336499648217088
+    m_Localized: Sosages
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

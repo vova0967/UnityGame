@@ -1,0 +1,6619 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8496753638735843671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7802017810984736274}
+  - component: {fileID: 1913027915598863343}
+  m_Layer: 0
+  m_Name: ERSideObjectsLog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7802017810984736274
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8496753638735843671}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1913027915598863343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8496753638735843671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 353395545, guid: f56d46228aee4734f9114056c53bb57e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EasyRoads3Dv3.dll::EasyRoads3Dv3.ERSideObjectLog
+  QOQDQOOQDDQOOQ:
+  - version: 2.0.0
+    name: Bridge
+    id: 1575640414.1523824
+    timestamp: 1661866322.0322833
+    objectType: 2
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 1000
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 1
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 0
+    yPosition: -0.01
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 100000, guid: 4a902bc400f0ea849b43f1f27539e776, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 100000, guid: 803e035723d7d6d4e8a4c3bde0b5ffbb, type: 3}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 7.905511, y: 1.3188846}
+    boxOffset: {x: -0.00053977966, y: 0.14052486}
+    includeStartSegment: 1
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 1
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 1
+    xOffset: 3.4524214
+    startOffset: 0.4595058
+    endOffset: 0.4592874
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 2.8951545
+    middleZDistance: 1.9765747
+    startZDistance: 2.4360805
+    endZDistance: 2.4356487
+    minStartZ: 0
+    maxStartZ: 2.4360805
+    minMiddleZ: 0.4595058
+    maxMiddleZ: 2.4360805
+    minEndZ: 0.4595058
+    maxEndZ: 2.8951545
+    smoothStart: 1
+    smoothMiddle: 1
+    smoothEnd: 1
+    targetObject: {fileID: 0}
+    bridgeObject: 1
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 3
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 6
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 0
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 40
+    heightMaxStartThreshold: 3
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 10
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 0
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 1000
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: -3.9532952
+    x2: 3.952216
+    xf1: -3.9532952
+    xf2: 3.952216
+    xf1Total: -3.9532952
+    xf2Total: 3.952216
+    y1: 0.8499672
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Bridge Dual Sided
+    id: 1720110910.9483602
+    timestamp: 1720715672.590567
+    objectType: 1
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 3
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList:
+    - {x: 1, y: -1}
+    - {x: 0.5, y: -0.75}
+    - {x: 0, y: -0.75}
+    - {x: -0.25, y: -0.35}
+    - {x: -0.25, y: 0.55}
+    - {x: 0.25, y: 0.55}
+    - {x: 0.25, y: -0.025}
+    - {x: 0.5, y: -0.025}
+    uvs:
+    - 0
+    - 0.1452827
+    - 0.2752275
+    - 0.39781713
+    - 0.6317178
+    - 0.7616626
+    - 0.91109914
+    - 1
+    uvDistances:
+    - 0
+    - 0.14884432
+    - 0.2819747
+    - 0.40756968
+    - 0.6472044
+    - 0.78033483
+    - 0.9334348
+    - 1
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 3.755716
+    snapList: 0000000000000000y
+    snapWeightList:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    colorList:
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 1
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 0}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 2100000, guid: 0c239f6780a068046bda94772663724d, type: 2}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 3
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 1
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 1
+    castShadows: 1
+    scaleToRoad: 1
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 3
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 6
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 1
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 40
+    heightMaxStartThreshold: 3
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored:
+    - {x: -0.5, y: -0.025}
+    - {x: -0.25, y: -0.025}
+    - {x: -0.25, y: 0.55}
+    - {x: 0.25, y: 0.55}
+    - {x: 0.25, y: -0.35}
+    - {x: -0, y: -0.75}
+    - {x: -0.5, y: -0.75}
+    - {x: -1, y: -1}
+    uvsMirrored:
+    - 1
+    - 0.91109914
+    - 0.7616626
+    - 0.6317178
+    - 0.39781713
+    - 0.2752275
+    - 0.1452827
+    - 0
+    snapWeightListMirrored:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    colorListMirrored:
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 1
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 0000000001010000y
+    hardEdgeMirrored: 0000010100000000y
+    hardEdgePadding: 0
+    startEndCaps: 1
+    endCapUVs:
+    - {x: 1.0483872, y: 0}
+    - {x: 0.7258065, y: 0.16129033}
+    - {x: 0.4032258, y: 0.16129033}
+    - {x: 0.24193549, y: 0.41935486}
+    - {x: 0.24193549, y: 1}
+    - {x: 0.5645161, y: 1}
+    - {x: 0.5645161, y: 0.62903225}
+    - {x: 0.7258065, y: 0.62903225}
+    startCapUVs:
+    - {x: 1.0483872, y: 0}
+    - {x: 0.7258065, y: 0.16129033}
+    - {x: 0.4032258, y: 0.16129033}
+    - {x: 0.24193549, y: 0.41935486}
+    - {x: 0.24193549, y: 1}
+    - {x: 0.5645161, y: 1}
+    - {x: 0.5645161, y: 0.62903225}
+    - {x: 0.7258065, y: 0.62903225}
+    startCapTris: 040000000600000003000000050000000600000004000000020000000600000001000000030000000600000002000000010000000700000000000000060000000700000001000000i
+    startCapTrisMirrored: 020000000300000001000000030000000400000001000000040000000500000001000000010000000600000000000000050000000600000001000000060000000700000000000000i
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds:
+    - soid: 1720715623.70487
+      offset: 0
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: -0.25
+    x2: 1
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 1
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 1
+    dualSidedMaterial: {fileID: 2100000, guid: 0c239f6780a068046bda94772663724d, type: 2}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Bridge Pillar
+    id: 1720715623.70487
+    timestamp: 1720715656.4353726
+    objectType: 0
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 20
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 1
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 1
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 0
+    yPosition: -0.5
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 100000, guid: 803e035723d7d6d4e8a4c3bde0b5ffbb, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 20
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 1
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 3
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 0
+    heightThreshold: 10
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 1
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 1
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: 0
+    x2: 0
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: 0
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Concrete Tunnel
+    id: 1588326302.398679
+    timestamp: 1661866239.2019293
+    objectType: 2
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 10
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 1
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 0
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 3870478772293087985, guid: 3f003b586a9557d4f928d66673f6b006, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 21.300001, y: 10.724507}
+    boxOffset: {x: 0, y: 5.3409114}
+    includeStartSegment: 1
+    startSegmentOffset: 0
+    includeStartEdgeTris: 1
+    includeEndSegment: 1
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 8.570005
+    endOffset: 8.69968
+    defaultStartOffset: 0
+    defaultEndOffset: 1
+    segmentOffset: 0
+    totalZDistance: 15.425262
+    middleZDistance: 4.921223
+    startZDistance: 7.2783813
+    endZDistance: 7.279574
+    minStartZ: -7.716422
+    maxStartZ: -0.43804082
+    minMiddleZ: -2.46441
+    maxMiddleZ: 2.456813
+    minEndZ: 0.429266
+    maxEndZ: 7.70884
+    smoothStart: 1
+    smoothMiddle: 1
+    smoothEnd: 1
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 1
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 3
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 6
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 1
+    cutHoles: 1
+    innerStartOffset: 3
+    innerEndOffset: 3
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 1
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 1
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 1.5
+    geoEndOffset: 1.5
+    strictRules: 0
+    startOverlapOffset: 2.0263693
+    endOverlapOffset: 2.0275471
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 1
+    startSection: 1
+    endSection: 1
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 1000
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 7.2783813
+    endBoundsZ: 7.279575
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: -4.116949
+    x2: 4.1195054
+    xf1: -4.5739617
+    xf2: 4.5739617
+    xf1Total: -10.650001
+    xf2Total: 10.650001
+    y1: 4.469566
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Construction Fence
+    id: 1650374568.9218128
+    timestamp: 1661866260.1163344
+    objectType: 0
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 3.82
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 1
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 1
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 0
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 5406775657828627869, guid: 3fbfccca88933c547881c68e92545558, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 100000, guid: 8e6ff0c75fc51004598d5bd49fd49bdf, type: 3}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 3.82
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 1
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 1
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 0
+    heightThreshold: 10
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 1
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: 0
+    x2: 0
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 1
+    connectorEndOffset: {x: 0, y: 0, z: -3.8480225}
+    minBaseRotation: -30
+    maxBaseRotation: 30
+    baseChildIndex: 0
+    baseConnectorIndex: 2
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Guard Rail
+    id: 1575579583.384351
+    timestamp: 1693639851.7056446
+    objectType: 2
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 10
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 3
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: -0.5
+    xPosition2: 0
+    relativeTo: 1
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 1
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 193184, guid: f3b720417aa57db4886e681ef5f9a0c7, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0.10566001, y: 0.823075}
+    boxOffset: {x: -0.0038475022, y: 0.14146748}
+    includeStartSegment: 1
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 1
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 1.012275
+    endOffset: 1.04669
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 4.058963
+    middleZDistance: 2
+    startZDistance: 3.012275
+    endZDistance: 3.0466878
+    minStartZ: 0
+    maxStartZ: 3.012275
+    minMiddleZ: 1.012275
+    maxMiddleZ: 3.012275
+    minEndZ: 1.012275
+    maxEndZ: 4.058963
+    smoothStart: 1
+    smoothMiddle: 1
+    smoothEnd: 1
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 21.235954
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 11.797753
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 0
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 2
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 0
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 5
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 15
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 1
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 1000
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: -0.0566775
+    x2: 0.0489825
+    xf1: -0.0566775
+    xf2: 0.0489825
+    xf1Total: -0.0566775
+    xf2Total: 0.0489825
+    y1: 0.60035753
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 1
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Median Island Grey - White
+    id: 1773682995.70781
+    timestamp: 1779807817.9743588
+    objectType: 1
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 2
+    uvx: 0.1
+    uvy: 0.05
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList:
+    - {x: 0, y: 0}
+    - {x: 0, y: 0.05}
+    - {x: 0.1, y: 0.125}
+    - {x: 0.125, y: 0.125}
+    uvs:
+    - 0
+    - 0.028806323
+    - 0.07888858
+    - 0.09210824
+    uvDistances:
+    - 0
+    - 0.25000003
+    - 0.87500006
+    - 1
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0.19999999
+    snapList: 00000000y
+    snapWeightList:
+    - 0
+    - 0
+    - 0
+    - 0
+    colorList:
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 3
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 1
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 1
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 1
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 0}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 919132149155446097, guid: 6f6a103df5dca0f4e8d10e366e4287f6, type: 3}
+    material: {fileID: 2100000, guid: a64bab419419bb742bcc6e9e22d6b836, type: 2}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 2
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 1
+    castShadows: 1
+    scaleToRoad: 1
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 7
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 10
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 1
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored:
+    - {x: -0.125, y: 0.125}
+    - {x: -0.1, y: 0.125}
+    - {x: -0, y: 0.05}
+    - {x: -0, y: 0}
+    uvsMirrored:
+    - 0.09210824
+    - 0.07888858
+    - 0.028806323
+    - 0
+    snapWeightListMirrored:
+    - 0
+    - 0
+    - 0
+    - 0
+    colorListMirrored:
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 1
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 00000000y
+    hardEdgeMirrored: 00000000y
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: 0
+    x2: 0.125
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 1
+    dualSidedMaterial: {fileID: 2100000, guid: 17ab3d38baae54548926f805e67f1949, type: 2}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 1
+    medianCornerSegments: 4
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0.5
+    medianCornerRadiusAtCrosswalk: 0.25
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0.25
+  - version: 2.0.0
+    name: Retaining Wall
+    id: 1575578322.5231967
+    timestamp: 1780579425.1006727
+    objectType: 1
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 2
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList:
+    - {x: -3, y: -0.012850717}
+    - {x: 0, y: -0.01}
+    - {x: 1, y: 0}
+    - {x: 1.1703753, y: -4.972035}
+    - {x: 1.3568078, y: -10}
+    uvs:
+    - 0
+    - 0.21418753
+    - 0.28558692
+    - 0.6407777
+    - 1
+    uvDistances:
+    - 0
+    - 0.21418753
+    - 0.28558692
+    - 0.6407777
+    - 1
+    clampUVs: 0
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 14.006424
+    snapList: 0000000000y
+    snapWeightList:
+    - 0
+    - 0
+    - 0
+    - 0.5
+    - 0
+    colorList:
+    - {r: 1, g: 1, b: 1, a: 0}
+    - {r: 1, g: 1, b: 1, a: 0}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 2
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 1
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 0}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 2100000, guid: 6e785ed7d39e9e5458c87ab03641fc50, type: 2}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 2
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 1
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 2
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 3
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 0
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 10
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 1
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored:
+    - {x: -1.3568078, y: -10}
+    - {x: -1.1703753, y: -4.972035}
+    - {x: -1, y: 0}
+    - {x: -0, y: -0.01}
+    - {x: 3, y: -0.012850717}
+    uvsMirrored:
+    - 1
+    - 0.6407777
+    - 0.28558692
+    - 0.21418753
+    - 0
+    snapWeightListMirrored:
+    - 0
+    - 0.5
+    - 0
+    - 0
+    - 0
+    colorListMirrored:
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 0}
+    - {r: 1, g: 1, b: 1, a: 0}
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 000001010000y
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: 0
+    x2: 0
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Rock Tunnel
+    id: 1575646819.2434592
+    timestamp: 1661866242.1610441
+    objectType: 2
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 10
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 1
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 0
+    xPosition2: 0
+    relativeTo: 0
+    yPosition: 0
+    yRotation: 0
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 6004748210175142608, guid: c965af41fa10d59409d7230b32b53164, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 23.735367, y: 9.552202}
+    boxOffset: {x: 0.000054225326, y: 0.03927357}
+    includeStartSegment: 1
+    startSegmentOffset: 0
+    includeStartEdgeTris: 1
+    includeEndSegment: 1
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 8.570005
+    endOffset: 8.69968
+    defaultStartOffset: 0
+    defaultEndOffset: 1
+    segmentOffset: 0
+    totalZDistance: 25.837688
+    middleZDistance: 8.568003
+    startZDistance: 17.138008
+    endZDistance: 17.267683
+    minStartZ: 0
+    maxStartZ: 17.138008
+    minMiddleZ: 8.570005
+    maxMiddleZ: 17.138008
+    minEndZ: 8.570005
+    maxEndZ: 25.837688
+    smoothStart: 1
+    smoothMiddle: 1
+    smoothEnd: 1
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 1
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 3
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 6
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 0.45
+    cutHoles: 1
+    innerStartOffset: 1
+    innerEndOffset: 1
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 10
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 1
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 1
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 2
+    geoEndOffset: 2
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 1000
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: -3.83588
+    x2: 3.8489704
+    xf1: -5.82097
+    xf2: 5.819678
+    xf1Total: -11.86226
+    xf2Total: 11.873106
+    y1: 4.225268
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  - version: 2.0.0
+    name: Sharp Turn Sign
+    id: 1575580284.127595
+    timestamp: 1661866248.727977
+    objectType: 0
+    gameobjectGUID: 
+    textureGUID: 
+    m_distance: 10
+    uvx: 0.1
+    uvy: 1
+    position: 0
+    splinePosition: 0
+    selectedRotation: 0
+    randomYAxisMinRotation: 0
+    randomYAxisMaxRotation: 0
+    nodeList: []
+    uvs: []
+    uvDistances: []
+    clampUVs: 1
+    clampUVY: 1
+    clampUVYValue: 1
+    terrainUVs: 0
+    reverseUVs: 0
+    totalDistance: 0
+    snapList: 
+    snapWeightList: []
+    colorList: []
+    gameobjectStartGUID: 
+    gameobjectEndGUID: 
+    align: 0
+    alignPoint: 0
+    weld: 1
+    combine: 0
+    combineInstantiated: 1
+    markerActive: 0
+    uvType: 0
+    uv: 1
+    randomObjects: 0
+    forwardStartOffset: 0
+    sidewaysOffset: 0
+    density: 0
+    goPath: 
+    startPath: 
+    endPath: 
+    texturePath: 
+    terrainTree: 0
+    minScale: 1
+    maxScale: 1
+    childOrderActive: 0
+    childOrder: 0
+    meshBoundsAlignment: 0
+    xPosition: 1.5
+    xPosition2: 0
+    relativeTo: 2
+    yPosition: -0.25
+    yRotation: 215
+    oldSidwaysDistance: 0
+    sidewaysDistanceUpdate: 0
+    uvYRound: 0
+    adjustUV: 1
+    collider: 0
+    boxcollider: 0
+    tangents: 0
+    sourceObject: {fileID: 7624678324428107026, guid: 6da5d7e42a9f48e4c9508788c872eab5, type: 3}
+    flipMesh: 0
+    startObject: {fileID: 0}
+    endObject: {fileID: 0}
+    connectionObject: {fileID: 0}
+    crosswalkConnectionObject: {fileID: 0}
+    material: {fileID: 0}
+    physicMaterial: {fileID: 0}
+    meshObjects: []
+    boxSize: {x: 0, y: 0}
+    boxOffset: {x: 0, y: 0}
+    includeStartSegment: 0
+    startSegmentOffset: 0
+    includeStartEdgeTris: 0
+    includeEndSegment: 0
+    endSegmentOffset: 0
+    includeEndEdgeTris: 0
+    adjustToRoadWidth: 0
+    xOffset: 0
+    startOffset: 0
+    endOffset: 0
+    defaultStartOffset: 0
+    defaultEndOffset: 0
+    segmentOffset: 0
+    totalZDistance: 0
+    middleZDistance: 10
+    startZDistance: 0
+    endZDistance: 0
+    minStartZ: 10000
+    maxStartZ: -10000
+    minMiddleZ: 10000
+    maxMiddleZ: -10000
+    minEndZ: 10000
+    maxEndZ: -10000
+    smoothStart: 0
+    smoothMiddle: 0
+    smoothEnd: 0
+    targetObject: {fileID: 0}
+    bridgeObject: 0
+    tunnelObject: 0
+    snapToTerrain: 0
+    layer: 0
+    deformationObject: 0
+    isStatic: 0
+    castShadows: 1
+    scaleToRoad: 0
+    splitInBatches: 0
+    randomRotation: {x: 0, y: 0, z: 0}
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    randomXPosition: 0
+    randomMinXPosition: 0
+    randomMaxXPosition: 0
+    minRandomXPositionDistance: 0
+    maxRandomXPositionDistance: 0
+    boxColliderScale: {x: 1, y: 1, z: 1}
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    bridgeHeight: 5
+    markerSplineController: 2
+    bridgeLength: 20
+    deformationOffset: 0
+    markerIndent: 0
+    markerSurrounding: 0
+    indentController: 0
+    excludeTerrainSplats: 0
+    scale: {x: 1, y: 1, z: 1}
+    indentExt: 0
+    category: 4
+    densityMap: {fileID: 0}
+    densitySize: 50
+    densitySize2: 50
+    densityStrength: 0.5
+    densityStrength2: 0.5
+    terrainNormal: 0
+    terrainNormal2: 1
+    childObjects: []
+    autoGenerate: 1
+    heightThreshold: 10
+    autogenerateStartOffset: 0
+    autogenerateEndOffset: 0
+    snapIndents: 0
+    snapIndentWidth: 0
+    cutHoles: 1
+    innerStartOffset: 0
+    innerEndOffset: 0
+    ignoredForRetainingWalls: 0
+    heightMaxThreshold: 100
+    heightMaxStartThreshold: 1
+    heightMaxEndThreshold: 1
+    xThresholdDistance: 5
+    angleThreshold: 20
+    connectionRatio: 1
+    retainingWall: 0
+    surroundingControl: 0
+    indentControl: 0
+    nodeListMirrored: []
+    uvsMirrored: []
+    snapWeightListMirrored: []
+    colorListMirrored: []
+    uv4walls: 0
+    hasVertexColors: 0
+    deformationOffsetForward: 0
+    deformationOffsetSideways: 0
+    connectionObjectRotation: 0
+    subMesh: 0
+    acceptBarriers: 1
+    activeOnBridges: 1
+    dualSided: 0
+    mirrorType: 0
+    snapVertexColors: 0
+    minSnapRange: 0
+    maxSnapRange: 0
+    clampUV4: 0
+    geoStartOffset: 0
+    geoEndOffset: 0
+    strictRules: 0
+    startOverlapOffset: 0
+    endOverlapOffset: 0
+    lodLevels: 0
+    hardEdge: 
+    hardEdgeMirrored: 
+    hardEdgePadding: 0
+    startEndCaps: 0
+    endCapUVs: []
+    startCapUVs: []
+    startCapTris: 
+    startCapTrisMirrored: 
+    startCapUVOffset: {x: 0.5, y: 0.5}
+    endCapUVOffset: {x: 0.5, y: 0.5}
+    startCapUVScale: 1
+    endCapUVScale: 1
+    startCapUVRotation: 0
+    endCapUVRotation: 0
+    namedChilds: 0
+    startSection: 0
+    endSection: 0
+    stepDown: 0
+    stepUp: 0
+    stepDistance: 0
+    startDirZOffset: 0
+    endDirZOffset: 0
+    buildOtherSideObject1: 0
+    defaultOtherSoId1: 0
+    buildOtherSideObject2: 0
+    defaultOtherSoId2: 0
+    buildOtherSideObjects: []
+    averageDistance: 1
+    randomUVx: 0
+    isUsedAsChild: 0
+    relativeToCenter: 0
+    shapeWeightsRelativeX: 0
+    easeInOutDistanceTerrainSnap: 0
+    startBoundsZ: 0
+    endBoundsZ: 0
+    buildOtherSideObjectChilds: []
+    minSectionLength: 50
+    maxSlope: 45
+    tag: Untagged
+    selectedTag: 0
+    doubleSidedBendFlag: 0
+    recalculateNormals: 0
+    x1: 0
+    x2: 0
+    xf1: 0
+    xf2: 0
+    xf1Total: 0
+    xf2Total: 0
+    y1: 0
+    baseControllerFlag: 0
+    connectorEndOffset: {x: 0, y: 0, z: 0}
+    minBaseRotation: 0
+    maxBaseRotation: 0
+    baseChildIndex: -1
+    baseConnectorIndex: -1
+    continueOnConnections: 0
+    ignoreOffsetsOnConnections: 0
+    triangulateDualSided: 0
+    dualSidedMaterial: {fileID: 0}
+    dualSidedMaterialTiling: 1
+    middleVariations: 0
+    medianIsland: 0
+    medianCornerSegments: 5
+    minMedianCornerRadius: 0
+    defaultMedianCornerRadius: 0
+    medianCornerRadiusAtCrosswalk: 0
+    squareMedianCorners: 0
+    medianCrosswalkOverlap: 0
+  ints: 
+  roadPresets:
+  - roadTypeName: Default Road
+    id: 1
+    timestamp: 1744738537.234925
+    roadWidth: 6
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 1
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -3, y: 0}
+      - {x: -2.2222884, y: 0}
+      - {x: 2.2222884, y: 0}
+      - {x: 3, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: 1.444545, y: 0, z: 2.6293135}
+      - {x: 1.0700653, y: 0, z: 1.9476976}
+      - {x: -1.0700653, y: 0, z: -1.9476976}
+      - {x: -1.444545, y: 0, z: -2.6293135}
+      lanes:
+      - position: -0.40889278
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 5
+        laneIndex: 0
+      - position: 0.3937152
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 5
+        laneIndex: 0
+      leftLanes: 1
+      rightLanes: 1
+      symmetrical: 1
+      leftSidewalkOffset: 0.075
+      rightSidewalkOffset: 0.075
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: 0
+      outerOuterLaneMarkingRightIndex: 0
+      selectedNode: 1
+      selectedLaneNode: 1
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -3, y: 0}
+    - {x: 3, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -3, y: 0}
+    - {x: -2.2222884, y: 0}
+    - {x: 2.2222884, y: 0}
+    - {x: 3, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.1296186
+    - 0.87038136
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 0000y
+    roadShapeVecsString: 
+    defaultSidewalk: 1604416058.1460376
+    sidewalks: 0
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 1
+    crosswalkIntervals: 100
+    crosswalksIntersections: 1
+    crosswalkPrefab: {fileID: 1123744010239731021, guid: 6307873ee4a919f418c28bcf7527f62e, type: 3}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: 45f1851d1d57d3b44a38902b7022ecf1, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: 4308cc0c726f3d24598ed3597cd790d3, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 0
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 0
+    splatOpacity: 0
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 0
+    maxTerrainHeightDistance: 0
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    vegetationStudioMaskLineActive: 0
+    vegetationStudioGrassPerimeter: 0
+    vegetationStudioPlantPerimeter: 0
+    vegetationStudioTreePerimeter: 0
+    vegetationStudioObjectPerimeter: 0
+    vegetationStudioLargeObjectPerimeter: 0
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    decalClassPresets:
+    - id: 154455470
+      type: 1
+      name: Lane Marking Direction -  Straight
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.22124797, y: 0.99217504}
+      uvRightBottom: {x: 0.30597672, y: 0.68292403}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 0
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 845625430
+      type: 1
+      name: Lane Marking Direction - Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.694897, y: 0.99055785}
+      uvRightBottom: {x: 0.77771544, y: 0.6834395}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 1
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 79908909
+      type: 1
+      name: Lane Marking Direction - Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.7798489, y: 0.9914726}
+      uvRightBottom: {x: 0.8641218, y: 0.68169975}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 2
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 10934821
+      type: 1
+      name: Lane Marking Direction - Straight Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.10876939, y: 0.99184936}
+      uvRightBottom: {x: 0.2215294, y: 0.68175924}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 3
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 61456463
+      type: 1
+      name: Lane Marking Direction - Straight Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.3057337, y: 0.9922044}
+      uvRightBottom: {x: 0.41716084, y: 0.68237257}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 4
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 903259351
+      type: 1
+      name: Lane Marking Direction - Left Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.41637316, y: 0.9905763}
+      uvRightBottom: {x: 0.5539557, y: 0.68338937}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 5
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 865224937
+      type: 1
+      name: Lane Marking Direction - All Directions
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.5533999, y: 0.9909837}
+      uvRightBottom: {x: 0.69248766, y: 0.6834123}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 6
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 819934291
+      type: 3
+      name: Default Road One Way  - No Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 1
+      heightOffset: 0.003
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.8604928, y: 1}
+      uvRightBottom: {x: 1, y: 0}
+      width: 0.83704305
+      length: 5
+      xOffset: 0.39
+      startOffset: -0.51
+      endOffset: -0.21
+      uvBreakPoints:
+      - {x: 0, y: 0.2522}
+      - {x: 0, y: 0.35840002}
+      - {x: 0, y: 0.46460003}
+      - {x: 0, y: 0.5708}
+      - {x: 0, y: 0.67700005}
+      - {x: 0, y: 0.7832}
+      distances:
+      - 1.261
+      - 1.792
+      - 2.3230002
+      - 2.854
+      - 3.3850002
+      - 3.9160001
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0.41852152, y: 0.003}
+      - {x: -0.3591901, y: 0.003}
+      - {x: 0.41852152, y: 0.003}
+      shapeUVs:
+      - 0.8604928
+      - 0.8703814
+      - 1
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 0
+    fixedDistance: 0
+    connectionAngle: 0
+    connectionRadius: 0
+    oneWay: 0
+    cornerRadiusMainRoad: 3
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.1
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 0, g: 0, b: 0, a: 0}
+    trafficPosts:
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    activeTrafficPostIndex: 0
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 0
+    synchRoadWidth: 0
+    totalLanes: 0
+    laneWidth: 0
+    shoulderWidthLeft: 0
+    shoulderWidthRight: 0
+    leftLineMarkingWidth: 0
+    rightLineMarkingWidth: 0
+    leftLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    rightLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 0
+    rightLineMarkingSize: 0
+    leftLineMarkingInterval: 0
+    rightLineMarkingInterval: 0
+    laneMarkingStyle: 0
+    LaneMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    laneMarkingWidth: 0
+    laneMarkingSize: 0
+    laneMarkingInterval: 0
+    medianIsland: 0
+    medianWidth: 0
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 0
+    medianLineMarkingWidth: 0
+    medianLineMarkingSize: 0
+    medianLineMarkingInterval: 0
+    medianLineMarkingSpace: 0
+    medianLeftLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    medianRightLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 0}
+    baseTextureSize: 0
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 0}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 0}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 0
+    linesNormalMapBlend: 0
+    normalMapScale: 0
+    metallicScale: 0
+    smoothnessScale: 0
+    aoScale: 0
+    lineMaskQuality: 0
+    dynMapsUpdated: 0
+    roadEdgeMapping: 0
+    baseUVs: []
+    leftEdgeUVs: []
+    leftEdgeWidth: 0
+    rightEdgeUVs: []
+    rightEdgeWidth: 0
+    laneNoiseControl: 0
+    mirrorLaneNoiseOnShoulder: 0
+    noiseMaps: []
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 0
+    bakeLinePBR: 0
+    shoulderOffset: 0
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 0
+  - roadTypeName: Road Type 2
+    id: 1782499636.0144448
+    timestamp: 1782499636.0144448
+    roadWidth: 6
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 1
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0.5
+    roadShapeDataActive: 0
+    roadShapeData:
+      nodes:
+      - {x: -3, y: 0}
+      - {x: 3, y: 0}
+      hardEdge: 0000y
+      priorityNodeIndexLeft: 0
+      priorityNodeIndexRight: 1
+      nodesV3: []
+      lanes:
+      - position: -0.5
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      - position: 0.5
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      leftLanes: -1
+      rightLanes: -1
+      symmetrical: 1
+      leftSidewalkOffset: 0
+      rightSidewalkOffset: 0
+      outerLaneMarkingLeftIndex: -1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: -1
+      outerOuterLaneMarkingLeftIndex: -1
+      outerOuterLaneMarkingRightIndex: -1
+      selectedNode: 0
+      selectedLaneNode: 0
+      isSymmetrical: 0
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -3, y: 0}
+    - {x: 3, y: 0}
+    roadShapeExt: []
+    roadShapeExt2: []
+    doConnectionTri: 
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2: []
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 
+    roadShapeVecsString: 
+    defaultSidewalk: 0
+    sidewalks: 0
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 0
+    crosswalkIntervals: 100
+    crosswalksIntersections: 0
+    crosswalkPrefab: {fileID: 0}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: f182e2714eb8a714a99ed091081ce16c, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 0}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog: []
+    layer: 0
+    isStatic: 1
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 1
+    splatOpacity: 1
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 5
+    maxTerrainHeightDistance: 15
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: -0.02
+    randomMaxYPosition: 0.02
+    minRandomYPositionDistance: 15
+    maxRandomYPositionDistance: 35
+    randomMinRotation: -1
+    randomMaxRotation: 1
+    minRandomRotationDistance: 15
+    maxRandomRotationDistance: 30
+    vegetationStudioMaskLineActive: 1
+    vegetationStudioGrassPerimeter: 2
+    vegetationStudioPlantPerimeter: 3
+    vegetationStudioTreePerimeter: 4
+    vegetationStudioObjectPerimeter: 3
+    vegetationStudioLargeObjectPerimeter: 4
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets: []
+    decalClassPresets: []
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 10
+    fixedDistance: 5
+    connectionAngle: 25
+    connectionRadius: 10
+    oneWay: 0
+    cornerRadiusMainRoad: 3
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.5
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 1, g: 1, b: 1, a: 1}
+    trafficPosts: []
+    activeTrafficPostIndex: -1
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 0
+    synchRoadWidth: 1
+    totalLanes: 2
+    laneWidth: 3.5
+    shoulderWidthLeft: 1
+    shoulderWidthRight: 1
+    leftLineMarkingWidth: 0.15
+    rightLineMarkingWidth: 0.15
+    leftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    rightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 2
+    rightLineMarkingSize: 2
+    leftLineMarkingInterval: 2
+    rightLineMarkingInterval: 2
+    laneMarkingStyle: 1
+    LaneMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    laneMarkingWidth: 0.15
+    laneMarkingSize: 2
+    laneMarkingInterval: 2
+    medianIsland: 0
+    medianWidth: 0.5
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 1
+    medianLineMarkingWidth: 0.15
+    medianLineMarkingSize: 2
+    medianLineMarkingInterval: 2
+    medianLineMarkingSpace: 0.15
+    medianLeftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    medianRightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 0}
+    baseTextureSize: 5
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 0}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 0}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 1
+    linesNormalMapBlend: 0.5
+    normalMapScale: 1
+    metallicScale: 0
+    smoothnessScale: 1
+    aoScale: 1
+    lineMaskQuality: 2
+    dynMapsUpdated: 0
+    roadEdgeMapping: 0
+    baseUVs:
+    - 0
+    - 1
+    leftEdgeUVs:
+    - 0.5
+    - 0.75
+    leftEdgeWidth: 1
+    rightEdgeUVs:
+    - 0.75
+    - 1
+    rightEdgeWidth: 1
+    laneNoiseControl: 0
+    mirrorLaneNoiseOnShoulder: 0
+    noiseMaps: []
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 1
+    bakeLinePBR: 1
+    shoulderOffset: 0
+    defaultLanesMetSM: 0.4
+    defaultShoulderMetSM: 0.4
+    unwrapUVs: 0
+    connectionShoulderMarkings: 1
+  - roadTypeName: Default Road  One-way
+    id: 1630147599.7670567
+    timestamp: 1772560466.2420032
+    roadWidth: 6
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 1
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -3, y: 0}
+      - {x: -2.7888064, y: 0}
+      - {x: 2.7888064, y: 0}
+      - {x: 3, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: 2.9844625, y: 0, z: -0.30493155}
+      - {x: 2.7743628, y: 0, z: -0.28346503}
+      - {x: -2.7743628, y: 0, z: 0.28346503}
+      - {x: -2.9844625, y: 0, z: 0.30493155}
+      lanes:
+      - position: -0.42637292
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 5
+        laneIndex: 1
+      - position: 0.4263694
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 5
+        laneIndex: 0
+      leftLanes: 0
+      rightLanes: 2
+      symmetrical: 1
+      leftSidewalkOffset: 0.075
+      rightSidewalkOffset: 0.075
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: 0
+      outerOuterLaneMarkingRightIndex: 0
+      selectedNode: 1
+      selectedLaneNode: 1
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -3, y: 0}
+    - {x: 3, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -3, y: 0}
+    - {x: -2.7888064, y: 0}
+    - {x: 2.7888064, y: 0}
+    - {x: 3, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.035198927
+    - 0.9648011
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 
+    roadShapeVecsString: 
+    defaultSidewalk: 1642085690.505457
+    sidewalks: 1
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 0
+    crosswalkIntervals: 100
+    crosswalksIntersections: 1
+    crosswalkPrefab: {fileID: 1123744010239731021, guid: 6307873ee4a919f418c28bcf7527f62e, type: 3}
+    crosswalkHeightOffset: 0
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: 45f1851d1d57d3b44a38902b7022ecf1, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: 4308cc0c726f3d24598ed3597cd790d3, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 0
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 0
+    splatOpacity: 0
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 0
+    maxTerrainHeightDistance: 0
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: 0
+    randomMaxYPosition: 0
+    minRandomYPositionDistance: 0
+    maxRandomYPositionDistance: 0
+    randomMinRotation: 0
+    randomMaxRotation: 0
+    minRandomRotationDistance: 0
+    maxRandomRotationDistance: 0
+    vegetationStudioMaskLineActive: 0
+    vegetationStudioGrassPerimeter: 0
+    vegetationStudioPlantPerimeter: 0
+    vegetationStudioTreePerimeter: 0
+    vegetationStudioObjectPerimeter: 0
+    vegetationStudioLargeObjectPerimeter: 0
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    decalClassPresets:
+    - id: 154455470
+      type: 1
+      name: Lane Marking Direction -  Straight
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.22124797, y: 0.99217504}
+      uvRightBottom: {x: 0.30597672, y: 0.68292403}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 0
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 845625430
+      type: 1
+      name: Lane Marking Direction - Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.694897, y: 0.99055785}
+      uvRightBottom: {x: 0.77771544, y: 0.6834395}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 1
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 79908909
+      type: 1
+      name: Lane Marking Direction - Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.7798489, y: 0.9914726}
+      uvRightBottom: {x: 0.8641218, y: 0.68169975}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 2
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 10934821
+      type: 1
+      name: Lane Marking Direction - Straight Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.10876939, y: 0.99184936}
+      uvRightBottom: {x: 0.2215294, y: 0.68175924}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 3
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 61456463
+      type: 1
+      name: Lane Marking Direction - Straight Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.3057337, y: 0.9922044}
+      uvRightBottom: {x: 0.41716084, y: 0.68237257}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 4
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 903259351
+      type: 1
+      name: Lane Marking Direction - Left Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.41637316, y: 0.9905763}
+      uvRightBottom: {x: 0.5539557, y: 0.68338937}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 5
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 865224937
+      type: 1
+      name: Lane Marking Direction - All Directions
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.5533999, y: 0.9909837}
+      uvRightBottom: {x: 0.69248766, y: 0.6834123}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 6
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 227304087
+      type: 3
+      name: Default Road One Way  - No Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.003
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.8604928, y: 0.9990599}
+      uvRightBottom: {x: 1, y: 0.0011005}
+      width: 0.83704305
+      length: 4.989797
+      xOffset: 0.39
+      startOffset: -0.51
+      endOffset: -0.21
+      uvBreakPoints:
+      - {x: 0, y: 0.2522137}
+      - {x: 0, y: 0.35842}
+      - {x: 0, y: 0.46462637}
+      - {x: 0, y: 0.5708327}
+      - {x: 0, y: 0.677039}
+      - {x: 0, y: 0.7832454}
+      distances:
+      - 1.2555659
+      - 1.7865976
+      - 2.3176293
+      - 2.8486612
+      - 3.3796926
+      - 3.9107244
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0.41852152, y: 0.003}
+      - {x: 0.20732796, y: 0.003}
+      - {x: 0.41852152, y: 0.003}
+      shapeUVs:
+      - 0.8604928
+      - 0.9648011
+      - 1
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 630268984
+      type: 3
+      name: Default Road One Way - Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.7216, y: 1}
+      uvRightBottom: {x: 0.8574, y: 0}
+      width: 0.8148
+      length: 5
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints:
+      - {x: 0, y: 0.25}
+      - {x: 0, y: 0.3110146}
+      - {x: 0, y: 0.515}
+      - {x: 0, y: 0.7244855}
+      - {x: 0, y: 0.78}
+      distances:
+      - 1.25
+      - 1.555073
+      - 2.5749998
+      - 3.6224275
+      - 3.8999999
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0, y: 0.005}
+      - {x: 0.19620645, y: 0.005}
+      - {x: 0.4074, y: 0.005}
+      shapeUVs:
+      - 0.7895
+      - 0.8222011
+      - 0.8574
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 0
+    fixedDistance: 0
+    connectionAngle: 0
+    connectionRadius: 0
+    oneWay: 1
+    cornerRadiusMainRoad: 3
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.1
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 0, g: 0, b: 0, a: 0}
+    trafficPosts:
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    - active: 0
+      prefab: {fileID: 0}
+      instance: {fileID: 0}
+      guid: 0
+      scale: 0
+      includeSidewalks: 0
+      sidewaysOffset: 0
+      forwardOffset: 0
+      postType: 0
+      roadSide: 0
+      isset: 0
+    activeTrafficPostIndex: 0
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 0
+    synchRoadWidth: 0
+    totalLanes: 2
+    laneWidth: 0
+    shoulderWidthLeft: 0
+    shoulderWidthRight: 0
+    leftLineMarkingWidth: 0
+    rightLineMarkingWidth: 0
+    leftLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    rightLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 0
+    rightLineMarkingSize: 0
+    leftLineMarkingInterval: 0
+    rightLineMarkingInterval: 0
+    laneMarkingStyle: 0
+    LaneMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    laneMarkingWidth: 0
+    laneMarkingSize: 0
+    laneMarkingInterval: 0
+    medianIsland: 0
+    medianWidth: 0
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 0
+    medianLineMarkingWidth: 0
+    medianLineMarkingSize: 0
+    medianLineMarkingInterval: 0
+    medianLineMarkingSpace: 0
+    medianLeftLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    medianRightLineMarkingColor: {r: 0, g: 0, b: 0, a: 0}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 0}
+    baseTextureSize: 0
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 0}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 0}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 0
+    linesNormalMapBlend: 0
+    normalMapScale: 0
+    metallicScale: 0
+    smoothnessScale: 0
+    aoScale: 0
+    lineMaskQuality: 0
+    dynMapsUpdated: 0
+    roadEdgeMapping: 0
+    baseUVs: []
+    leftEdgeUVs: []
+    leftEdgeWidth: 0
+    rightEdgeUVs: []
+    rightEdgeWidth: 0
+    laneNoiseControl: 0
+    mirrorLaneNoiseOnShoulder: 0
+    noiseMaps: []
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 0
+    bakeLinePBR: 0
+    shoulderOffset: 0
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 0
+  - roadTypeName: Primary Road 1 x 1
+    id: 1739900901.0164762
+    timestamp: 1780577166.8540297
+    roadWidth: 8
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 1.6
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0.5
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -4, y: 0}
+      - {x: -2.9233181, y: 0}
+      - {x: 2.9233181, y: 0}
+      - {x: 4, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: -3.277162, y: 0, z: 2.2935145}
+      - {x: -2.395047, y: 0, z: 1.6761681}
+      - {x: 2.395047, y: 0, z: -1.6761681}
+      - {x: 3.277162, y: 0, z: -2.2935145}
+      lanes:
+      - position: -0.375
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      - position: 0.375
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      leftLanes: 1
+      rightLanes: 1
+      symmetrical: 1
+      leftSidewalkOffset: 0
+      rightSidewalkOffset: 0
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: -1
+      outerOuterLaneMarkingRightIndex: -1
+      selectedNode: 2
+      selectedLaneNode: 1
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -4, y: 0}
+    - {x: 4, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -4, y: 0}
+    - {x: -2.9233181, y: 0}
+    - {x: 2.9233181, y: 0}
+    - {x: 4, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.13458523
+    - 0.86541474
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 0000y
+    roadShapeVecsString: 
+    defaultSidewalk: 1604416058.1460376
+    sidewalks: 0
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 1
+    crosswalkIntervals: 100
+    crosswalksIntersections: 1
+    crosswalkPrefab: {fileID: 1123744010239731021, guid: 6307873ee4a919f418c28bcf7527f62e, type: 3}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: 67c933c08f915ad47b85e09c8c4cdfea, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: ff76a3a855390204ea2c290d39f1a00a, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 1
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 1
+    splatOpacity: 1
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 5
+    maxTerrainHeightDistance: 15
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: -0.02
+    randomMaxYPosition: 0.02
+    minRandomYPositionDistance: 15
+    maxRandomYPositionDistance: 35
+    randomMinRotation: -1
+    randomMaxRotation: 1
+    minRandomRotationDistance: 15
+    maxRandomRotationDistance: 30
+    vegetationStudioMaskLineActive: 1
+    vegetationStudioGrassPerimeter: 2
+    vegetationStudioPlantPerimeter: 3
+    vegetationStudioTreePerimeter: 4
+    vegetationStudioObjectPerimeter: 3
+    vegetationStudioLargeObjectPerimeter: 4
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    decalClassPresets:
+    - id: 6417524
+      type: 1
+      name: Lane Marking Direction -  Straight
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.22124797, y: 0.99217504}
+      uvRightBottom: {x: 0.30597672, y: 0.68292403}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 0
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 982646231
+      type: 1
+      name: Lane Marking Direction - Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.694897, y: 0.99055785}
+      uvRightBottom: {x: 0.77771544, y: 0.6834395}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 1
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 745041745
+      type: 1
+      name: Lane Marking Direction - Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.7798489, y: 0.9914726}
+      uvRightBottom: {x: 0.8641218, y: 0.68169975}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 2
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 534339581
+      type: 1
+      name: Lane Marking Direction - Straight Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.10876939, y: 0.99184936}
+      uvRightBottom: {x: 0.2215294, y: 0.68175924}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 3
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 246398944
+      type: 1
+      name: Lane Marking Direction - Straight Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.3057337, y: 0.9922044}
+      uvRightBottom: {x: 0.41716084, y: 0.68237257}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 4
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 514958041
+      type: 1
+      name: Lane Marking Direction - Left Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 1
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.41637316, y: 0.9905763}
+      uvRightBottom: {x: 0.5539557, y: 0.68338937}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 5
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 204452320
+      type: 1
+      name: Lane Marking Direction - All Directions
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.5533999, y: 0.9909837}
+      uvRightBottom: {x: 0.69248766, y: 0.6834123}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 6
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 5964936
+      type: 3
+      name: Default Road One Way  - No Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.003
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.8604928, y: 1}
+      uvRightBottom: {x: 1, y: 0}
+      width: 0.83704305
+      length: 5
+      xOffset: 0.39
+      startOffset: -0.51
+      endOffset: -0.21
+      uvBreakPoints:
+      - {x: 0, y: 0.2522}
+      - {x: 0, y: 0.35840002}
+      - {x: 0, y: 0.46460003}
+      - {x: 0, y: 0.5708}
+      - {x: 0, y: 0.67700005}
+      - {x: 0, y: 0.7832}
+      distances:
+      - 1.261
+      - 1.792
+      - 2.3230002
+      - 2.854
+      - 3.3850002
+      - 3.9160001
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0.41852152, y: 0.003}
+      - {x: -0.3591901, y: 0.003}
+      - {x: 0.41852152, y: 0.003}
+      shapeUVs:
+      - 0.8604928
+      - 0.8703814
+      - 1
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 10
+    fixedDistance: 5
+    connectionAngle: 25
+    connectionRadius: 10
+    oneWay: 0
+    cornerRadiusMainRoad: 2
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.5
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 1, g: 1, b: 1, a: 1}
+    trafficPosts: []
+    activeTrafficPostIndex: -1
+    showTrafficPosts: 1
+    centerObject: {fileID: -927199367670048503, guid: 6e2f55b6b4b763246a70939be836fdde, type: 3}
+    centerObjectActive: 0
+    islandObject: {fileID: 2981184622049246236, guid: fbc14af617948f7499c30a22236e5a7e, type: 3}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 1
+    synchRoadWidth: 1
+    totalLanes: 2
+    laneWidth: 3
+    shoulderWidthLeft: 1
+    shoulderWidthRight: 1
+    leftLineMarkingWidth: 0.15
+    rightLineMarkingWidth: 0.15
+    leftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    rightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 2
+    rightLineMarkingSize: 2
+    leftLineMarkingInterval: 2
+    rightLineMarkingInterval: 2
+    laneMarkingStyle: 1
+    LaneMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    laneMarkingWidth: 0.15
+    laneMarkingSize: 2
+    laneMarkingInterval: 2
+    medianIsland: 0
+    medianWidth: 0.5
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 1
+    medianLineMarkingWidth: 0.15
+    medianLineMarkingSize: 2
+    medianLineMarkingInterval: 2
+    medianLineMarkingSpace: 0.15
+    medianLeftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    medianRightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 2800000, guid: 1e3530f53271afb40979a2dc12946f37, type: 3}
+    baseTextureSize: 3
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 2800000, guid: 722dd1be2bf1e13499d7eb80f5e9dce6, type: 3}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0.6
+    pbrCurveStrength: 0.5
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 2800000, guid: 4655340c17b4c37439e0d1b60324f02a, type: 3}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 1
+    linesNormalMapBlend: 0.5
+    normalMapScale: 1
+    metallicScale: 0
+    smoothnessScale: 1
+    aoScale: 1
+    lineMaskQuality: 2
+    dynMapsUpdated: 0
+    roadEdgeMapping: 1
+    baseUVs:
+    - 0.003715694
+    - 0.5034897
+    leftEdgeUVs:
+    - 0.5078125
+    - 0.6744385
+    leftEdgeWidth: 1.000208
+    rightEdgeUVs:
+    - 0.6783447
+    - 0.8449707
+    rightEdgeWidth: 1.000208
+    laneNoiseControl: 1
+    mirrorLaneNoiseOnShoulder: 1
+    noiseMaps:
+    - {fileID: 2800000, guid: a0dfba41a8d49b445bd028ea1197b29a, type: 3}
+    - {fileID: 0}
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 0.75
+    bakeLinePBR: 1
+    shoulderOffset: 1.1
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 1
+  - roadTypeName: Primary Road 2 x 2
+    id: 1739961626.923505
+    timestamp: 1773682716.6960707
+    roadWidth: 16.15
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 3.23
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0.5
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -8.075, y: 0}
+      - {x: -6.137, y: 0}
+      - {x: 6.137, y: 0}
+      - {x: 8.075, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: 2.4975238, y: 0, z: 7.6790624}
+      - {x: 1.8981181, y: 0, z: 5.8360877}
+      - {x: -1.8981181, y: 0, z: -5.8360877}
+      - {x: -2.4975238, y: 0, z: -7.6790624}
+      lanes:
+      - position: -0.6594427
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      - position: -0.22600618
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 1
+      - position: 0.22600618
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 1
+      - position: 0.6594427
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      leftLanes: 2
+      rightLanes: 2
+      symmetrical: 1
+      leftSidewalkOffset: 0
+      rightSidewalkOffset: 0
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: -1
+      outerOuterLaneMarkingRightIndex: -1
+      selectedNode: 0
+      selectedLaneNode: 0
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -8.075, y: 0}
+    - {x: 8.075, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -8.075, y: 0}
+    - {x: -6.137, y: 0}
+    - {x: 6.137, y: 0}
+    - {x: 8.075, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.11999999
+    - 0.88
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 0000y
+    roadShapeVecsString: 
+    defaultSidewalk: 0
+    sidewalks: 0
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 0
+    crosswalkIntervals: 100
+    crosswalksIntersections: 0
+    crosswalkPrefab: {fileID: 0}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: 1d9fdb1acb4656b41ba2863c78b4be7b, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: 055472d0e49e60d4688204a7380e6ef6, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 1
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 1
+    splatOpacity: 1
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 5
+    maxTerrainHeightDistance: 15
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: -0.02
+    randomMaxYPosition: 0.02
+    minRandomYPositionDistance: 15
+    maxRandomYPositionDistance: 35
+    randomMinRotation: -1
+    randomMaxRotation: 1
+    minRandomRotationDistance: 15
+    maxRandomRotationDistance: 30
+    vegetationStudioMaskLineActive: 1
+    vegetationStudioGrassPerimeter: 2
+    vegetationStudioPlantPerimeter: 3
+    vegetationStudioTreePerimeter: 4
+    vegetationStudioObjectPerimeter: 3
+    vegetationStudioLargeObjectPerimeter: 4
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets: []
+    decalClassPresets: []
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 10
+    fixedDistance: 5
+    connectionAngle: 25
+    connectionRadius: 10
+    oneWay: 0
+    cornerRadiusMainRoad: 3
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.5
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 1, g: 1, b: 1, a: 1}
+    trafficPosts: []
+    activeTrafficPostIndex: -1
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 1
+    synchRoadWidth: 1
+    totalLanes: 4
+    laneWidth: 3.5
+    shoulderWidthLeft: 1
+    shoulderWidthRight: 1
+    leftLineMarkingWidth: 0.15
+    rightLineMarkingWidth: 0.15
+    leftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    rightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 2
+    rightLineMarkingSize: 2
+    leftLineMarkingInterval: 2
+    rightLineMarkingInterval: 2
+    laneMarkingStyle: 1
+    LaneMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    laneMarkingWidth: 0.15
+    laneMarkingSize: 2
+    laneMarkingInterval: 2
+    medianIsland: 0
+    medianWidth: 0.5
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 2
+    medianLineMarkingWidth: 0.15
+    medianLineMarkingSize: 2
+    medianLineMarkingInterval: 2
+    medianLineMarkingSpace: 0.15
+    medianLeftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    medianRightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 2800000, guid: 1e3530f53271afb40979a2dc12946f37, type: 3}
+    baseTextureSize: 3
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 2800000, guid: bf2fef1484830874aa9fbb175680f20b, type: 3}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 2800000, guid: 4655340c17b4c37439e0d1b60324f02a, type: 3}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 1
+    linesNormalMapBlend: 0.5
+    normalMapScale: 1
+    metallicScale: 0
+    smoothnessScale: 1
+    aoScale: 1
+    lineMaskQuality: 2
+    dynMapsUpdated: 0
+    roadEdgeMapping: 1
+    baseUVs:
+    - 0.003715694
+    - 0.5034897
+    leftEdgeUVs:
+    - 0.5078125
+    - 0.6744385
+    leftEdgeWidth: 1.000208
+    rightEdgeUVs:
+    - 0.6783447
+    - 0.8449707
+    rightEdgeWidth: 1.000208
+    laneNoiseControl: 1
+    mirrorLaneNoiseOnShoulder: 1
+    noiseMaps:
+    - {fileID: 2800000, guid: a0dfba41a8d49b445bd028ea1197b29a, type: 3}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 1.3458333
+    bakeLinePBR: 1
+    shoulderOffset: 0
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 1
+  - roadTypeName: Primary Road - One Way
+    id: 1744711167.0665007
+    timestamp: 1774025345.2470324
+    roadWidth: 8
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 1.6
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0.5
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -4, y: 0}
+      - {x: -2.9233181, y: 0}
+      - {x: 2.9233181, y: 0}
+      - {x: 4, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: -3.277162, y: 0, z: 2.2935145}
+      - {x: -2.395047, y: 0, z: 1.6761681}
+      - {x: 2.395047, y: 0, z: -1.6761681}
+      - {x: 3.277162, y: 0, z: -2.2935145}
+      lanes:
+      - position: -0.375
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 3
+        laneIndex: 1
+      - position: 0.375
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 4
+        laneIndex: 0
+      leftLanes: 0
+      rightLanes: 2
+      symmetrical: 1
+      leftSidewalkOffset: 0.6
+      rightSidewalkOffset: 0.6
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: -1
+      outerOuterLaneMarkingRightIndex: -1
+      selectedNode: 0
+      selectedLaneNode: 1
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -4, y: 0}
+    - {x: 4, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -4, y: 0}
+    - {x: -2.9233181, y: 0}
+    - {x: 2.9233181, y: 0}
+    - {x: 4, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.13458523
+    - 0.86541474
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 0000y
+    roadShapeVecsString: 
+    defaultSidewalk: 1604416058.1460376
+    sidewalks: 0
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 0
+    crosswalkIntervals: 100
+    crosswalksIntersections: 0
+    crosswalkPrefab: {fileID: 1123744010239731021, guid: 6307873ee4a919f418c28bcf7527f62e, type: 3}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: d1ec042d3e15cb04aa8b99ee1d857283, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: 3ff21d3dce903de4fa06bc27a86482ed, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 1
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 1
+    splatOpacity: 1
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 5
+    maxTerrainHeightDistance: 15
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: -0.02
+    randomMaxYPosition: 0.02
+    minRandomYPositionDistance: 15
+    maxRandomYPositionDistance: 35
+    randomMinRotation: -1
+    randomMaxRotation: 1
+    minRandomRotationDistance: 15
+    maxRandomRotationDistance: 30
+    vegetationStudioMaskLineActive: 1
+    vegetationStudioGrassPerimeter: 2
+    vegetationStudioPlantPerimeter: 3
+    vegetationStudioTreePerimeter: 4
+    vegetationStudioObjectPerimeter: 3
+    vegetationStudioLargeObjectPerimeter: 4
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    decalClassPresets:
+    - id: 945447137
+      type: 1
+      name: Lane Marking Direction -  Straight
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.22124797, y: 0.99217504}
+      uvRightBottom: {x: 0.30597672, y: 0.68292403}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 0
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 57812592
+      type: 1
+      name: Lane Marking Direction - Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.694897, y: 0.99055785}
+      uvRightBottom: {x: 0.77771544, y: 0.6834395}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 1
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 789189560
+      type: 1
+      name: Lane Marking Direction - Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.7798489, y: 0.9914726}
+      uvRightBottom: {x: 0.8641218, y: 0.68169975}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 2
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 155332086
+      type: 1
+      name: Lane Marking Direction - Straight Left
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.10876939, y: 0.99184936}
+      uvRightBottom: {x: 0.2215294, y: 0.68175924}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 3
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 659846865
+      type: 1
+      name: Lane Marking Direction - Straight Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.3057337, y: 0.9922044}
+      uvRightBottom: {x: 0.41716084, y: 0.68237257}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 4
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 45551378
+      type: 1
+      name: Lane Marking Direction - Left Right
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.41637316, y: 0.9905763}
+      uvRightBottom: {x: 0.5539557, y: 0.68338937}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 5
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 396290478
+      type: 1
+      name: Lane Marking Direction - All Directions
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: 4b043a0d71a0ec84e92f53fd8f903aef, type: 2}
+      uvLeftTop: {x: 0.5533999, y: 0.9909837}
+      uvRightBottom: {x: 0.69248766, y: 0.6834123}
+      width: 0
+      length: 4
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints: []
+      distances: []
+      laneDirecionType: 6
+      distance: 25
+      distanceToIntersection: 25
+      distanceAtIntersection: 50
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape: []
+      shapeUVs: []
+      startEndSections: 0
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 475371325
+      type: 3
+      name: Default Road One Way  - No Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.003
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.8604928, y: 0.9990599}
+      uvRightBottom: {x: 1, y: 0.0011005}
+      width: 0.83704305
+      length: 4.989797
+      xOffset: 0.39
+      startOffset: -0.51
+      endOffset: -0.21
+      uvBreakPoints:
+      - {x: 0, y: 0.2522137}
+      - {x: 0, y: 0.35842}
+      - {x: 0, y: 0.46462637}
+      - {x: 0, y: 0.5708327}
+      - {x: 0, y: 0.677039}
+      - {x: 0, y: 0.7832454}
+      distances:
+      - 1.2555659
+      - 1.7865976
+      - 2.3176293
+      - 2.8486612
+      - 3.3796926
+      - 3.9107244
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0.41852152, y: 0.003}
+      - {x: 0.20732796, y: 0.003}
+      - {x: 0.41852152, y: 0.003}
+      shapeUVs:
+      - 0.8604928
+      - 0.9648011
+      - 1
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    - id: 549855721
+      type: 3
+      name: Default Road One Way - Dashes
+      roadType1: 0
+      roadType2: 0
+      connection: 0
+      decalPrefab: {fileID: 0}
+      baseWidth: 6
+      meshWidth: 0
+      scale: 1
+      localScale: {x: 1, y: 1, z: 1}
+      priority: 0
+      collapsed: 0
+      heightOffset: 0.005
+      material: {fileID: 2100000, guid: d4ff8c6d4a99a7b4b94d3403bc0ed4cd, type: 2}
+      uvLeftTop: {x: 0.7216, y: 1}
+      uvRightBottom: {x: 0.8574, y: 0}
+      width: 0.8148
+      length: 5
+      xOffset: 0
+      startOffset: 0
+      endOffset: 0
+      uvBreakPoints:
+      - {x: 0, y: 0.25}
+      - {x: 0, y: 0.3110146}
+      - {x: 0, y: 0.515}
+      - {x: 0, y: 0.7244855}
+      - {x: 0, y: 0.78}
+      distances:
+      - 1.25
+      - 1.555073
+      - 2.5749998
+      - 3.6224275
+      - 3.8999999
+      laneDirecionType: 0
+      distance: 50
+      distanceToIntersection: 25
+      distanceAtIntersection: 25
+      uvLeftTop1: {x: 0.45, y: 0.75}
+      uvRightBottom1: {x: 0.55, y: 0.25}
+      uvLeftTop2: {x: 0.45, y: 0.75}
+      uvRightBottom2: {x: 0.55, y: 0.25}
+      width1: 0
+      width2: 0
+      shape:
+      - {x: -0, y: 0.005}
+      - {x: 0.19620645, y: 0.005}
+      - {x: 0.4074, y: 0.005}
+      shapeUVs:
+      - 0.7895
+      - 0.8222011
+      - 0.8574
+      startEndSections: 1
+      interpolatedStartEndSections: 0
+      projector: 0
+      renderingLayerMask: 0
+      drawDistance: 500
+      fadeDistance: 0.9
+      affectsTransparency: 1
+      overlap: 0.5
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 10
+    fixedDistance: 5
+    connectionAngle: 25
+    connectionRadius: 10
+    oneWay: 1
+    cornerRadiusMainRoad: 2
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.5
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 1, g: 1, b: 1, a: 1}
+    trafficPosts: []
+    activeTrafficPostIndex: -1
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 0
+    medianObjectActive: 0
+    materialCreatorIsSet: 0
+    materialCreator: 1
+    synchRoadWidth: 1
+    totalLanes: 2
+    laneWidth: 3
+    shoulderWidthLeft: 1
+    shoulderWidthRight: 1
+    leftLineMarkingWidth: 0.15
+    rightLineMarkingWidth: 0.15
+    leftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    rightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 2
+    rightLineMarkingSize: 2
+    leftLineMarkingInterval: 2
+    rightLineMarkingInterval: 2
+    laneMarkingStyle: 1
+    LaneMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    laneMarkingWidth: 0.15
+    laneMarkingSize: 2
+    laneMarkingInterval: 2
+    medianIsland: 0
+    medianWidth: 0.5
+    medianShoulderWidth: 0
+    medianLineMarkingStyle: 1
+    medianLineMarkingWidth: 0.15
+    medianLineMarkingSize: 2
+    medianLineMarkingInterval: 2
+    medianLineMarkingSpace: 0.15
+    medianLeftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    medianRightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 2800000, guid: 1e3530f53271afb40979a2dc12946f37, type: 3}
+    baseTextureSize: 3
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 2800000, guid: cd8d0a3944805fc4ea67fab6e4ce91b3, type: 3}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0.5
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 2800000, guid: 4655340c17b4c37439e0d1b60324f02a, type: 3}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 1
+    linesNormalMapBlend: 0.5
+    normalMapScale: 1
+    metallicScale: 0
+    smoothnessScale: 1
+    aoScale: 1
+    lineMaskQuality: 2
+    dynMapsUpdated: 0
+    roadEdgeMapping: 1
+    baseUVs:
+    - 0.003715694
+    - 0.5034897
+    leftEdgeUVs:
+    - 0.5078125
+    - 0.6744385
+    leftEdgeWidth: 1.000208
+    rightEdgeUVs:
+    - 0.6783447
+    - 0.8449707
+    rightEdgeWidth: 1.000208
+    laneNoiseControl: 1
+    mirrorLaneNoiseOnShoulder: 1
+    noiseMaps:
+    - {fileID: 2800000, guid: a0dfba41a8d49b445bd028ea1197b29a, type: 3}
+    - {fileID: 0}
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 0.75
+    bakeLinePBR: 1
+    shoulderOffset: 1.1
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 1
+  - roadTypeName: Primary Road 2 x 2 - Median
+    id: 1772817233.1524851
+    timestamp: 1780576410.7398343
+    roadWidth: 18
+    advancedWidthSettings: 0
+    faceDistance: 2
+    angleTreshold: 45
+    uvTiling: 3.6
+    uv4Type: 0
+    type: 1
+    detailDistance: 50
+    planarUVs: 0
+    outerIndent: 0.5
+    roadShapeDataActive: 1
+    roadShapeData:
+      nodes:
+      - {x: -9, y: 0}
+      - {x: -7.8823643, y: 0}
+      - {x: 7.8823643, y: 0}
+      - {x: 9, y: 0}
+      hardEdge: 00000000y
+      priorityNodeIndexLeft: -1
+      priorityNodeIndexRight: -1
+      nodesV3:
+      - {x: -2.5951533, y: 0, z: -8.617725}
+      - {x: -2.2728827, y: 0, z: -7.547561}
+      - {x: 2.2728827, y: 0, z: 7.547561}
+      - {x: 2.5951533, y: 0, z: 8.617725}
+      lanes:
+      - position: -0.6944444
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      - position: -0.30555555
+        direction: 0
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 1
+      - position: 0.30555555
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 1
+      - position: 0.6944444
+        direction: 1
+        turnDirection: 0
+        TurnOptions: 6
+        laneIndex: 0
+      leftLanes: 2
+      rightLanes: 2
+      symmetrical: 1
+      leftSidewalkOffset: 0.25
+      rightSidewalkOffset: 0.25
+      outerLaneMarkingLeftIndex: 1
+      includeOuterlaneLeftInShape: 0
+      includeOuterlaneRightInShape: 0
+      outerLaneMarkingRightIndex: 2
+      outerOuterLaneMarkingLeftIndex: -1
+      outerOuterLaneMarkingRightIndex: -1
+      selectedNode: 1
+      selectedLaneNode: 0
+      isSymmetrical: 2
+      isset: 1
+    excludeFromTrafficAI: 0
+    minSpeed: 45
+    maxSpeed: 55
+    speedLimit: 50
+    speedLimitConnections: 50
+    roadShape:
+    - {x: -9, y: 0}
+    - {x: 9, y: 0}
+    roadShapeExt: []
+    roadShapeExt2:
+    - {x: -9, y: 0}
+    - {x: -7.8823643, y: 0}
+    - {x: 7.8823643, y: 0}
+    - {x: 9, y: 0}
+    doConnectionTri: 0101y
+    doConnectionTriExt: 
+    roadShapeUVs:
+    - 0
+    - 1
+    roadShapeExtUVs: []
+    roadShapeExtUVs2:
+    - 0
+    - 0.06209086
+    - 0.9379091
+    - 1
+    roadShapeUVs2:
+    - 0
+    - 1
+    preserveUVs: 0
+    hardEdge: 0000y
+    roadShapeVecsString: 
+    defaultSidewalk: 1642085690.505457
+    sidewalks: 1
+    sidewalkHeight: 0.2
+    sidewalkWidth: 2
+    crosswalks: 1
+    crosswalkIntervals: 30
+    crosswalksIntersections: 0
+    crosswalkPrefab: {fileID: 1123744010239731021, guid: 20618ff1cf555c948a743258a72686cd, type: 3}
+    crosswalkHeightOffset: 0.01
+    crosswalkType: 0
+    crosswalkDecal: {fileID: 0}
+    roadMaterial: {fileID: 2100000, guid: 9c9fa93a26d2b58469be733ab23a6842, type: 2}
+    roadMaterials: []
+    roadPhysicsMaterial: {fileID: 0}
+    roadPhysicsMaterials: []
+    connectionMaterial: {fileID: 2100000, guid: 9d7e4125bba578547b361483087f2a18, type: 2}
+    isSideObject: 0
+    isCustomRoad: 0
+    subSegments: 1
+    soData: []
+    soDataExt: []
+    soDataLog:
+    - id: 1575640414.1523824
+      active: 0
+    - id: 1720110910.9483602
+      active: 0
+    - id: 1720715623.70487
+      active: 0
+    - id: 1588326302.398679
+      active: 0
+    - id: 1650374568.9218128
+      active: 0
+    - id: 1575579583.384351
+      active: 0
+    - id: 1773682995.70781
+      active: 0
+    - id: 1575578322.5231967
+      active: 0
+    - id: 1575646819.2434592
+      active: 0
+    - id: 1575580284.127595
+      active: 0
+    layer: 0
+    isStatic: 1
+    tag: Untagged
+    renderingLayerMask: 0
+    splatMapActive: 0
+    splatIndex: 0
+    expandLevel: 0
+    smoothLevel: 1
+    splatOpacity: 1
+    followTerrainContours: 0
+    terrainContoursOffset: 5
+    terrainDeformation: 1
+    defaultIndent: 2
+    defaultSurrounding: 2
+    maxRoadheight: 0
+    maxTerrainHeightOffset: 0
+    minTerrainHeightDistance: 5
+    maxTerrainHeightDistance: 15
+    castShadow: 0
+    randomnessFlag: 0
+    randomYPosition: 0
+    randomMinYPosition: -0.02
+    randomMaxYPosition: 0.02
+    minRandomYPositionDistance: 15
+    maxRandomYPositionDistance: 35
+    randomMinRotation: -1
+    randomMaxRotation: 1
+    minRandomRotationDistance: 15
+    maxRandomRotationDistance: 30
+    vegetationStudioMaskLineActive: 1
+    vegetationStudioGrassPerimeter: 2
+    vegetationStudioPlantPerimeter: 3
+    vegetationStudioTreePerimeter: 4
+    vegetationStudioObjectPerimeter: 3
+    vegetationStudioLargeObjectPerimeter: 4
+    vegetationStudioBiomeMaskActive: 0
+    vegetationStudioBiomeMaskDistance: 0
+    vegetationStudioBiomeMaskBlendDistance: 0
+    vegetationStudioBiomeMaskNoiseScale: 0
+    decalPresets: []
+    decalClassPresets: []
+    defaultRamp: 0
+    extrusionType: 0
+    extrusionDistance: 10
+    fixedDistance: 5
+    connectionAngle: 25
+    connectionRadius: 10
+    oneWay: 0
+    cornerRadiusMainRoad: 3
+    cornerSementsMainRoad: 6
+    cornerRadiusSecondaryRoad: 3
+    cornerRadiusSecondaryCurvature: 0.5
+    cornerSementsSecondaryRoad: 6
+    mainRoadsOnly: 0
+    isRoadShape: 1
+    controlType: 0
+    vertexColor: {r: 1, g: 1, b: 1, a: 1}
+    trafficPosts: []
+    activeTrafficPostIndex: -1
+    showTrafficPosts: 0
+    centerObject: {fileID: 0}
+    centerObjectActive: 0
+    islandObject: {fileID: 0}
+    islandObjectActive: 0
+    medianObjectID: 1773682995.70781
+    medianObjectActive: 1
+    materialCreatorIsSet: 0
+    materialCreator: 1
+    synchRoadWidth: 1
+    totalLanes: 4
+    laneWidth: 3.5
+    shoulderWidthLeft: 1
+    shoulderWidthRight: 1
+    leftLineMarkingWidth: 0.15
+    rightLineMarkingWidth: 0.15
+    leftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    rightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    leftLineMarkingStyle: 0
+    rightLineMarkingStyle: 0
+    leftLineMarkingSize: 2
+    rightLineMarkingSize: 2
+    leftLineMarkingInterval: 2
+    rightLineMarkingInterval: 2
+    laneMarkingStyle: 1
+    LaneMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    laneMarkingWidth: 0.15
+    laneMarkingSize: 0.5
+    laneMarkingInterval: 0.5
+    medianIsland: 1
+    medianWidth: 1.5
+    medianShoulderWidth: 0.25
+    medianLineMarkingStyle: 0
+    medianLineMarkingWidth: 0.15
+    medianLineMarkingSize: 2
+    medianLineMarkingInterval: 2
+    medianLineMarkingSpace: 0.15
+    medianLeftLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    medianRightLineMarkingColor: {r: 1, g: 1, b: 1, a: 1}
+    materialType: 0
+    baseTexture: {fileID: 0}
+    baseTextureMask: {fileID: 2800000, guid: 1e3530f53271afb40979a2dc12946f37, type: 3}
+    baseTextureSize: 3
+    baseTexture2: {fileID: 0}
+    normalMap: {fileID: 0}
+    pbrNoiseSourceTexture: {fileID: 0}
+    pbrTexture: {fileID: 2800000, guid: 9a2e57e1e8dd3734ca6eb12a0d4beb3f, type: 3}
+    pbrNoiseTexture: {fileID: 0}
+    pbrLaneStrength: 0
+    pbrCurveStrength: 0
+    noiseTexture: {fileID: 0}
+    noiseTexture2: {fileID: 0}
+    linesTexture: {fileID: 2800000, guid: 4655340c17b4c37439e0d1b60324f02a, type: 3}
+    connectionLinesTexture: {fileID: 0}
+    linesTextureSize: 1
+    linesNormalMapBlend: 0.5
+    normalMapScale: 1
+    metallicScale: 0
+    smoothnessScale: 1
+    aoScale: 1
+    lineMaskQuality: 2
+    dynMapsUpdated: 0
+    roadEdgeMapping: 1
+    baseUVs:
+    - 0.003715694
+    - 0.5034897
+    leftEdgeUVs:
+    - 0.5078125
+    - 0.6744385
+    leftEdgeWidth: 1.000208
+    rightEdgeUVs:
+    - 0.6783447
+    - 0.8449707
+    rightEdgeWidth: 1.000208
+    laneNoiseControl: 1
+    mirrorLaneNoiseOnShoulder: 1
+    noiseMaps:
+    - {fileID: 2800000, guid: a0dfba41a8d49b445bd028ea1197b29a, type: 3}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    noiseMap: {fileID: 0}
+    noiseBaseMapTiling: 1
+    noiseMapTiling: 1.3458333
+    bakeLinePBR: 1
+    shoulderOffset: 0.75
+    defaultLanesMetSM: 0
+    defaultShoulderMetSM: 0
+    unwrapUVs: 0
+    connectionShoulderMarkings: 0
+  crossingCornerPresets: []
+  sidewalkPresets:
+  - name: Concrete
+    id: 1604416058.1460376
+    timestamp: 1604416058.1460376
+    layer: 0
+    sidewalkWidth: 2
+    curbHeight: 0.145
+    curbDepth: 0.15
+    beveledCurb: 0
+    beveledHeight: 0
+    beveledDepth: 0
+    outerCurb: 1
+    roadSideCurbUVControl: 0
+    outerSideCurbUVControl: 0
+    material: {fileID: 2100000, guid: 4464b921c402e124f8dd8db033579c74, type: 2}
+    pavementMaterial: {fileID: 0}
+    hardEdges: 1
+    hardEdgePadding: 0
+    shape:
+    - {x: 0, y: 0}
+    - {x: 0, y: 0.145}
+    - {x: 0.15, y: 0.145}
+    - {x: 1.85, y: 0.145}
+    - {x: 2, y: 0.145}
+    - {x: 2, y: 0}
+    shapePercentages:
+    - 0
+    - 0
+    - 0.075
+    - 0.925
+    - 1
+    - 1
+    shapeCurbPercentages:
+    - 0
+    - 0
+    - 1
+    - 0
+    - 1
+    - 1
+    sidewalkUVs:
+    - 0
+    - 0.0405502
+    - 0.08571944
+    - 0.4996954
+    - 0.537702
+    - 0.5739864
+    curbUVs: []
+    doConnectionTri: 000100000100y
+    tileRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    tileSize: 1
+    tiling: 0.85
+    uvRatio: 3.9896414
+    minEnd: 1
+    maxEnd: 1
+    lockUVs: 1
+    planarUVs: 0
+    planarTileSize: 1
+    planarTiling: {x: 1, y: 1}
+    planarUVRatioX: 1.7
+    planarUVRatioY: 1.7
+    cornerRadius: 1
+    defaultCornerRadius: 1
+    cornerSegments: 5
+    defaultCornerSegments: 5
+    innerSegmentDistance: 0.5
+    pavementIndex: 2
+    pavementSize: 1.7
+    curbVecCount: 3
+    subdivision: 0
+    crosswalkPavement: 1
+    crosswalkPavementCurb: 0
+    includeOuterStrip: 0
+    useCrosswalkUVs: 0
+    crosswalkLevelDistance: 0.5
+    crosswalkdepth: 1.1
+    crosswalkUVs: []
+    crosswalkLevelYLeft: 0.9
+    crosswalkLevelYRight: 0.1
+    crosswalkStripYLeft: 0.95
+    crosswalkStripYRight: 0.05
+    crosswalkSize: 5
+    crosswalkWidth: 1.1
+    crosswalkMinHeight: 0.02
+    crosswalkMaxHeight: 0.05
+    bottomInnerDistance: 0
+    topInnerDistance: 0
+    bottomStripDistance: 0
+    topStripDistance: 0
+    yPositions:
+    - 0
+    - 0.5
+    - 2.5
+    - 4.5
+    - 5
+    realPavementIndex: 3
+    realColCount: 8
+    crosswalkOuterUVX: 0.35358623
+    crosswalkOuterOffset: 0.64705884
+    crosswalkOuterStripOffset: 0
+    crosswalkStripUVX: 0.08571944
+    texSizeRatio: 1
+    castShadow: 1
+    isStatic: 1
+    crosswalkSign: {fileID: 0}
+    crosswalkSignXOffset: 0
+    crosswalkSignZOffset: 0
+    rotateLeftSigns: 1
+  - name: Tiled Pavement
+    id: 1642085690.505457
+    timestamp: 1642085690.505457
+    layer: 0
+    sidewalkWidth: 3
+    curbHeight: 0.15
+    curbDepth: 0.15
+    beveledCurb: 0
+    beveledHeight: 0
+    beveledDepth: 0
+    outerCurb: 1
+    roadSideCurbUVControl: 0
+    outerSideCurbUVControl: 0
+    material: {fileID: 2100000, guid: 7e085bef3a0845b42b2e414355b45fec, type: 2}
+    pavementMaterial: {fileID: 0}
+    hardEdges: 1
+    hardEdgePadding: 0
+    shape:
+    - {x: 0, y: 0}
+    - {x: 0, y: 0.15}
+    - {x: 0.15, y: 0.15}
+    - {x: 2.85, y: 0.15}
+    - {x: 3, y: 0.15}
+    - {x: 3, y: 0}
+    shapePercentages:
+    - 0
+    - 0
+    - 0.05
+    - 0.95
+    - 1
+    - 1
+    shapeCurbPercentages:
+    - 0
+    - 0
+    - 1
+    - 0
+    - 1
+    - 1
+    sidewalkUVs:
+    - 0
+    - 0.02747427
+    - 0.05109341
+    - 0.549717
+    - 0.5775819
+    - 0.6005705
+    curbUVs: []
+    doConnectionTri: 000100000100y
+    tileRect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    tileSize: 1
+    tiling: 0.95
+    uvRatio: 2.7473876
+    minEnd: 1
+    maxEnd: 1
+    lockUVs: 1
+    planarUVs: 1
+    planarTileSize: 1
+    planarTiling: {x: 1, y: 1}
+    planarUVRatioX: 2.6999998
+    planarUVRatioY: 2.6999998
+    cornerRadius: 1
+    defaultCornerRadius: 1
+    cornerSegments: 5
+    defaultCornerSegments: 5
+    innerSegmentDistance: 0.5
+    pavementIndex: 2
+    pavementSize: 2.6999998
+    curbVecCount: 3
+    subdivision: 0
+    crosswalkPavement: 1
+    crosswalkPavementCurb: 0
+    includeOuterStrip: 1
+    useCrosswalkUVs: 1
+    crosswalkLevelDistance: 0.5
+    crosswalkdepth: 1
+    crosswalkUVs:
+    - {x: 0.6072403, y: 0}
+    - {x: 0.6072403, y: 0.041059777}
+    - {x: 0.6072403, y: 0.22305453}
+    - {x: 0.6072403, y: 0.7741781}
+    - {x: 0.6072403, y: 0.95759994}
+    - {x: 0.6072403, y: 0.99583775}
+    - {x: 0.8363683, y: 0}
+    - {x: 0.8363683, y: 0.041059777}
+    - {x: 0.8363683, y: 0.95759994}
+    - {x: 0.8363683, y: 0.99583775}
+    - {x: 0.8554872, y: 0}
+    - {x: 0.8554872, y: 0.99583775}
+    crosswalkLevelYLeft: 0.9
+    crosswalkLevelYRight: 0.1
+    crosswalkStripYLeft: 0.95
+    crosswalkStripYRight: 0.05
+    crosswalkSize: 4
+    crosswalkWidth: 1.9942759
+    crosswalkMinHeight: 0.02
+    crosswalkMaxHeight: 0.05
+    bottomInnerDistance: 0.8959473
+    topInnerDistance: 3.1096556
+    bottomStripDistance: 0.16492558
+    topStripDistance: 3.8464096
+    yPositions:
+    - 0
+    - 0.16492558
+    - 0.8959473
+    - 2
+    - 3.1096556
+    - 3.8464096
+    - 4
+    realPavementIndex: 3
+    realColCount: 8
+    crosswalkOuterUVX: 0.41938716
+    crosswalkOuterOffset: 0.73862076
+    crosswalkOuterStripOffset: 0.68173534
+    crosswalkStripUVX: 0.39102274
+    texSizeRatio: 2
+    castShadow: 1
+    isStatic: 1
+    crosswalkSign: {fileID: 100000, guid: ca24d58fab4bda2489746a85abef0adc, type: 3}
+    crosswalkSignXOffset: 0.5
+    crosswalkSignZOffset: 0.25
+    rotateLeftSigns: 1
+  textureData: []
+  presetAssets: []
+  logIndex: 0
+  updateInt: 2
+  resourcesFolder: Resources
+  projectid: 178249946260575
+  ERVersion: buildVersion
+  isURP: 0
+  URPVersion: 
+  isHDRP: 1
+  HDRPVersion: 

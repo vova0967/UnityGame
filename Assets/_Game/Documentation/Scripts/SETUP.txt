@@ -1,0 +1,159 @@
+MONEY + PHYSICAL SHOP — STAGE 1+2
+
+REPLACE:
+Assets/Scripts/CameraRayManager.cs
+Assets/Scripts/PlayerNeeds/ConsumableState.cs
+
+ADD:
+Assets/Scripts/Economy/PlayerMoneySystem.cs
+Assets/Scripts/Economy/PlayerMoneyHUD.cs
+
+Assets/Scripts/Shop/ShopItemDefinition.cs
+Assets/Scripts/Shop/ShopProduct.cs
+Assets/Scripts/Shop/ShopCheckout.cs
+Assets/Scripts/Shop/ShopCheckoutTrigger.cs
+
+Assets/Scripts/Editor/EconomySetupWizard.cs
+
+
+==================================================
+1. PLAYER MONEY
+==================================================
+
+After compilation:
+Tools -> Project -> Economy -> Setup Player Money System
+
+On the player:
+PlayerMoneySystem
+- Starting Balance = test amount, e.g. 1000
+- Currency Prefix / Suffix = your chosen currency
+- Load From PlayerPrefs = ON
+- Save On Change = ON
+
+
+==================================================
+2. MONEY HUD
+==================================================
+
+On your HUD create TMP text, for example:
+
+Canvas
+└── MoneyText
+
+Add PlayerMoneyHUD to MoneyText:
+- Money System = Player object / PlayerMoneySystem
+- Balance Text = MoneyText TMP component
+
+
+==================================================
+3. PRODUCT DEFINITION
+==================================================
+
+Project window:
+Create -> Game -> Shop -> Item Definition
+
+Example:
+Milk.asset
+- Item Id = food_milk
+- Fallback Name = Молоко
+- Price = 70
+- Product Prefab = optional for now
+
+
+==================================================
+4. PHYSICAL PRODUCT
+==================================================
+
+Existing physical item prefab:
+
+Milk
+├── Rigidbody
+├── Collider(s)
+├── ItemInfo
+├── existing Consumable / hand components
+└── ShopProduct
+
+ShopProduct:
+- Definition = Milk.asset
+- Starts Paid = OFF
+
+The item can still be picked up normally.
+Until checkout it cannot be consumed/used.
+
+
+==================================================
+5. CHECKOUT
+==================================================
+
+Recommended hierarchy:
+
+Checkout
+├── CashRegister
+│   ├── normal Collider
+│   └── ShopCheckout
+│
+├── CheckoutTrigger
+│   ├── BoxCollider (Is Trigger = ON)
+│   └── ShopCheckoutTrigger
+│
+└── CheckoutDisplay
+    └── TMP_Text
+
+ShopCheckout:
+- Money System = PlayerMoneySystem
+- Checkout Trigger = CheckoutTrigger
+- Checkout Display = optional TMP text
+
+ShopCheckoutTrigger:
+- Checkout = ShopCheckout
+
+
+IMPORTANT:
+CheckoutTrigger should be on a layer NOT included in
+CameraRayManager -> Interactable Layer,
+otherwise the large trigger can block the camera ray.
+
+CashRegister's normal collider SHOULD be on an interactable layer.
+
+
+==================================================
+6. GAMEPLAY
+==================================================
+
+1. Pick product with LMB.
+2. Put it physically on checkout zone.
+3. Aim at CashRegister.
+4. Hover shows "Оплатить: ...".
+5. Press E.
+6. If enough money:
+   - total is spent atomically;
+   - all products currently in CheckoutTrigger become Paid;
+   - they can now be consumed/used.
+7. If not enough:
+   - no product changes state;
+   - no money is partially spent.
+
+
+==================================================
+7. MULTIPLE COLLIDERS
+==================================================
+
+ShopCheckoutTrigger tracks Collider contacts per ShopProduct.
+A package with several child colliders is counted only once.
+
+
+==================================================
+8. TEST
+==================================================
+
+For first test:
+- Starting Balance = 1000
+- Milk Price = 70
+- Bread Price = 45
+
+Put both into CheckoutTrigger:
+Total should be 115.
+
+Press E on register:
+1000 -> 885.
+Both ShopProduct components should show Is Paid = true at runtime.
