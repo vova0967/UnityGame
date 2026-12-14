@@ -1128,6 +1128,8 @@ public class CameraRayManager : MonoBehaviour
         }
     }
 
+    private readonly ItemNameLookup hoverName = new ItemNameLookup();
+
     private void UpdateHoverText(GameObject target)
     {
         if (itemHoverText == null || target == null)
@@ -1169,23 +1171,7 @@ public class CameraRayManager : MonoBehaviour
 
         if (info != null)
         {
-            if (!string.IsNullOrEmpty(info.itemLocalizationKey))
-            {
-                try
-                {
-                    displayName =
-                        UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase
-                            .GetLocalizedString(info.tableName, info.itemLocalizationKey);
-                }
-                catch
-                {
-                    displayName = info.itemName;
-                }
-            }
-            else
-            {
-                displayName = info.itemName;
-            }
+            displayName = hoverName.Resolve(info.tableName, info.itemLocalizationKey, info.itemName);
         }
         else
         {
