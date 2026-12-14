@@ -12,7 +12,7 @@ internal static class GarageTalesFrameSample
     private const string Menu = "Tools/Garage Tales/Measure FPS (15 s)";
     private static readonly List<double> Frames = new List<double>(4096);
     private static int lastFrame;
-    private static int sceneHandle;
+    private static Scene sampledScene;
     private static double warmupEnd;
     private static double previous;
     private static double elapsed;
@@ -27,7 +27,7 @@ internal static class GarageTalesFrameSample
         if (!Available()) return;
         running = true;
         lastFrame = -1;
-        sceneHandle = SceneManager.GetActiveScene().handle;
+        sampledScene = SceneManager.GetActiveScene();
         warmupEnd = Time.realtimeSinceStartupAsDouble + 2.0;
         previous = elapsed = 0.0;
         Frames.Clear();
@@ -74,7 +74,7 @@ internal static class GarageTalesFrameSample
 
     private static void OnSceneChanged(Scene before, Scene after)
     {
-        if (after.handle != sceneHandle) Cancel();
+        if (after != sampledScene) Cancel();
     }
 
     private static void Cancel()
