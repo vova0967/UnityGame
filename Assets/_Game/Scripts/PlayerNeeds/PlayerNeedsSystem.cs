@@ -80,7 +80,8 @@ public class PlayerNeedsSystem : MonoBehaviour
             return;
         }
 
-        float deltaTime = Time.deltaTime;
+        float deltaTime = !pauseSimulationWhenTimeScaleIsZero && Time.timeScale == 0f
+            ? Time.unscaledDeltaTime : Time.deltaTime;
         accumulatedTime += deltaTime;
 
         float tick = Mathf.Max(0.1f, simulationTickSeconds);
@@ -195,6 +196,15 @@ public class PlayerNeedsSystem : MonoBehaviour
     private void Simulate(float elapsedSeconds)
     {
         float minutes = elapsedSeconds / 60f;
+        float healthDamage = 0f;
+        if (enableCriticalHealthDrain && health > 0f)
+        {
+            // Damage accrues only for the fraction of this tick spent above the threshold.
+            healthDamage =
+                CriticalMinutes(thirst, rates.thirstPerMinute, minutes) * thirstHealthDamagePerMinute +
+                CriticalMinutes(hunger, rates.hungerPerMinute, minutes) * hungerHealthDamagePerMinute +
+                CriticalMinutes(fatigue, rates.fatiguePerMinute, minutes) * fatigueHealthDamagePerMinute;
+        }
 
         AddWithoutImmediateNotify(PlayerNeedType.Thirst, rates.thirstPerMinute * minutes);
         AddWithoutImmediateNotify(PlayerNeedType.Fatigue, rates.fatiguePerMinute * minutes);
@@ -203,33 +213,20 @@ public class PlayerNeedsSystem : MonoBehaviour
         AddWithoutImmediateNotify(PlayerNeedType.Cleanliness, -rates.cleanlinessLossPerMinute * minutes);
         AddWithoutImmediateNotify(PlayerNeedType.NaturalNeed, rates.naturalNeedPerMinute * minutes);
 
-        if (enableCriticalHealthDrain && health > 0f)
-        {
-            float healthDamage = 0f;
-
-            if (thirst >= criticalNeedThreshold)
-            {
-                healthDamage += thirstHealthDamagePerMinute * minutes;
-            }
-
-            if (hunger >= criticalNeedThreshold)
-            {
-                healthDamage += hungerHealthDamagePerMinute * minutes;
-            }
-
-            if (fatigue >= criticalNeedThreshold)
-            {
-                healthDamage += fatigueHealthDamagePerMinute * minutes;
-            }
-
-            if (healthDamage > 0f)
-            {
-                AddWithoutImmediateNotify(PlayerNeedType.Health, -healthDamage);
-            }
-        }
+        if (healthDamage > 0f)
+            AddWithoutImmediateNotify(PlayerNeedType.Health, -healthDamage);
 
         RefreshAllListeners();
         CheckDeath();
+    }
+
+    private float CriticalMinutes(float value, float rate, float minutes)
+    {
+        if (rate == 0f)
+            return value >= criticalNeedThreshold ? minutes : 0f;
+
+        float untilThreshold = Mathf.Clamp((criticalNeedThreshold - value) / rate, 0f, minutes);
+        return rate > 0f ? minutes - untilThreshold : untilThreshold;
     }
 
     private void AddWithoutImmediateNotify(PlayerNeedType type, float delta)

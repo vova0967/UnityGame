@@ -237,7 +237,7 @@ public sealed class ConsumableState : MonoBehaviour
 
     private bool TryResolveAlcoholSystem()
     {
-        if (alcoholSystem != null)
+        if (alcoholSystem != null && alcoholSystem.isActiveAndEnabled)
         {
             return true;
         }
@@ -257,7 +257,7 @@ public sealed class ConsumableState : MonoBehaviour
                     PlayerAlcoholSystem>();
         }
 
-        if (alcoholSystem != null)
+        if (alcoholSystem != null && alcoholSystem.isActiveAndEnabled)
         {
             missingAlcoholSystemWarningShown = false;
             return true;

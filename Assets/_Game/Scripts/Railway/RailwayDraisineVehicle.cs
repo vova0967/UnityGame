@@ -46,7 +46,7 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
 
     [Header("Fuel")]
     [SerializeField, Min(0.1f)] private float fuelTankCapacityLitres = 15f;
-    [SerializeField, Min(0f)] private float fuelLitres = 8f;
+    [SerializeField, Min(0f)] private double fuelLitres = 8d;
     [SerializeField, Min(0f)] private float idleConsumptionLitresPerHour = 0.65f;
     [SerializeField, Min(0f)] private float loadConsumptionLitresPerHour = 2.2f;
 
@@ -73,7 +73,7 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
     public TravelDirection Direction => travelDirection;
     public bool LightsRequested => lightsOn;
     public bool LightsActuallyOn => lightsOn && (!requireEngineForLights || engineRunning);
-    public float FuelLitres => fuelLitres;
+    public float FuelLitres => (float)fuelLitres;
     public float FuelCapacityLitres => fuelTankCapacityLitres;
     public float SpeedKmh => railController != null ? railController.SpeedKilometresPerHour : 0f;
     public bool IsStopped => SpeedKmh <= stopThresholdKmh;
@@ -89,7 +89,7 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
         regulatorChangePerSecond = Mathf.Max(0.01f, regulatorChangePerSecond);
         stopThresholdKmh = Mathf.Max(0f, stopThresholdKmh);
         fuelTankCapacityLitres = Mathf.Max(0.1f, fuelTankCapacityLitres);
-        fuelLitres = Mathf.Clamp(fuelLitres, 0f, fuelTankCapacityLitres);
+        fuelLitres = System.Math.Max(0d, System.Math.Min(fuelLitres, fuelTankCapacityLitres));
         idleConsumptionLitresPerHour = Mathf.Max(0f, idleConsumptionLitresPerHour);
         loadConsumptionLitresPerHour = Mathf.Max(0f, loadConsumptionLitresPerHour);
     }
@@ -103,7 +103,7 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
         if (railController != null)
             railController.SetKeyboardControlEnabled(false);
 
-        fuelLitres = Mathf.Clamp(fuelLitres, 0f, fuelTankCapacityLitres);
+        fuelLitres = System.Math.Max(0d, System.Math.Min(fuelLitres, fuelTankCapacityLitres));
         if (fuelLitres <= 0f)
             engineRunning = false;
 
@@ -157,7 +157,7 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
             return;
 
         float litresPerHour = idleConsumptionLitresPerHour + loadConsumptionLitresPerHour * regulator;
-        fuelLitres = Mathf.Max(0f, fuelLitres - litresPerHour * Mathf.Max(0f, deltaTime) / 3600f);
+        fuelLitres = System.Math.Max(0d, fuelLitres - litresPerHour * (double)Mathf.Max(0f, deltaTime) / 3600d);
         if (fuelLitres <= 0f)
             StopEngine();
     }
@@ -249,9 +249,9 @@ public sealed class RailwayDraisineVehicle : MonoBehaviour
     {
         if (litres <= 0f)
             return 0f;
-        float added = Mathf.Min(litres, fuelTankCapacityLitres - fuelLitres);
+        double added = System.Math.Min(litres, fuelTankCapacityLitres - fuelLitres);
         fuelLitres += added;
-        return added;
+        return (float)added;
     }
 
     public bool TryRegisterDriver(RailwayDraisineBoardingInteractor person)
