@@ -52,7 +52,6 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
     private UsePhase phase = UsePhase.None;
 
     private ConsumableState activeConsumable;
-    private HandUsableItem activeHandItem;
     private GameObject activeHeldObject;
     private HandIKUseType activeUseType;
     private HandIKUseMotionSettings activeMotion;
@@ -173,7 +172,6 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
 
         activeConsumable = consumable;
         activeHeldObject = heldObject;
-        activeHandItem = handItem;
         activeUseType = useType;
         activeMotion = ResolveMotion(handItem, useType);
 
@@ -190,7 +188,6 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         phase = UsePhase.None;
         phaseElapsed = 0f;
         activeConsumable = null;
-        activeHandItem = null;
         activeHeldObject = null;
         activeUseType = HandIKUseType.None;
         consumeAttempted = false;
@@ -368,7 +365,6 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         phase = UsePhase.None;
         phaseElapsed = 0f;
         activeConsumable = null;
-        activeHandItem = null;
         activeHeldObject = null;
         activeUseType = HandIKUseType.None;
         consumeAttempted = false;

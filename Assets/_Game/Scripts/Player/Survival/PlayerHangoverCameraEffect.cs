@@ -130,7 +130,7 @@ namespace Game.Player.Survival
 
         private void OnDestroy()
         {
-            RemoveAppliedOffset();
+            UnbindCamera();
         }
 
         private void RemoveAppliedOffset()
@@ -202,8 +202,10 @@ namespace Game.Player.Survival
 
             // The camera overwrites its transform in Update / LateUpdate. Removing
             // last frame's shake after that overwrite would distort the new pose.
-            if (effectTransform != null && boundTransform != effectTransform)
+            if (isActiveAndEnabled && effectTransform != null && boundTransform != effectTransform)
             {
+                if (cameraLook != null)
+                    cameraLook.BeforeCameraUpdate -= RemoveAppliedOffset;
                 boundTransform = effectTransform;
                 if (effectTransform.TryGetComponent(out cameraLook))
                     cameraLook.BeforeCameraUpdate += RemoveAppliedOffset;
