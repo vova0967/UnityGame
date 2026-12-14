@@ -131,7 +131,7 @@ public class CarSuspensionSystem : MonoBehaviour
             }
         }
     }
-    // Перезаписываем калибровку живым максимальным значением
+    // Если колесо снято, снова используем калибровку из Inspector.
     float wheelRadius = maxDetectedRadius > 0f ? maxDetectedRadius : Mathf.Max(0f, wheelRadiusCalibration);
     // --------------------------------==================================
 

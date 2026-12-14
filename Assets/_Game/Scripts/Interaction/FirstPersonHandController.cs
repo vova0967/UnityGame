@@ -580,7 +580,6 @@ public sealed class FirstPersonHandController : MonoBehaviour
 
         if (useIKDrivenInteractionEvents)
         {
-            // The intro scenes instantiate this controller without the hand Rig.
             // Keep the transfer alive if no driver can send its completion events.
             if (ikDriver == null)
                 TryGetComponent(out ikDriver);
