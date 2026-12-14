@@ -96079,8 +96079,8 @@ Terrain:
   m_TreeMaximumFullLODCount: 30
   m_DetailObjectDistance: 60
   m_DetailObjectDensity: 0.8
-  m_HeightmapPixelError: 5
-  m_SplatMapDistance: 1000
+  m_HeightmapPixelError: 8
+  m_SplatMapDistance: 400
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2

@@ -63,6 +63,7 @@ public class CameraRayManager : MonoBehaviour
     private Transform cameraTransform;
     private AudioSource playerAudioSource;
     private RaycastHit currentHit;
+    private RaycastHit[] hoverHits = new RaycastHit[16];
     private Rigidbody currentRigidbody;
     private Button_Manager currentButton;
 
@@ -274,30 +275,17 @@ public class CameraRayManager : MonoBehaviour
                     0.5f,
                     0f));
 
-        /*
-         * CheckoutTrigger не должен блокировать выбор товара.
-         * Поэтому вместо одного Physics.Raycast собираем все попадания,
-         * сортируем их по расстоянию и пропускаем только кассовую trigger-зону.
-         */
-        RaycastHit[] hits =
-            Physics.RaycastAll(
-                ray,
-                maxDistance,
-                interactableLayer,
-                QueryTriggerInteraction.Collide);
-
-        if (hits == null ||
-            hits.Length == 0)
+        // A full NonAlloc buffer can omit the closest collider. Grow and retry
+        // until we have the whole query, then choose the nearest eligible hit.
+        int hitCount;
+        while (true)
         {
-            ClearHoverTarget();
-            return;
+            hitCount = Physics.RaycastNonAlloc(ray, hoverHits, maxDistance,
+                interactableLayer, QueryTriggerInteraction.Collide);
+            if (hitCount < hoverHits.Length)
+                break;
+            Array.Resize(ref hoverHits, hoverHits.Length * 2);
         }
-
-        System.Array.Sort(
-            hits,
-            (left, right) =>
-                left.distance.CompareTo(
-                    right.distance));
 
         bool foundTarget =
             false;
@@ -308,12 +296,11 @@ public class CameraRayManager : MonoBehaviour
         GameObject target =
             null;
 
-        for (int i = 0;
-             i < hits.Length;
-             i++)
+        for (int i = 0; i < hitCount; i++)
         {
-            RaycastHit candidateHit =
-                hits[i];
+            RaycastHit candidateHit = hoverHits[i];
+            if (foundTarget && candidateHit.distance >= selectedHit.distance)
+                continue;
 
             Collider candidateCollider =
                 candidateHit.collider;
@@ -363,10 +350,7 @@ public class CameraRayManager : MonoBehaviour
             target =
                 candidateTarget;
 
-            foundTarget =
-                true;
-
-            break;
+            foundTarget = true;
         }
 
         if (!foundTarget ||
