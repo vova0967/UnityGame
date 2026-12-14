@@ -3,7 +3,10 @@
 *.meta text
 *.unity text
 *.prefab text
-*.asset text
+# .asset includes binary TerrainData and NavMesh files. Never convert their bytes.
+*.asset text=auto
+Assets/_Game/Terrain/Data/*.asset binary
+Assets/**/NavMesh-*.asset binary
 *.mat text
 *.controller text
 *.overrideController text
@@ -24,3 +27,5 @@
 *.yml text
 
 # Large binary assets can be migrated to Git LFS later after checking quotas.
+
+*.cmd text eol=crlf
