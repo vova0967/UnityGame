@@ -21,13 +21,14 @@ internal static class GarageTalesFrameSample
 {
     private const string Menu = "Tools/Garage Tales/Measure FPS (15 s)";
     private const string CompareMenu = "Tools/Garage Tales/Sharp turns - compare texture quality";
+    private const string ToggleMenu = "Tools/Garage Tales/Toggle texture quality (title 3)";
     private static readonly List<double> Frames = new List<double>(4096);
     private static readonly ViewStats Steady = new ViewStats();
     private static readonly ViewStats Turning = new ViewStats();
     private static readonly ViewStats Sharp = new ViewStats();
     private const string SharpLabel = "От 180°/с и следующий кадр";
     private static bool previousSharp;
-    private static bool comparing, windowDone, reducedTextures;
+    private static bool comparing, windowDone, reducedTextures, restoreAutoLimit;
     private static string baseline;
     private static double lastSampleTime, totalAngle;
     private static double inputEnd, contextStart, untilInputEnd, inputToContext, contextToCamera;
@@ -116,8 +117,22 @@ internal static class GarageTalesFrameSample
     [MenuItem(Menu)]
     private static void Start() => StartSample(false);
 
+    [MenuItem(ToggleMenu, true)]
+    private static bool CanToggle() => Available() && Title3TextureQuality.IsActive &&
+                                      QualitySettings.globalTextureMipmapLimit <= 1;
+
+    [MenuItem(ToggleMenu)]
+    private static void ToggleTextures()
+    {
+        if (!CanToggle()) return;
+        bool full = QualitySettings.globalTextureMipmapLimit == 1;
+        QualitySettings.globalTextureMipmapLimit = full ? 0 : 1;
+        Debug.Log(full ? "Garage Tales — полное разрешение текстур (mip 0)." :
+                         "Garage Tales — половинное разрешение текстур (mip 1).");
+    }
+
     [MenuItem(CompareMenu, true)]
-    private static bool CanCompare() => Available() && QualitySettings.globalTextureMipmapLimit == 0;
+    private static bool CanCompare() => Available() && (QualitySettings.globalTextureMipmapLimit == 0 || CanToggle());
 
     [MenuItem(CompareMenu)]
     private static void CompareTurns()
@@ -128,6 +143,9 @@ internal static class GarageTalesFrameSample
     private static void StartSample(bool compare)
     {
         if (!Available()) return;
+        // The comparison always starts at full resolution, even on a 4 GB GPU.
+        restoreAutoLimit = compare && Title3TextureQuality.IsActive && QualitySettings.globalTextureMipmapLimit == 1;
+        if (restoreAutoLimit) QualitySettings.globalTextureMipmapLimit = 0;
         running = true;
         comparing = compare;
         sampledScene = SceneManager.GetActiveScene();
@@ -283,7 +301,8 @@ internal static class GarageTalesFrameSample
                   $"{Steady.Describe("Без поворота")}\n{Turning.Describe("Поворот")}\n" +
                   $"{Sharp.Describe(SharpLabel)}\n{DescribeSlowFrames()}\n" +
                   $"{SystemInfo.graphicsDeviceName} | {SystemInfo.graphicsDeviceType} | видеопамять {SystemInfo.graphicsMemorySize} МБ " +
-                  $"| память текстур Unity {Texture.currentTextureMemory / (1024 * 1024)} МиБ | LOD Bias {cameraLodBias:F2}\n" +
+                  $"| память текстур Unity {Texture.currentTextureMemory / (1024 * 1024)} МиБ " +
+                  $"| mip {QualitySettings.globalTextureMipmapLimit} | LOD Bias {cameraLodBias:F2}\n" +
                   $"{camera.pixelWidth}×{camera.pixelHeight} | {QualitySettings.names[QualitySettings.GetQualityLevel()]} | " +
                   $"погода в конце замера {WeatherSystem.Instance?.TargetWeather}\n" +
                   $"{DescribeEnvironment()}\n{report}");
@@ -465,12 +484,12 @@ internal static class GarageTalesFrameSample
         running = false;
         baseline = null;
         comparing = false;
-        if (reducedTextures)
-        {
-            reducedTextures = false;
-            if (QualitySettings.globalTextureMipmapLimit == 1)
-                QualitySettings.globalTextureMipmapLimit = 0;
-        }
+        // Scene exit or script reload may already have released the automatic limit.
+        if (restoreAutoLimit && Title3TextureQuality.IsActive && QualitySettings.globalTextureMipmapLimit == 0)
+            QualitySettings.globalTextureMipmapLimit = 1;
+        else if (!restoreAutoLimit && reducedTextures && QualitySettings.globalTextureMipmapLimit == 1)
+            QualitySettings.globalTextureMipmapLimit = 0;
+        restoreAutoLimit = reducedTextures = false;
     }
 }
 #endif
