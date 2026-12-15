@@ -13758,25 +13758,25 @@ MonoBehaviour:
   dayNight: {fileID: 220060298}
   environmentController: {fileID: 1800566706}
   weatherSystem: {fileID: 0}
-  fullNightPostExposureOffset: -1.85
+  fullNightPostExposureOffset: -1.52
   fullNightSaturationOffset: -8
   useCoolNightTint: 0
   fullNightColorFilter: {r: 0.92, g: 0.95, b: 1, a: 1}
   useWeatherAtmosphere: 1
   cloudyPostExposureOffset: -0.12
-  rainPostExposureOffset: -0.45
-  heavyRainPostExposureOffset: -0.8
-  stormPostExposureOffset: -1.2
+  rainPostExposureOffset: -0.32
+  heavyRainPostExposureOffset: -0.55
+  stormPostExposureOffset: -0.82
   fogPostExposureOffset: -0.35
   cloudySaturationOffset: -6
   rainSaturationOffset: -14
-  heavyRainSaturationOffset: -24
-  stormSaturationOffset: -34
+  heavyRainSaturationOffset: -18
+  stormSaturationOffset: -24
   fogSaturationOffset: -10
   cloudyContrastOffset: -2
   rainContrastOffset: -6
-  heavyRainContrastOffset: -10
-  stormContrastOffset: -14
+  heavyRainContrastOffset: -6
+  stormContrastOffset: -9
   fogContrastOffset: -8
   cloudyColorFilter: {r: 0.95, g: 0.96, b: 0.97, a: 1}
   rainColorFilter: {r: 0.9, g: 0.92, b: 0.94, a: 1}
@@ -77106,11 +77106,11 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 914c0ac4760a9a14ab5f712e741e691c, type: 2}
-  m_TreeDistance: 1500
-  m_TreeBillboardDistance: 70
+  m_TreeDistance: 920
+  m_TreeBillboardDistance: 62
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 30
-  m_DetailObjectDistance: 60
+  m_DetailObjectDistance: 52
   m_DetailObjectDensity: 0.8
   m_HeightmapPixelError: 8
   m_SplatMapDistance: 400
@@ -90669,10 +90669,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
   m_IsGlobal: 0
-  priority: 1
-  blendDistance: 2
+  priority: 2
+  blendDistance: 1.4
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: fd932292d2fdd4448a8e4607b70023d7, type: 2}
+  sharedProfile: {fileID: 11400000, guid: fda44f8c3616434cab1836b39e2716f2, type: 2}
 --- !u!65 &1588348256
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -95076,7 +95076,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 120255170400180235, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
       propertyPath: volumeLayerMask.m_Bits
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 150683461006930255, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -96073,11 +96073,11 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: f759fcef2edaeef4588c23f0536395a3, type: 2}
-  m_TreeDistance: 1500
-  m_TreeBillboardDistance: 70
+  m_TreeDistance: 920
+  m_TreeBillboardDistance: 62
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 30
-  m_DetailObjectDistance: 60
+  m_DetailObjectDistance: 52
   m_DetailObjectDensity: 0.8
   m_HeightmapPixelError: 5
   m_SplatMapDistance: 1000
@@ -105214,12 +105214,12 @@ MonoBehaviour:
   rainFogMeanFreePath: 140
   heavyRainFogMeanFreePath: 85
   stormFogMeanFreePath: 60
-  fogWeatherMeanFreePath: 15
-  cloudyVolumetricDepth: 110
-  rainVolumetricDepth: 145
-  heavyRainVolumetricDepth: 175
-  stormVolumetricDepth: 200
-  fogWeatherVolumetricDepth: 180
+  fogWeatherMeanFreePath: 26
+  cloudyVolumetricDepth: 92
+  rainVolumetricDepth: 108
+  heavyRainVolumetricDepth: 112
+  stormVolumetricDepth: 104
+  fogWeatherVolumetricDepth: 80
   cloudyAnisotropy: 0.1
   rainAnisotropy: 0.18
   heavyRainAnisotropy: 0.22
@@ -105252,12 +105252,12 @@ MonoBehaviour:
   followTarget: {fileID: 1297670147}
   rainEffect: {fileID: 1240062200}
   splashEffect: {fileID: 981816307}
-  rainSpawnRate: 8500
-  heavyRainSpawnRate: 14000
-  stormSpawnRate: 18000
-  rainSplashSpawnRate: 450
-  heavyRainSplashSpawnRate: 900
-  stormSplashSpawnRate: 1350
+  rainSpawnRate: 6400
+  heavyRainSpawnRate: 10400
+  stormSpawnRate: 13200
+  rainSplashSpawnRate: 320
+  heavyRainSplashSpawnRate: 600
+  stormSplashSpawnRate: 840
   rainDropSpeed: 22
   heavyRainDropSpeed: 27
   stormDropSpeed: 32
@@ -105265,7 +105265,7 @@ MonoBehaviour:
   heavyRainDropLength: 1.5
   stormDropLength: 1.8
   dropWidth: 0.015
-  baseAlpha: 0.25
+  baseAlpha: 0.29
   rainLocalOffset: {x: 0, y: 4, z: 0}
   splashGroundSearchDistance: 40
   splashGroundMask:

@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -43,6 +44,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         public MaterialPropertyBlock[] originalBlocks;
         public MaterialPropertyBlock[] workingBlocks;
         public WetnessExposureProbe exposureProbe;
+        public float appliedWetness = -1f;
     }
 
     private sealed class TerrainLayerState
@@ -316,6 +318,13 @@ public sealed class WorldWetnessController : MonoBehaviour
         return "<none>";
     }
 
+    private bool bindingsReady;
+    private float lastWorldWetness = -1f;
+    private static readonly ProfilerMarker WetnessMarker = new ProfilerMarker("GarageTales.WetnessMaterials");
+    private const double MaterialInterval = 1.0 / 15.0;
+    private double nextMaterialUpdate;
+    private bool wetnessDirty;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -333,8 +342,14 @@ public sealed class WorldWetnessController : MonoBehaviour
 
         ResolveReferences();
         SubscribeToTime();
-        RebuildSceneBindings();
-        ApplyAllWetness(true);
+    }
+
+    private void Start()
+    {
+        // sceneLoaded normally runs between Awake and Start. A controller added
+        // at runtime still needs the initial scan.
+        if (!bindingsReady)
+            RebuildSceneBindings();
     }
 
     private void Update()
@@ -345,7 +360,9 @@ public sealed class WorldWetnessController : MonoBehaviour
         if (timeSystem == null)
             AdvanceWetness(Time.deltaTime / 2f);
 
-        ApplyRendererWetness();
+        // Flush even if the clock has stopped since the last change.
+        if (wetnessDirty && Time.unscaledTimeAsDouble >= nextMaterialUpdate)
+            ApplyAllWetness(false);
     }
 
     public void RebuildSceneBindings()
@@ -373,6 +390,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         lastVegetationSharedWetness = -1f;
         lastTerrainDetailWetness = -1f;
         lastTerrainPrototypeRebuildWetness = -1f;
+        bindingsReady = true;
         ApplyAllWetness(true);
     }
 
@@ -418,7 +436,7 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void HandleGameMinutesAdvanced(float gameMinutes)
     {
-        AdvanceWetness(gameMinutes);
+        if (isActiveAndEnabled) AdvanceWetness(gameMinutes);
     }
 
     private void AdvanceWetness(float gameMinutes)
@@ -450,13 +468,17 @@ public sealed class WorldWetnessController : MonoBehaviour
             );
         }
 
+        bool probeChanged = false;
         foreach (WetnessExposureProbe probe in dynamicProbes)
         {
-            if (probe != null)
-                probe.AdvanceWetness(currentWetness, gameMinutes);
+            if (probe == null) continue;
+            float previous = probe.CurrentWetness;
+            probe.AdvanceWetness(currentWetness, gameMinutes);
+            probeChanged |= previous != probe.CurrentWetness;
         }
 
-        ApplyAllWetness(false);
+        // A sheltered object may still be drying after the weather settles.
+        wetnessDirty |= probeChanged || currentWetness != lastWorldWetness;
     }
 
     private float GetTargetWetness()
@@ -857,9 +879,18 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void ApplyAllWetness(bool force)
     {
-        ApplyVegetationShaderGlobals();
-        ApplyRendererWetness();
-        ApplyTerrainWetness(force);
+        using (WetnessMarker.Auto())
+        {
+            if (force || currentWetness != lastWorldWetness)
+            {
+                ApplyVegetationShaderGlobals();
+                ApplyTerrainWetness(force);
+                lastWorldWetness = currentWetness;
+            }
+            ApplyRendererWetness(force);
+            wetnessDirty = false;
+            nextMaterialUpdate = Time.unscaledTimeAsDouble + MaterialInterval;
+        }
     }
 
     private void ApplyVegetationShaderGlobals()
@@ -1129,7 +1160,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         lastVegetationSharedWetness = -1f;
     }
 
-    private void ApplyRendererWetness()
+    private void ApplyRendererWetness(bool force)
     {
         for (int i = 0; i < rendererBindings.Count; i++)
         {
@@ -1142,6 +1173,10 @@ public sealed class WorldWetnessController : MonoBehaviour
                 binding.exposureProbe != null
                     ? binding.exposureProbe.CurrentWetness
                     : currentWetness;
+
+            if (!force && binding.appliedWetness == wetness)
+                continue;
+            binding.appliedWetness = wetness;
 
             for (int m = 0; m < binding.states.Length; m++)
             {
@@ -2212,8 +2247,15 @@ public sealed class WorldWetnessController : MonoBehaviour
         terrainLayerStates.Clear();
     }
 
+    private void OnEnable()
+    {
+        if (Instance == this && bindingsReady)
+            ApplyAllWetness(true);
+    }
+
     private void OnDisable()
     {
+        if (Instance != this) return;
         ResetVegetationShaderGlobals();
 
         if (!Application.isPlaying)
@@ -2224,6 +2266,7 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance != this) return;
         ResetVegetationShaderGlobals();
 
         SceneManager.sceneLoaded -= HandleSceneLoaded;

@@ -15,13 +15,13 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {r: 0.7075472, g: 0.69609666, b: 0.6107601, a: 1}
+    m_Value: {r: 0.475, g: 0.49, b: 0.515, a: 1}
   highlights:
     m_OverrideState: 1
-    m_Value: {r: 0.46226418, g: 0.42826042, b: 0.30744928, a: 1}
+    m_Value: {r: 0.535, g: 0.515, b: 0.475, a: 1}
   balance:
     m_OverrideState: 1
-    m_Value: -24.1
+    m_Value: -8
 --- !u!114 &-8833557910566576010
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -50,13 +50,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcf384b154398e341b6b29969c078198, type: 3}
   m_Name: MotionBlur
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.MotionBlur
-  active: 0
+  active: 1
   quality:
     m_OverrideState: 1
     m_Value: 1
   intensity:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 0
   maximumVelocity:
     m_OverrideState: 1
     m_Value: 200
@@ -194,10 +194,10 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.1
   intensity:
     m_OverrideState: 1
-    m_Value: 0.104
+    m_Value: 0.085
   scatter:
     m_OverrideState: 1
     m_Value: 0.607
@@ -339,10 +339,10 @@ MonoBehaviour:
     m_Value: 1
   adaptationSpeedDarkToLight:
     m_OverrideState: 1
-    m_Value: 3
+    m_Value: 2.5
   adaptationSpeedLightToDark:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 1.6
   weightTextureMask:
     m_OverrideState: 1
     m_Value: {fileID: 0}
@@ -389,7 +389,7 @@ MonoBehaviour:
   interCascadeBorders: 1
   maxShadowDistance:
     m_OverrideState: 1
-    m_Value: 100
+    m_Value: 80
   directionalTransmissionMultiplier:
     m_OverrideState: 1
     m_Value: 1
@@ -398,22 +398,22 @@ MonoBehaviour:
     m_Value: 3
   cascadeShadowSplit0:
     m_OverrideState: 1
-    m_Value: 0.05
+    m_Value: 0.09
   cascadeShadowSplit1:
     m_OverrideState: 1
-    m_Value: 0.15
+    m_Value: 0.3
   cascadeShadowSplit2:
     m_OverrideState: 1
     m_Value: 0.3
   cascadeShadowBorder0:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.06
   cascadeShadowBorder1:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.06
   cascadeShadowBorder2:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.1
   cascadeShadowBorder3:
     m_OverrideState: 1
     m_Value: 0
@@ -523,14 +523,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   active: 1
   quality:
-    m_OverrideState: 0
-    m_Value: 1
+    m_OverrideState: 1
+    m_Value: 3
   enabled:
     m_OverrideState: 0
     m_Value: 1
   enabledTransparent:
-    m_OverrideState: 0
-    m_Value: 1
+    m_OverrideState: 1
+    m_Value: 0
   tracing:
     m_OverrideState: 0
     m_Value: 1
@@ -577,8 +577,8 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: 0
   m_RayMaxIterations:
-    m_OverrideState: 0
-    m_Value: 32
+    m_OverrideState: 1
+    m_Value: 24
   rayMiss:
     m_OverrideState: 0
     m_Value: 3
@@ -876,6 +876,7 @@ MonoBehaviour:
   - {fileID: 3591876224030644059}
   - {fileID: -513134702462120083}
   - {fileID: -8833557910566576010}
+  - {fileID: -3515922213337853264}
   - {fileID: -5010381676241830670}
   - {fileID: -7475762856910044634}
   - {fileID: 3561056666053842723}
@@ -901,7 +902,7 @@ MonoBehaviour:
   active: 1
   quality:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 3
   enabled:
     m_OverrideState: 1
     m_Value: 1
@@ -970,7 +971,7 @@ MonoBehaviour:
     m_Value: 64
   m_VolumetricFogBudget:
     m_OverrideState: 1
-    m_Value: 0.5
+    m_Value: 0.35
   m_ResolutionDepthRatio:
     m_OverrideState: 1
     m_Value: 0.5
@@ -992,7 +993,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56b145d2b9ee1ac4f846968484e7485a, type: 3}
   m_Name: ContactShadows
   m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.ContactShadows
-  active: 0
+  active: 1
   quality:
     m_OverrideState: 1
     m_Value: 3
@@ -1007,16 +1008,16 @@ MonoBehaviour:
     m_Value: 1
   length:
     m_OverrideState: 1
-    m_Value: 0.15
+    m_Value: 0.1
   opacity:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.55
   distanceScaleFactor:
     m_OverrideState: 1
     m_Value: 0.5
   maxDistance:
     m_OverrideState: 1
-    m_Value: 50
+    m_Value: 18
   minDistance:
     m_OverrideState: 1
     m_Value: 0
@@ -1034,7 +1035,7 @@ MonoBehaviour:
     m_Value: 0.15
   m_SampleCount:
     m_OverrideState: 1
-    m_Value: 4
+    m_Value: 6
 --- !u!114 &3561056666053842723
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1050,10 +1051,10 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 0.87, y: 0.8743333, z: 1, w: 0}
+    m_Value: {x: 0.94, y: 0.957, z: 1, w: 0}
   midtones:
     m_OverrideState: 1
-    m_Value: {x: 1, y: 0.9891667, z: 0.95, w: 0}
+    m_Value: {x: 1, y: 0.993, z: 0.973, w: 0}
   highlights:
     m_OverrideState: 0
     m_Value: {x: 1, y: 1, z: 1, w: 0}
@@ -1173,10 +1174,10 @@ MonoBehaviour:
     m_Value: 0
   numPrimarySteps:
     m_OverrideState: 1
-    m_Value: 64
+    m_Value: 48
   numLightSteps:
     m_OverrideState: 1
-    m_Value: 6
+    m_Value: 4
   cloudMap:
     m_OverrideState: 1
     m_Value: {fileID: 0}

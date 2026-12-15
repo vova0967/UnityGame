@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -83,8 +84,10 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
     private float currentIntensity;
     private float coverFactor = 1f;
 
-    private bool rainStarted;
-    private bool splashStarted;
+    private static readonly ProfilerMarker RainMarker = new ProfilerMarker("GarageTales.Precipitation");
+    private bool effectsActive;
+    private const float RainStrength = 0.50f;
+    private const float HeavyStrength = 0.80f;
 
     private static readonly int SpawnRateId = Shader.PropertyToID("SpawnRate");
     private static readonly int WindVelocityId = Shader.PropertyToID("WindVelocity");
@@ -102,7 +105,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
     private static readonly int AreaRadiusId = Shader.PropertyToID("AreaRadius");
 
     public float CurrentRainIntensity => currentIntensity * coverFactor;
-    public bool IsUnderCover => coverFactor < 0.5f;
+    public bool IsUnderCover => currentIntensity > 0f ? coverFactor < 0.5f : HasCover();
 
     private void Awake()
     {
@@ -115,27 +118,38 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         Instance = this;
 
         ResolveReferences();
-        InitializeEffects();
-        ApplyZeroIntensity();
-    }
-
-    private void Start()
-    {
-        ResolveReferences();
-        InitializeEffects();
+        SetEffectsActive(false);
     }
 
     private void LateUpdate()
     {
-        ResolveReferences();
+        using (RainMarker.Auto())
+        {
+            ResolveReferences();
+            bool wasDry = currentIntensity <= 0f;
+            float target = weatherSystem != null ? GetWeatherRainStrength(weatherSystem.TargetWeather) : 0f;
+            currentIntensity = Mathf.MoveTowards(currentIntensity, target,
+                Time.deltaTime / Mathf.Max(0.1f, intensityResponseSeconds));
 
-        if (followTarget == null)
-            return;
+            if (followTarget == null || currentIntensity <= 0f)
+            {
+                if (effectsActive) SetEffectsActive(false);
+                return;
+            }
 
-        UpdateFollowPositions();
-        UpdateCover();
-        UpdateIntensity();
-        ApplyVfx();
+            // Start under a roof without a one-frame burst of rain.
+            float exposure = HasCover() ? 0f : 1f;
+            coverFactor = wasDry ? exposure : Mathf.MoveTowards(coverFactor, exposure, coverFadeSpeed * Time.deltaTime);
+            if (coverFactor <= 0f)
+            {
+                if (effectsActive) SetEffectsActive(false);
+                return;
+            }
+
+            UpdateFollowPositions();
+            if (!effectsActive) SetEffectsActive(true);
+            ApplyVfx();
+        }
     }
 
     private void ResolveReferences()
@@ -155,32 +169,21 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         }
     }
 
-    private void InitializeEffects()
+    private void SetEffectsActive(bool active)
     {
-        if (rainEffect != null && !rainStarted)
-        {
-            rainEffect.Reinit();
-            rainEffect.Play();
-            rainStarted = true;
-        }
-
-        if (splashEffect != null && !splashStarted)
-        {
-            splashEffect.Reinit();
-            splashEffect.Play();
-            splashStarted = true;
-        }
+        // Both scene graphs start on OnPlay when enabled. No Reinit + Play pair.
+        if (rainEffect != null) rainEffect.enabled = active;
+        if (splashEffect != null) splashEffect.enabled = active;
+        effectsActive = active;
     }
 
     private void UpdateFollowPositions()
     {
         if (rainEffect != null)
         {
-            rainEffect.transform.position =
-                followTarget.TransformPoint(rainLocalOffset);
-
-            // Keep world rain vertical. Wind is supplied separately.
-            rainEffect.transform.rotation = Quaternion.identity;
+            // Camera pitch must not move the rain emitter in front of or below the player.
+            Vector3 offset = Quaternion.Euler(0f, followTarget.eulerAngles.y, 0f) * rainLocalOffset;
+            rainEffect.transform.SetPositionAndRotation(followTarget.position + offset, Quaternion.identity);
         }
 
         if (splashEffect == null)
@@ -199,9 +202,11 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             splashGroundMask,
             QueryTriggerInteraction.Ignore))
         {
-            splashPosition =
-                hit.point +
-                hit.normal.normalized * splashSurfaceOffset;
+            Vector3 normal = hit.normal.normalized;
+            Vector3 view = (followTarget.position - hit.point).normalized;
+            float grazing = 1f - Mathf.InverseLerp(splashGrazingFullLiftDot,
+                splashGrazingNoLiftDot, Mathf.Abs(Vector3.Dot(view, normal)));
+            splashPosition = hit.point + normal * (splashSurfaceOffset + splashGrazingAngleLift * grazing);
         }
         else
         {
@@ -216,103 +221,22 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             splashEffect.SetVector3(SpawnCenterId, splashPosition);
     }
 
-    private void UpdateCover()
+    private bool HasCover()
     {
-        float targetCoverFactor = 1f;
-
-        if (useCoverCheck && followTarget != null)
-        {
-            Vector3 origin =
-                followTarget.position + Vector3.up * 0.15f;
-
-            bool covered = Physics.Raycast(
-                origin,
-                Vector3.up,
-                coverCheckDistance,
-                coverMask,
-                QueryTriggerInteraction.Ignore
-            );
-
-            targetCoverFactor = covered ? 0f : 1f;
-        }
-
-        coverFactor = Mathf.MoveTowards(
-            coverFactor,
-            targetCoverFactor,
-            coverFadeSpeed * Time.deltaTime
-        );
-    }
-
-    private void UpdateIntensity()
-    {
-        float target = GetTargetRainIntensity();
-
-        float response =
-            Mathf.Max(0.1f, intensityResponseSeconds);
-
-        float speed = 1f / response;
-
-        currentIntensity = Mathf.MoveTowards(
-            currentIntensity,
-            target,
-            speed * Time.deltaTime
-        );
-    }
-
-    private float GetTargetRainIntensity()
-    {
-        if (weatherSystem == null)
-            return 0f;
-
-        switch (weatherSystem.TargetWeather)
-        {
-            case WeatherType.Rain:
-                return 0.50f;
-
-            case WeatherType.HeavyRain:
-                return 0.80f;
-
-            case WeatherType.Storm:
-                return 1.00f;
-
-            default:
-                return 0f;
-        }
+        return useCoverCheck && followTarget != null && Physics.Raycast(
+            followTarget.position + Vector3.up * 0.15f, Vector3.up,
+            coverCheckDistance, coverMask, QueryTriggerInteraction.Ignore);
     }
 
     private void ApplyVfx()
     {
-        float visibleIntensity =
-            Mathf.Clamp01(currentIntensity * coverFactor);
-
-        WeatherType weather =
-            weatherSystem != null
-                ? weatherSystem.TargetWeather
-                : WeatherType.Clear;
-
-        GetRainSettings(
-            weather,
-            out float targetRainRate,
-            out float targetSplashRate,
-            out float dropSpeed,
-            out float dropLength
-        );
-
-        float normalizedWeatherIntensity =
-            GetWeatherRainStrength(weather);
-
-        float rateScale =
-            normalizedWeatherIntensity > 0.0001f
-                ? visibleIntensity / normalizedWeatherIntensity
-                : 0f;
-
-        rateScale = Mathf.Clamp01(rateScale);
-
-        float actualRainRate =
-            targetRainRate * rateScale;
-
-        float actualSplashRate =
-            targetSplashRate * rateScale;
+        // Interpolate between presets, including when leaving a storm for clear skies.
+        // Shelter reduces density only, without turning heavy drops into slow drizzle.
+        float visibleIntensity = CurrentRainIntensity;
+        float actualRainRate = BlendRates(rainSpawnRate, heavyRainSpawnRate, stormSpawnRate) * coverFactor;
+        float actualSplashRate = BlendRates(rainSplashSpawnRate, heavyRainSplashSpawnRate, stormSplashSpawnRate) * coverFactor;
+        float dropSpeed = BlendRates(rainDropSpeed, heavyRainDropSpeed, stormDropSpeed, rainDropSpeed);
+        float dropLength = BlendRates(rainDropLength, heavyRainDropLength, stormDropLength, rainDropLength);
 
         Vector3 windVelocity =
             windController != null
@@ -388,43 +312,13 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             splashEffect.SetFloat(AreaRadiusId, 12f);
     }
 
-    private void GetRainSettings(
-        WeatherType weather,
-        out float rainRate,
-        out float splashRate,
-        out float dropSpeed,
-        out float dropLength)
+    private float BlendRates(float rain, float heavy, float storm, float clear = 0f)
     {
-        switch (weather)
-        {
-            case WeatherType.Rain:
-                rainRate = rainSpawnRate;
-                splashRate = rainSplashSpawnRate;
-                dropSpeed = rainDropSpeed;
-                dropLength = rainDropLength;
-                break;
-
-            case WeatherType.HeavyRain:
-                rainRate = heavyRainSpawnRate;
-                splashRate = heavyRainSplashSpawnRate;
-                dropSpeed = heavyRainDropSpeed;
-                dropLength = heavyRainDropLength;
-                break;
-
-            case WeatherType.Storm:
-                rainRate = stormSpawnRate;
-                splashRate = stormSplashSpawnRate;
-                dropSpeed = stormDropSpeed;
-                dropLength = stormDropLength;
-                break;
-
-            default:
-                rainRate = 0f;
-                splashRate = 0f;
-                dropSpeed = rainDropSpeed;
-                dropLength = rainDropLength;
-                break;
-        }
+        if (currentIntensity <= RainStrength)
+            return Mathf.Lerp(clear, rain, currentIntensity / RainStrength);
+        if (currentIntensity <= HeavyStrength)
+            return Mathf.Lerp(rain, heavy, (currentIntensity - RainStrength) / (HeavyStrength - RainStrength));
+        return Mathf.Lerp(heavy, storm, (currentIntensity - HeavyStrength) / (1f - HeavyStrength));
     }
 
     private static float GetWeatherRainStrength(WeatherType weather)
@@ -432,10 +326,10 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         switch (weather)
         {
             case WeatherType.Rain:
-                return 0.50f;
+                return RainStrength;
 
             case WeatherType.HeavyRain:
-                return 0.80f;
+                return HeavyStrength;
 
             case WeatherType.Storm:
                 return 1.00f;
@@ -445,30 +339,10 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         }
     }
 
-    private void ApplyZeroIntensity()
-    {
-        if (rainEffect != null)
-        {
-            if (rainEffect.HasFloat(SpawnRateId))
-                rainEffect.SetFloat(SpawnRateId, 0f);
-
-            if (rainEffect.HasFloat(RainIntensityId))
-                rainEffect.SetFloat(RainIntensityId, 0f);
-        }
-
-        if (splashEffect != null)
-        {
-            if (splashEffect.HasFloat(SpawnRateId))
-                splashEffect.SetFloat(SpawnRateId, 0f);
-
-            if (splashEffect.HasFloat(SplashIntensityId))
-                splashEffect.SetFloat(SplashIntensityId, 0f);
-        }
-    }
-
     private void OnDisable()
     {
-        ApplyZeroIntensity();
+        if (Instance == this) SetEffectsActive(false);
+        currentIntensity = 0f;
     }
 
     private void OnDestroy()
