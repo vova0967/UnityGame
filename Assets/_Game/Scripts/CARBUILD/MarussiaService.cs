@@ -6,6 +6,8 @@ public sealed partial class MarussiaGarage
 {
     private readonly Dictionary<string,Vector3> locations = new Dictionary<string,Vector3>();
     private readonly string[] pages={"Сборка","Запасы","Жидкости","Ходовая","Двигатель","Записки"};
+    private readonly Dictionary<GameObject,string> crates = new Dictionary<GameObject,string>();
+    private string openCrate;
     private bool menu;
     private int page, cornerIndex;
     private Vector2 scroll;
@@ -25,14 +27,18 @@ public sealed partial class MarussiaGarage
         locations["Свалка"]=new Vector3(460,61,435);
         locations["Сосед"]=new Vector3(416,61,460);
         if (checkout) locations["Магазин"]=checkout.position;
-        foreach (var pair in locations)
+        foreach (string source in locations.Keys.ToArray())
         {
-            if (pair.Key=="Магазин" || pair.Key=="Гараж") continue;
-            Vector3 spot=pair.Value;
+            if (source=="Магазин" || source=="Гараж") continue;
+            Vector3 spot=locations[source];
             if (Physics.Raycast(spot+Vector3.up*2,Vector3.down,out var hit,12,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                 spot=hit.point+Vector3.up*.21f;
-            var crate=Shape(transform,pair.Key+" • запчасти",Vector3.zero,new Vector3(.74f,.43f,.51f),new Color(.31f,.18f,.09f));
-            crate.position=spot;
+            var crate=Shape(transform,source+" • запчасти",Vector3.zero,new Vector3(.74f,.43f,.51f),
+                new Color(.31f,.18f,.09f),PrimitiveType.Cube,true);
+            crate.position=locations[source]=spot;
+            crate.gameObject.layer=3; // Interactable, picked up by CameraRayManager through ItemInfo.
+            crate.gameObject.AddComponent<ItemInfo>().itemName="Ящик с запчастями • "+source+"   [E] Открыть";
+            crates.Add(crate.gameObject,source);
             Shape(crate,"Планка",Vector3.up*.38f,new Vector3(1.05f,.12f,1.05f),Brass);
         }
         var paper=Shape(transform,"Тетрадь дедушки",Vector3.zero,new Vector3(.25f,.022f,.33f),
@@ -51,20 +57,30 @@ public sealed partial class MarussiaGarage
     {
         if (!player || !player.controller || !engineSound || Time.timeScale==0 || LetterPickup.CurrentReading) return;
         if (driving) { DriveInput(); return; }
-        if (Input.GetKeyDown(KeyCode.F6) || (menu && Input.GetKeyDown(KeyCode.Escape)))
+        bool workshopKey=Input.GetKeyDown(KeyCode.F6);
+        bool interact=Input.GetKeyDown(KeyCode.E);
+        if (menu)
         {
-            if (menu) CloseMenu();
-            else if (!player.HasBusyHands && player.controller.enabled)
-            {
-                menu=true;
-                player.enabled=false;
-                player.controller.FreezeController(true);
-                if (!NearCar) page=1;
-            }
-            else Tell("Освободи руки.");
+            if (workshopKey || Input.GetKeyDown(KeyCode.Escape) || (openCrate!=null && interact))
+                CloseMenu();
             return;
         }
-        if (menu || player.HasBusyHands || !player.controller.enabled) return;
+        if (!player.isActiveAndEnabled || !player.controller.enabled) return;
+        string source=null;
+        if (workshopKey || (interact && player.objectHit && crates.TryGetValue(player.objectHit,out source)))
+        {
+            if (player.HasBusyHands) { Tell("Освободи руки."); return; }
+            if (source!=null && Distance(locations[source])>6f) { Tell("Подойди ближе к ящику."); return; }
+            openCrate=source;
+            scroll=Vector2.zero;
+            menu=true;
+            player.enabled=false;
+            player.controller.FreezeController(true);
+            if (player.itemHoverText) player.itemHoverText.text=string.Empty;
+            if (!NearCar) page=1;
+            return;
+        }
+        if (player.HasBusyHands) return;
         if (Input.GetKeyDown(KeyCode.F5)) SaveCar();
         if (!NearCar) return;
         if (Input.GetKeyDown(KeyCode.F) && Distance(seat.transform.position)<2.7f) EnterCar();
@@ -74,6 +90,7 @@ public sealed partial class MarussiaGarage
     private void CloseMenu()
     {
         menu=false;
+        openCrate=null;
         if (!player || !player.controller) return;
         player.enabled=true;
         player.controller.FreezeController(false);
@@ -136,6 +153,11 @@ public sealed partial class MarussiaGarage
                     "Marussia   •   F6 — мастерская и запасы     J — опоры     F — сесть     F5 — сохранить");
             return;
         }
+        if (openCrate!=null)
+        {
+            DrawCrate();
+            return;
+        }
         GUILayout.BeginArea(new Rect(20,20,Mathf.Min(900,Screen.width-40),Screen.height-40),GUI.skin.window);
         GUILayout.Label("МАРУССЯ     /     2.0 EFI     •     Гараж дедушки                              F6 — закрыть");
         int next=GUILayout.Toolbar(page,pages);
@@ -152,6 +174,49 @@ public sealed partial class MarussiaGarage
         GUILayout.EndScrollView();
         if (GUILayout.Button("Сохранить автомобиль и детали")) SaveCar();
         GUILayout.EndArea();
+    }
+
+    private void DrawCrate()
+    {
+        float width=Mathf.Min(480,Screen.width-32), height=Mathf.Min(360,Screen.height-32);
+        GUILayout.BeginArea(new Rect((Screen.width-width)/2,(Screen.height-height)/2,width,height),GUI.skin.window);
+        GUILayout.Label("Ящик с запчастями   /   "+openCrate);
+        scroll=GUILayout.BeginScrollView(scroll);
+        CarPart choice=null;
+        bool empty=true;
+        foreach (var entry in sources)
+        {
+            if (entry.Value!=openCrate || entry.Key.gameObject.activeSelf || prices.ContainsKey(entry.Key)) continue;
+            empty=false;
+            if (GUILayout.Button("Взять • "+entry.Key.partID,GUILayout.Height(34))) choice=entry.Key;
+        }
+        if (empty) GUILayout.Label("Ящик пуст. Все детали уже забраны.");
+        GUILayout.EndScrollView();
+        bool close=GUILayout.Button("Закрыть   [E / Esc]");
+        GUILayout.EndArea();
+
+        if (close) CloseMenu();
+        else if (choice) TakeFromCrate(choice);
+    }
+
+    private void TakeFromCrate(CarPart part)
+    {
+        if (part.gameObject.activeSelf || player.HasBusyHands || Distance(locations[openCrate])>6f) return;
+        // Share the actual part instance with F6 and saved games. No inventory copies.
+        CloseMenu();
+        part.transform.position=player.transform.position+player.transform.forward*1.1f;
+        part.gameObject.SetActive(true);
+        part.RefreshState();
+        player.objectHit=part.gameObject;
+        player.DragObject();
+        if (player.HeldObject!=part.gameObject)
+        {
+            player.objectHit=null;
+            part.gameObject.SetActive(false);
+            Tell("Не удалось взять деталь. Она осталась в ящике.");
+            return;
+        }
+        Tell("В руках • "+part.partID+"   ЛКМ — положить");
     }
 
     private void Supplies()
