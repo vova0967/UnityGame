@@ -77106,11 +77106,11 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 914c0ac4760a9a14ab5f712e741e691c, type: 2}
-  m_TreeDistance: 920
+  m_TreeDistance: 680
   m_TreeBillboardDistance: 62
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 30
-  m_DetailObjectDistance: 52
+  m_DetailObjectDistance: 44
   m_DetailObjectDensity: 0.8
   m_HeightmapPixelError: 8
   m_SplatMapDistance: 400
@@ -96073,11 +96073,11 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: f759fcef2edaeef4588c23f0536395a3, type: 2}
-  m_TreeDistance: 920
+  m_TreeDistance: 680
   m_TreeBillboardDistance: 62
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 30
-  m_DetailObjectDistance: 52
+  m_DetailObjectDistance: 44
   m_DetailObjectDensity: 0.8
   m_HeightmapPixelError: 5
   m_SplatMapDistance: 1000
