@@ -58,7 +58,9 @@ public sealed class MarussiaWrenchGuide : MonoBehaviour
     {
         if (!bolt || !bolt.isActiveAndEnabled || !tool || !player || player.HeldObject != tool.gameObject ||
             !bolt.TryScrew(tool,direction,out float delta)) return;
-        if (activity && activity.isActiveAndEnabled) activity.HandleWrenchWorked(delta);
+        // Notify the existing private handler without requiring a new public API on the player.
+        if (activity && activity.isActiveAndEnabled)
+            activity.SendMessage("HandleWrenchWorked", delta, SendMessageOptions.DontRequireReceiver);
         if (sound && player.wrenchScrewSound) sound.PlayOneShot(player.wrenchScrewSound);
     }
 

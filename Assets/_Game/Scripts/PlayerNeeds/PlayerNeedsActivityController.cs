@@ -191,7 +191,7 @@ public class PlayerNeedsActivityController : MonoBehaviour
         needsSystem.AddStress(jumpStress);
     }
 
-    internal void HandleWrenchWorked(float boltProgressDelta)
+    private void HandleWrenchWorked(float boltProgressDelta)
     {
         if (needsSystem == null || needsSystem.IsDead || boltProgressDelta <= 0f)
         {
