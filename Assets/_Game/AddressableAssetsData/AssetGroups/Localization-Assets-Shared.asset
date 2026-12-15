@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 2c06e73d4f11e6b419c7b36aabd4b5d8
   m_SerializeEntries:
+  - m_GUID: a244a4f0ab1a04b45b402eb9f5e8f47c
+    m_Address: Assets/_Game/START GAME/localis/IntroDialog Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7dd7f39bde13b44ebcc4dc3f48edde4
     m_Address: Assets/START GAME/localis/ItemData Shared Data.asset
     m_ReadOnly: 1
