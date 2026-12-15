@@ -12,6 +12,11 @@
 /UIElementsSchema/
 .utmp/
 
+# Keep these local Unity resources and their .meta files out of new commits.
+# Back up both folders outside the repository. Git does not store their contents.
+/Assets/_Game/Textures/
+/Assets/_Game/Audio/
+
 # IDE & OS generated
 .vs/
 .vscode/.ropeproject/
