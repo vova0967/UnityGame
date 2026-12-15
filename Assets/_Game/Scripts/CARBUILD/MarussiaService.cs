@@ -56,6 +56,9 @@ public sealed partial class MarussiaGarage
     private void Update()
     {
         if (!player || !player.controller || !engineSound || Time.timeScale==0 || LetterPickup.CurrentReading) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Input.GetKeyDown(KeyCode.F8)) { AssembleForTest(); return; }
+#endif
         if (driving) { DriveInput(); return; }
         bool workshopKey=Input.GetKeyDown(KeyCode.F6);
         bool interact=Input.GetKeyDown(KeyCode.E);
@@ -114,6 +117,10 @@ public sealed partial class MarussiaGarage
     private void OnGUI()
     {
         if (!player || !engineSound) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (testSession && !menu)
+            GUI.Box(new Rect(12,12,315,27),"ТЕСТ • сохранение машины отключено");
+#endif
         if (letter && letter.isReading)
         {
             GUI.color=new Color(.91f,.835f,.65f);
@@ -172,8 +179,17 @@ public sealed partial class MarussiaGarage
         else if (page==3) Alignment();
         else EnginePanel();
         GUILayout.EndScrollView();
-        if (GUILayout.Button("Сохранить автомобиль и детали")) SaveCar();
+        bool showSave=true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        showSave=!testSession;
+        bool assemble=GUILayout.Button("F8 — собрать весь автомобиль для теста (без сохранения)");
+        if (testSession) GUILayout.Label("Тестовая сборка. Сохранение отключено до перезапуска сцены.");
+#endif
+        if (showSave && GUILayout.Button("Сохранить автомобиль и детали")) SaveCar();
         GUILayout.EndArea();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (assemble) AssembleForTest();
+#endif
     }
 
     private void DrawCrate()
@@ -261,6 +277,9 @@ public sealed partial class MarussiaGarage
 
     private bool Pay(int price)
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (testSession) { Tell("Покупки в мастерской отключены на время теста."); return false; }
+#endif
         if (running || speed>.3f) { Tell("Для покупки останови автомобиль и заглуши мотор."); return false; }
         if (PlayerMoneySystem.Instance && PlayerMoneySystem.Instance.TrySpend(price)) return true;
         Tell("Недостаточно денег.");

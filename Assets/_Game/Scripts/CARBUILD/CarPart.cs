@@ -459,6 +459,7 @@ public class CarPart : MonoBehaviour
         currentSlot = slot;
         potentialSlot = null;
         isAttached = true;
+        if (lockedLayers != null) UpdateBlockPickup();
 
         if (rayManager != null && rayManager.HeldObject == gameObject) rayManager.RestoreHoldingObjectLayers();
         rayManager?.ShowWrenchIcon(false);

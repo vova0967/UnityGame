@@ -57,6 +57,13 @@ public sealed partial class MarussiaGarage
 
     private bool SaveCar()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (testSession)
+        {
+            Tell("Тестовая сборка. Для возврата к своей машине перезапусти сцену.");
+            return false;
+        }
+#endif
         if (driving || running || speed>.3f || player.HasBusyHands)
         {
             Tell("Для сохранения остановись, заглуши мотор, выйди и освободи руки.");
