@@ -24,6 +24,9 @@ public class cameralLoock : MonoBehaviour
     private bool alcoholVisualOffsetApplied;
     private Quaternion appliedAlcoholRotation;
     internal event System.Action BeforeCameraUpdate;
+#if UNITY_EDITOR
+    public static event System.Action<cameralLoock> LookUpdateStarted;
+#endif
 
     private void Start()
     {
@@ -35,6 +38,9 @@ public class cameralLoock : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        LookUpdateStarted?.Invoke(this);
+#endif
         // Remove the outermost visual layer before restoring the camera base pose.
         BeforeCameraUpdate?.Invoke();
         RemoveAppliedAlcoholVisualOffset();

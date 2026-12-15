@@ -16,9 +16,18 @@ using UnityEngine.SceneManagement;
 internal static class GarageTalesFrameSample
 {
     private const string Menu = "Tools/Garage Tales/Measure FPS (15 s)";
+    private const string CompareMenu = "Tools/Garage Tales/Sharp turns - compare texture quality";
     private static readonly List<double> Frames = new List<double>(4096);
     private static readonly ViewStats Steady = new ViewStats();
     private static readonly ViewStats Turning = new ViewStats();
+    private static readonly ViewStats Sharp = new ViewStats();
+    private const string SharpLabel = "От 180°/с и следующий кадр";
+    private static bool previousSharp;
+    private static bool comparing, windowDone, reducedTextures;
+    private static string baseline;
+    private static double lastSampleTime, totalAngle;
+    private static double lookStart, contextStart, beforeLook, lookToContext, contextToCamera;
+    private static int lookFrame, contextFrame, splitCount;
     private static Camera sampledCamera;
     private static Vector3 previousForward;
     private static int lastFrame;
@@ -87,7 +96,7 @@ internal static class GarageTalesFrameSample
         public string Describe(string label)
         {
             int n = times.Count;
-            if (n < 30) return $"{label} — мало данных ({n} кадров)";
+            if (n < 30) return $"{label} — мало данных ({n} кадров), от 50 мс {slow}";
             times.Sort();
             return $"{label} — {n} кадров | {1000 * n / totalMs:F1} FPS | P95 {Percentile(times, 0.95):F2} мс" +
                    $" | от 50 мс {slow} | вызовов отрисовки {draws / n} | треугольников {triangles / n} | объектов с тенями {casters / n}";
@@ -101,31 +110,78 @@ internal static class GarageTalesFrameSample
     private static bool Available() => EditorApplication.isPlaying && !EditorApplication.isPaused && !running;
 
     [MenuItem(Menu)]
-    private static void Start()
+    private static void Start() => StartSample(false);
+
+    [MenuItem(CompareMenu, true)]
+    private static bool CanCompare() => Available() && QualitySettings.globalTextureMipmapLimit == 0;
+
+    [MenuItem(CompareMenu)]
+    private static void CompareTurns()
+    {
+        if (CanCompare()) StartSample(true);
+    }
+
+    private static void StartSample(bool compare)
     {
         if (!Available()) return;
         running = true;
-        lastFrame = -1;
-        cameraStartFrame = -1;
-        cameraLodBias = 0;
-        slowFrames = slowWithGc = timedSlowFrames = 0;
-        slowBeforeCamera = slowInCamera = 0;
+        comparing = compare;
         sampledScene = SceneManager.GetActiveScene();
         sampledCamera = Camera.main;
-        PrepareCounters();
-        warmupEnd = Time.realtimeSinceStartupAsDouble + 2.0;
-        previous = elapsed = 0.0;
-        Frames.Clear();
-        Steady.Clear();
-        Turning.Clear();
+        if (!comparing) PrepareCounters();
+        ResetWindow();
+        cameralLoock.LookUpdateStarted += BeginLook;
+        RenderPipelineManager.beginContextRendering += BeginContext;
         RenderPipelineManager.beginCameraRendering += BeginCamera;
         RenderPipelineManager.endCameraRendering += Sample;
         EditorApplication.playModeStateChanged += OnPlayMode;
         EditorApplication.pauseStateChanged += OnPause;
         SceneManager.activeSceneChanged += OnSceneChanged;
         AssemblyReloadEvents.beforeAssemblyReload += Cancel;
-        Debug.Log("Garage Tales — прогрев 2 с. В окне Game стойте на месте, 5 с смотрите прямо, " +
-                  "5 с поворачивайте камеру влево и вправо, затем 5 с снова смотрите прямо.");
+        if (comparing)
+        {
+            EditorApplication.update += AdvanceComparison;
+            Debug.Log("Garage Tales — два замера по 10 с с прогревом. Стойте на месте и повторяйте одинаковые " +
+                      "резкие повороты до конца сравнения. Между замерами возможна пауза при смене качества текстур.");
+        }
+        else
+            Debug.Log("Garage Tales — прогрев 2 с. В окне Game стойте на месте, 5 с смотрите прямо, " +
+                      "5 с поворачивайте камеру влево и вправо, затем 5 с снова смотрите прямо.");
+    }
+
+    private static void ResetWindow()
+    {
+        windowDone = false;
+        previousSharp = false;
+        totalAngle = beforeLook = lookToContext = contextToCamera = 0;
+        lookFrame = contextFrame = -1;
+        splitCount = 0;
+        lastFrame = -1;
+        cameraStartFrame = -1;
+        cameraLodBias = 0;
+        slowFrames = slowWithGc = timedSlowFrames = 0;
+        slowBeforeCamera = slowInCamera = 0;
+        lastSampleTime = Time.realtimeSinceStartupAsDouble;
+        warmupEnd = lastSampleTime + (comparing ? 3.0 : 2.0);
+        previous = elapsed = 0.0;
+        Frames.Clear();
+        Steady.Clear();
+        Turning.Clear();
+        Sharp.Clear();
+    }
+
+    private static void BeginLook(cameralLoock look)
+    {
+        if (sampledCamera == null || look.transform != sampledCamera.transform) return;
+        lookFrame = Time.frameCount;
+        lookStart = Time.realtimeSinceStartupAsDouble;
+    }
+
+    private static void BeginContext(ScriptableRenderContext context, List<Camera> cameras)
+    {
+        if (sampledCamera == null || !cameras.Contains(sampledCamera)) return;
+        contextFrame = Time.frameCount;
+        contextStart = Time.realtimeSinceStartupAsDouble;
     }
 
     private static void BeginCamera(ScriptableRenderContext context, Camera camera)
@@ -136,6 +192,7 @@ internal static class GarageTalesFrameSample
         {
             sampledCamera = camera;
             previous = 0.0;
+            previousSharp = false;
         }
         if (camera != sampledCamera) return;
         cameraStart = Time.realtimeSinceStartupAsDouble;
@@ -146,10 +203,11 @@ internal static class GarageTalesFrameSample
 
     private static void Sample(ScriptableRenderContext context, Camera camera)
     {
-        if (camera == null || camera != sampledCamera || lastFrame == Time.frameCount)
+        if (windowDone || camera == null || camera != sampledCamera || lastFrame == Time.frameCount)
             return;
         lastFrame = Time.frameCount;
         double now = Time.realtimeSinceStartupAsDouble;
+        lastSampleTime = now;
         if (now < warmupEnd) return;
         int collections = GC.CollectionCount(0);
         if (GC.MaxGeneration > 0) collections += GC.CollectionCount(GC.MaxGeneration);
@@ -173,16 +231,35 @@ internal static class GarageTalesFrameSample
                     timedSlowFrames++;
                     slowBeforeCamera += cameraStart - previous;
                     slowInCamera += now - cameraStart;
+                    if (lookFrame == lastFrame && contextFrame == lastFrame &&
+                        previous <= lookStart && lookStart <= contextStart && contextStart <= cameraStart)
+                    {
+                        splitCount++;
+                        beforeLook += lookStart - previous;
+                        lookToContext += contextStart - lookStart;
+                        contextToCamera += cameraStart - contextStart;
+                    }
                 }
             }
             // Exclude slow drift from both groups, but keep it in the overall FPS.
-            double degreesPerSecond = Vector3.Angle(previousForward, forward) / seconds;
+            double angle = Vector3.Angle(previousForward, forward);
+            totalAngle += angle;
+            double degreesPerSecond = angle / seconds;
+            // A stall lengthens the denominator and can mask the turn that preceded it.
+            bool sharp = degreesPerSecond >= 180.0;
+            if (sharp || previousSharp) Sharp.Add(seconds * 1000.0);
+            previousSharp = sharp;
             if (degreesPerSecond >= 10.0) Turning.Add(seconds * 1000.0);
             else if (degreesPerSecond <= 2.0) Steady.Add(seconds * 1000.0);
         }
         previousForward = forward;
         previousCollections = collections;
         previous = now;
+        if (comparing)
+        {
+            windowDone = elapsed >= 10.0;
+            return;
+        }
         if (elapsed < 15.0) return;
 
         string report;
@@ -194,7 +271,7 @@ internal static class GarageTalesFrameSample
                   $"средний кадр {elapsed * 1000.0 / Frames.Count:F2} мс | P95 {Percentile(Frames, 0.95):F2} мс " +
                   $"| P99 {Percentile(Frames, 0.99):F2} мс\n" +
                   $"{Steady.Describe("Без поворота")}\n{Turning.Describe("Поворот")}\n" +
-                  $"{DescribeSlowFrames()}\n" +
+                  $"{Sharp.Describe(SharpLabel)}\n{DescribeSlowFrames()}\n" +
                   $"{SystemInfo.graphicsDeviceName} | {SystemInfo.graphicsDeviceType} | видеопамять {SystemInfo.graphicsMemorySize} МБ " +
                   $"| память текстур Unity {Texture.currentTextureMemory / (1024 * 1024)} МиБ | LOD Bias {cameraLodBias:F2}\n" +
                   $"{camera.pixelWidth}×{camera.pixelHeight} | {QualitySettings.names[QualitySettings.GetQualityLevel()]} | " +
@@ -207,9 +284,51 @@ internal static class GarageTalesFrameSample
         string line = $"От 50 мс — {slowFrames} кадров, из них с GC {slowWithGc}";
         if (timedSlowFrames == 0) return line;
         // Wall-clock intervals, including stalls. These are not GPU timestamps.
-        return line + $" | среднее по {timedSlowFrames} кадр. с учётом ожидания" +
+        line += $" | среднее по {timedSlowFrames} кадр. с учётом ожидания" +
                $" — до начала отрисовки камеры {slowBeforeCamera * 1000 / timedSlowFrames:F2} мс" +
                $", внутри отрисовки {slowInCamera * 1000 / timedSlowFrames:F2} мс";
+        if (splitCount == 0) return line;
+        return line + $"\nДо отрисовки ({splitCount} кадр.) — до Update камеры {beforeLook * 1000 / splitCount:F2} мс" +
+               $", от Update до HDRP {lookToContext * 1000 / splitCount:F2} мс" +
+               $", от входа в HDRP до камеры {contextToCamera * 1000 / splitCount:F2} мс";
+    }
+
+    // Changing the mip limit can synchronously re-upload textures. Keep it outside
+    // rendering callbacks and exclude both the change and warm-up from the report.
+    private static void AdvanceComparison()
+    {
+        if (Time.realtimeSinceStartupAsDouble - lastSampleTime > 5.0 ||
+            QualitySettings.globalTextureMipmapLimit != (reducedTextures ? 1 : 0))
+        {
+            Cancel();
+            return;
+        }
+        if (!windowDone) return;
+
+        try
+        {
+            Frames.Sort();
+            string result = $"{(reducedTextures ? "B — половина разрешения" : "A — исходное качество")} | " +
+                            $"{Texture.currentTextureMemory / (1024 * 1024)} МиБ текстур | поворот суммарно {totalAngle:F0}° | " +
+                            $"{Frames.Count / elapsed:F1} FPS | P99 {Percentile(Frames, 0.99):F2} мс\n" +
+                            $"{Turning.Describe("Поворот")}\n{Sharp.Describe(SharpLabel)}\n{DescribeSlowFrames()}";
+            if (!reducedTextures)
+            {
+                baseline = result;
+                reducedTextures = true;
+                QualitySettings.globalTextureMipmapLimit = 1;
+                ResetWindow();
+                return;
+            }
+            string report = $"Garage Tales — {sampledScene.name} | резкие повороты\n{baseline}\n{result}";
+            Stop();
+            Debug.Log(report);
+        }
+        catch
+        {
+            Stop();
+            throw;
+        }
     }
 
     private static string DescribeEnvironment()
@@ -314,11 +433,14 @@ internal static class GarageTalesFrameSample
     private static void Cancel()
     {
         Stop();
-        Debug.Log("Garage Tales — замер прерван из-за паузы, смены сцены или выхода из Play Mode.");
+        Debug.Log("Garage Tales — замер прерван. Проверьте Game View, Play Mode и качество текстур.");
     }
 
     private static void Stop()
     {
+        EditorApplication.update -= AdvanceComparison;
+        cameralLoock.LookUpdateStarted -= BeginLook;
+        RenderPipelineManager.beginContextRendering -= BeginContext;
         RenderPipelineManager.beginCameraRendering -= BeginCamera;
         RenderPipelineManager.endCameraRendering -= Sample;
         EditorApplication.playModeStateChanged -= OnPlayMode;
@@ -329,6 +451,14 @@ internal static class GarageTalesFrameSample
         Counters.Clear();
         sampledCamera = null;
         running = false;
+        baseline = null;
+        comparing = false;
+        if (reducedTextures)
+        {
+            reducedTextures = false;
+            if (QualitySettings.globalTextureMipmapLimit == 1)
+                QualitySettings.globalTextureMipmapLimit = 0;
+        }
     }
 }
 #endif
