@@ -95078,6 +95078,22 @@ PrefabInstance:
       propertyPath: volumeLayerMask.m_Bits
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 120255170400180235, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
+      propertyPath: customRenderingSettings
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 120255170400180235, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
+      propertyPath: m_RenderingPathCustomFrameSettings.lodBias
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 120255170400180235, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
+      propertyPath: m_RenderingPathCustomFrameSettings.lodBiasMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 120255170400180235, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
+      propertyPath: renderingPathCustomFrameSettingsOverrideMask.mask.data1
+      value: 3458764513820540928
+      objectReference: {fileID: 0}
     - target: {fileID: 150683461006930255, guid: 73805015fea717f418a74bcb71d8ad9d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.091
