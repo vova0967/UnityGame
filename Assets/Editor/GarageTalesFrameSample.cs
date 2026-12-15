@@ -33,8 +33,8 @@ internal static class GarageTalesFrameSample
     private static double previous;
     private static double elapsed;
     private static bool running;
-    private static readonly List<(string name, ProfilerRecorder recorder)> Counters =
-        new List<(string, ProfilerRecorder)>();
+    private static readonly List<(string name, ProfilerRecorder recorder, bool spikesOnly)> Counters =
+        new List<(string, ProfilerRecorder, bool)>();
     private static readonly HashSet<string> Markers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "CullResultsCull", "GBuffer", "ForwardOpaque", "ForwardTransparent", "DeferredDepthPrepass",
@@ -48,6 +48,13 @@ internal static class GarageTalesFrameSample
         "VolumetricClouds", "VolumetricCloudsTrace", "OpaqueAtmosphericScattering",
         "GarageTales.Precipitation", "GarageTales.WetnessMaterials",
         "VFX.Update", "VFX.ProcessCamera", "VFXManager.Update", "VFXManager.ProcessCamera"
+    };
+    // Include extra CPU stages only when they account for a noticeable delay.
+    private static readonly HashSet<string> SpikeMarkers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "TimeUpdate", "WaitForLastPresentationAndUpdateTime", "EarlyUpdate", "FixedUpdate",
+        "PreUpdate", "Update", "PreLateUpdate", "PostLateUpdate", "Physics.Simulate",
+        "Shader.Parse", "Loading.ReadObject", "Application.Integrate Assets in Background"
     };
 
     // UnityStats describes the editor's last render. GPU markers may arrive several
@@ -240,6 +247,11 @@ internal static class GarageTalesFrameSample
             var description = ProfilerRecorderHandle.GetDescription(handle);
             if (description.UnitType != ProfilerMarkerDataUnit.TimeNanoseconds) continue;
             string name = description.Name;
+            if (SpikeMarkers.Contains(name))
+            {
+                AddCounter(handle, "CPU " + name, ProfilerRecorderOptions.Default, spikesOnly: true);
+                continue;
+            }
             if (!Markers.Contains(name)) continue;
             AddCounter(handle, "CPU " + name, ProfilerRecorderOptions.Default);
             if ((description.Flags & MarkerFlags.SampleGPU) != 0)
@@ -247,10 +259,11 @@ internal static class GarageTalesFrameSample
         }
     }
 
-    private static void AddCounter(ProfilerRecorderHandle handle, string name, ProfilerRecorderOptions options)
+    private static void AddCounter(ProfilerRecorderHandle handle, string name, ProfilerRecorderOptions options,
+        bool spikesOnly = false)
     {
         var recorder = new ProfilerRecorder(handle, 4096, options);
-        if (recorder.Valid) Counters.Add((name, recorder));
+        if (recorder.Valid) Counters.Add((name, recorder, spikesOnly));
     }
 
     private static string ReadCounters()
@@ -263,18 +276,21 @@ internal static class GarageTalesFrameSample
             if (counter.recorder.Count == 0) continue;
             double totalNs = 0;
             long peakNs = 0;
-            int samples = 0;
+            int samples = 0, overBudget = 0;
             foreach (var sample in counter.recorder.ToArray())
             {
                 if (sample.Value <= 0) continue;
                 totalNs += sample.Value;
                 peakNs = Math.Max(peakNs, sample.Value);
+                if (sample.Value > 1000000000L / 60) overBudget++;
                 samples++;
             }
             if (samples == 0) continue;
+            if (counter.spikesOnly && peakNs < 5000000) continue;
             gpu |= counter.name.StartsWith("GPU ", StringComparison.Ordinal);
             report.AppendLine().Append($"{counter.name}  {totalNs / samples / 1e6:F3} мс  ({samples} кадр.)");
             if (peakNs >= 1000000) report.Append($"  макс. {peakNs / 1e6:F2} мс");
+            if (overBudget > 0) report.Append($"  свыше 1/60 с — {overBudget} кадр.");
         }
         if (!gpu) report.AppendLine().Append("Нет замеров GPU. Проверьте поддержку GPU Usage в Unity Profiler.");
         return report.ToString();
