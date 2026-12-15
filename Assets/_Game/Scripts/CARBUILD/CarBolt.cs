@@ -45,13 +45,17 @@ public class CarBolt : MonoBehaviour
         for (int n=1;n<=visible.Count;n++)
         {
             var bolt=visible[(start+n)%visible.Count];
-            if (!bolt || !bolt.AcceptsWrench(tool)) continue;
-            Vector3 delta=bolt.transform.position-ray.origin;
-            float along=Vector3.Dot(delta,ray.direction);
-            if (along>0 && delta.sqrMagnitude<=reach*reach &&
-                (delta-ray.direction*along).sqrMagnitude<.13f*.13f) return bolt;
+            if (bolt && bolt.InReach(ray,reach,tool)) return bolt;
         }
         return null;
+    }
+
+    internal bool InReach(Ray ray, float reach, WrenchTool tool)
+    {
+        if (!isActiveAndEnabled || !AcceptsWrench(tool)) return false;
+        Vector3 delta = transform.position - ray.origin;
+        return Vector3.Dot(delta,ray.direction)>0 && delta.sqrMagnitude<=reach*reach &&
+               Vector3.Cross(delta,ray.direction).sqrMagnitude<.13f*.13f;
     }
 
     internal void UseAxis(LocalDirection axis) => wrenchTurnAxis = axis;

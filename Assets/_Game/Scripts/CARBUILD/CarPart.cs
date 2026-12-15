@@ -185,8 +185,35 @@ public class CarPart : MonoBehaviour
         CheckBoltsCondition();
     }
 
+    // A loose engine must stay on the bench once it contains parts. Only the block's
+    // own colliders leave the interaction mask. Bolts, sockets and removable children
+    // keep their layers and remain accessible for disassembly.
+    private Dictionary<GameObject,int> lockedLayers;
+
+    private void UpdateBlockPickup()
+    {
+        if (isAttached || isBeingHeld || !HeavyAssembly)
+        {
+            if (lockedLayers == null) return;
+            foreach (var pair in lockedLayers)
+                if (pair.Key) pair.Key.layer = pair.Value;
+            lockedLayers = null;
+            return;
+        }
+        if (lockedLayers != null) return;
+        lockedLayers = new Dictionary<GameObject,int>();
+        foreach (var col in ownColliders)
+        {
+            if (!col || col.isTrigger || col.GetComponentInParent<CarPart>() != this ||
+                col.GetComponentInParent<CarBolt>() || lockedLayers.ContainsKey(col.gameObject)) continue;
+            lockedLayers.Add(col.gameObject,col.gameObject.layer);
+            col.gameObject.layer = 2; // Ignore Raycast
+        }
+    }
+
     private void HandleAnyPartStateChanged(CarPart changedPart)
     {
+        if (partID == "engine block" && !isAttached) UpdateBlockPickup();
         if (changedPart == null || changedPart == this || !isAttached)
         {
             return;

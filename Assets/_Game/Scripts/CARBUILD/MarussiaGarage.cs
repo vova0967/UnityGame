@@ -89,6 +89,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         BuildCabin();
         LinkParts();
         BuildTools();
+        if (player) gameObject.AddComponent<MarussiaWrenchGuide>().Bind(player);
         foreach (CarPart part in parts)
         {
             part.condition = UnityEngine.Random.Range(.48f, .98f);
