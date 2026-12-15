@@ -42,9 +42,8 @@ public sealed class WorldWetnessController : MonoBehaviour
         public Renderer renderer;
         public MaterialState[] states;
         public MaterialPropertyBlock[] originalBlocks;
-        public MaterialPropertyBlock[] workingBlocks;
         public WetnessExposureProbe exposureProbe;
-        public float appliedWetness = -1f;
+        public float appliedWetness;
     }
 
     private sealed class TerrainLayerState
@@ -178,6 +177,9 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     [Header("Persistence")]
     [SerializeField] private bool keepAcrossScenes = true;
+
+    // SetPropertyBlock copies its input. Reuse one buffer across renderers.
+    private MaterialPropertyBlock wetnessBlock;
 
     private readonly Dictionary<Material, MaterialState> materialStates =
         new Dictionary<Material, MaterialState>();
@@ -571,7 +573,6 @@ public sealed class WorldWetnessController : MonoBehaviour
 
             MaterialState[] states = new MaterialState[materials.Length];
             MaterialPropertyBlock[] originals = new MaterialPropertyBlock[materials.Length];
-            MaterialPropertyBlock[] working = new MaterialPropertyBlock[materials.Length];
 
             bool any = false;
 
@@ -590,9 +591,6 @@ public sealed class WorldWetnessController : MonoBehaviour
                 any = true;
 
                 originals[m] = new MaterialPropertyBlock();
-                renderer.GetPropertyBlock(originals[m], m);
-
-                working[m] = new MaterialPropertyBlock();
             }
 
             if (!any)
@@ -610,7 +608,6 @@ public sealed class WorldWetnessController : MonoBehaviour
                     renderer = renderer,
                     states = states,
                     originalBlocks = originals,
-                    workingBlocks = working,
                     exposureProbe = probe
                 }
             );
@@ -1174,33 +1171,36 @@ public sealed class WorldWetnessController : MonoBehaviour
                     ? binding.exposureProbe.CurrentWetness
                     : currentWetness;
 
+            // Even a block containing only the dry defaults excludes a renderer
+            // from SRP batching. A dry probe can coexist with a wet world.
+            if (wetness <= 0f)
+            {
+                RestoreDryRenderer(binding);
+                continue;
+            }
+
             if (!force && binding.appliedWetness == wetness)
                 continue;
-            binding.appliedWetness = wetness;
+
+            if (wetnessBlock == null)
+                wetnessBlock = new MaterialPropertyBlock();
 
             for (int m = 0; m < binding.states.Length; m++)
             {
                 MaterialState state = binding.states[m];
-
                 if (state == null)
                     continue;
 
-                MaterialPropertyBlock block = binding.workingBlocks[m];
+                // Capture each slot immediately before the first wet override.
+                // Gameplay may have changed it since scene load or the last rain.
+                if (binding.appliedWetness == 0f)
+                    binding.renderer.GetPropertyBlock(binding.originalBlocks[m], m);
 
-                if (block == null)
-                {
-                    block = new MaterialPropertyBlock();
-                    binding.workingBlocks[m] = block;
-                }
-
-                // Preserve any other MaterialPropertyBlock values used by
-                // vehicle/gameplay systems, then overwrite only wetness-owned properties.
-                binding.renderer.GetPropertyBlock(block, m);
-
-                ApplyMaterialWetness(state, block, wetness);
-
-                binding.renderer.SetPropertyBlock(block, m);
+                binding.renderer.GetPropertyBlock(wetnessBlock, m);
+                ApplyMaterialWetness(state, wetnessBlock, wetness);
+                binding.renderer.SetPropertyBlock(wetnessBlock, m);
             }
+            binding.appliedWetness = wetness;
         }
     }
 
@@ -2196,24 +2196,26 @@ public sealed class WorldWetnessController : MonoBehaviour
         RebuildSceneBindings();
     }
 
+    private static void RestoreDryRenderer(RendererBinding binding)
+    {
+        if (binding.appliedWetness <= 0f)
+            return;
+
+        for (int m = 0; m < binding.originalBlocks.Length; m++)
+        {
+            var original = binding.originalBlocks[m];
+            if (original == null) continue; // This slot was never overridden.
+            binding.renderer.SetPropertyBlock(original.isEmpty ? null : original, m);
+        }
+        binding.appliedWetness = 0f;
+    }
+
     private void RestoreRendererPropertyBlocks()
     {
-        for (int i = 0; i < rendererBindings.Count; i++)
+        foreach (var binding in rendererBindings)
         {
-            RendererBinding binding = rendererBindings[i];
-
-            if (binding == null ||
-                binding.renderer == null ||
-                binding.originalBlocks == null)
-                continue;
-
-            for (int m = 0; m < binding.originalBlocks.Length; m++)
-            {
-                binding.renderer.SetPropertyBlock(
-                    binding.originalBlocks[m],
-                    m
-                );
-            }
+            if (binding != null && binding.renderer != null)
+                RestoreDryRenderer(binding);
         }
     }
 
@@ -2256,6 +2258,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     private void OnDisable()
     {
         if (Instance != this) return;
+        RestoreRendererPropertyBlocks();
         ResetVegetationShaderGlobals();
 
         if (!Application.isPlaying)
