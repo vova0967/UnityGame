@@ -7,6 +7,10 @@ using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
 using UnityEditor;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+#endif
 using UnityEngine.Localization.Settings;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
@@ -26,8 +30,8 @@ internal static class GarageTalesFrameSample
     private static bool comparing, windowDone, reducedTextures;
     private static string baseline;
     private static double lastSampleTime, totalAngle;
-    private static double lookStart, contextStart, beforeLook, lookToContext, contextToCamera;
-    private static int lookFrame, contextFrame, splitCount;
+    private static double inputEnd, contextStart, untilInputEnd, inputToContext, contextToCamera;
+    private static int inputFrame, contextFrame, splitCount;
     private static Camera sampledCamera;
     private static Vector3 previousForward;
     private static int lastFrame;
@@ -130,7 +134,9 @@ internal static class GarageTalesFrameSample
         sampledCamera = Camera.main;
         if (!comparing) PrepareCounters();
         ResetWindow();
-        cameralLoock.LookUpdateStarted += BeginLook;
+#if ENABLE_INPUT_SYSTEM
+        InputSystem.onAfterUpdate += AfterInput;
+#endif
         RenderPipelineManager.beginContextRendering += BeginContext;
         RenderPipelineManager.beginCameraRendering += BeginCamera;
         RenderPipelineManager.endCameraRendering += Sample;
@@ -153,8 +159,9 @@ internal static class GarageTalesFrameSample
     {
         windowDone = false;
         previousSharp = false;
-        totalAngle = beforeLook = lookToContext = contextToCamera = 0;
-        lookFrame = contextFrame = -1;
+        totalAngle = untilInputEnd = inputToContext = contextToCamera = 0;
+        inputFrame = contextFrame = -1;
+        inputEnd = 0;
         splitCount = 0;
         lastFrame = -1;
         cameraStartFrame = -1;
@@ -170,12 +177,15 @@ internal static class GarageTalesFrameSample
         Sharp.Clear();
     }
 
-    private static void BeginLook(cameralLoock look)
+#if ENABLE_INPUT_SYSTEM
+    // Filter out editor, fixed-step and before-render input updates.
+    private static void AfterInput()
     {
-        if (sampledCamera == null || look.transform != sampledCamera.transform) return;
-        lookFrame = Time.frameCount;
-        lookStart = Time.realtimeSinceStartupAsDouble;
+        if (InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+        inputFrame = Time.frameCount;
+        inputEnd = Time.realtimeSinceStartupAsDouble;
     }
+#endif
 
     private static void BeginContext(ScriptableRenderContext context, List<Camera> cameras)
     {
@@ -231,12 +241,12 @@ internal static class GarageTalesFrameSample
                     timedSlowFrames++;
                     slowBeforeCamera += cameraStart - previous;
                     slowInCamera += now - cameraStart;
-                    if (lookFrame == lastFrame && contextFrame == lastFrame &&
-                        previous <= lookStart && lookStart <= contextStart && contextStart <= cameraStart)
+                    if (inputFrame == lastFrame && contextFrame == lastFrame &&
+                        previous <= inputEnd && inputEnd <= contextStart && contextStart <= cameraStart)
                     {
                         splitCount++;
-                        beforeLook += lookStart - previous;
-                        lookToContext += contextStart - lookStart;
+                        untilInputEnd += inputEnd - previous;
+                        inputToContext += contextStart - inputEnd;
                         contextToCamera += cameraStart - contextStart;
                     }
                 }
@@ -288,8 +298,8 @@ internal static class GarageTalesFrameSample
                $" — до начала отрисовки камеры {slowBeforeCamera * 1000 / timedSlowFrames:F2} мс" +
                $", внутри отрисовки {slowInCamera * 1000 / timedSlowFrames:F2} мс";
         if (splitCount == 0) return line;
-        return line + $"\nДо отрисовки ({splitCount} кадр.) — до Update камеры {beforeLook * 1000 / splitCount:F2} мс" +
-               $", от Update до HDRP {lookToContext * 1000 / splitCount:F2} мс" +
+        return line + $"\nДо отрисовки ({splitCount} кадр.) — до конца обработки ввода {untilInputEnd * 1000 / splitCount:F2} мс" +
+               $", от ввода до HDRP {inputToContext * 1000 / splitCount:F2} мс" +
                $", от входа в HDRP до камеры {contextToCamera * 1000 / splitCount:F2} мс";
     }
 
@@ -439,7 +449,9 @@ internal static class GarageTalesFrameSample
     private static void Stop()
     {
         EditorApplication.update -= AdvanceComparison;
-        cameralLoock.LookUpdateStarted -= BeginLook;
+#if ENABLE_INPUT_SYSTEM
+        InputSystem.onAfterUpdate -= AfterInput;
+#endif
         RenderPipelineManager.beginContextRendering -= BeginContext;
         RenderPipelineManager.beginCameraRendering -= BeginCamera;
         RenderPipelineManager.endCameraRendering -= Sample;
