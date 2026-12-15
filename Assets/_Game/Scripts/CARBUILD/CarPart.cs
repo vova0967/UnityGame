@@ -402,9 +402,13 @@ public class CarPart : MonoBehaviour
 
         if (cachedRigidbody != null)
         {
-            cachedRigidbody.linearVelocity = Vector3.zero;
-            cachedRigidbody.angularVelocity = Vector3.zero;
-            cachedRigidbody.isKinematic = true;
+            // A part dropped into a slot is already kinematic while held.
+            if (!cachedRigidbody.isKinematic)
+            {
+                cachedRigidbody.linearVelocity = Vector3.zero;
+                cachedRigidbody.angularVelocity = Vector3.zero;
+                cachedRigidbody.isKinematic = true;
+            }
             cachedRigidbody.detectCollisions = true;
         }
 
@@ -542,9 +546,9 @@ public class CarPart : MonoBehaviour
             cachedRigidbody = gameObject.AddComponent<Rigidbody>();
         }
 
+        cachedRigidbody.isKinematic = false;
         cachedRigidbody.linearVelocity = Vector3.zero;
         cachedRigidbody.angularVelocity = Vector3.zero;
-        cachedRigidbody.isKinematic = false;
         cachedRigidbody.useGravity = savedUseGravity;
         cachedRigidbody.detectCollisions = savedDetectCollisions;
         cachedRigidbody.mass = savedMass;
