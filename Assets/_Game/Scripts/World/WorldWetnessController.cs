@@ -1,3 +1,4 @@
+using Unity.Profiling;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -319,6 +320,10 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private bool bindingsReady;
     private float lastWorldWetness = -1f;
+    private static readonly ProfilerMarker WetnessMarker = new ProfilerMarker("GarageTales.WetnessMaterials");
+    private const double MaterialInterval = 1.0 / 15.0;
+    private double nextMaterialUpdate;
+    private bool wetnessDirty;
 
     private void Awake()
     {
@@ -354,6 +359,10 @@ public sealed class WorldWetnessController : MonoBehaviour
 
         if (timeSystem == null)
             AdvanceWetness(Time.deltaTime / 2f);
+
+        // Flush even if the clock has stopped since the last change.
+        if (wetnessDirty && Time.unscaledTimeAsDouble >= nextMaterialUpdate)
+            ApplyAllWetness(false);
     }
 
     public void RebuildSceneBindings()
@@ -469,8 +478,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         }
 
         // A sheltered object may still be drying after the weather settles.
-        if (probeChanged || currentWetness != lastWorldWetness)
-            ApplyAllWetness(false);
+        wetnessDirty |= probeChanged || currentWetness != lastWorldWetness;
     }
 
     private float GetTargetWetness()
@@ -871,13 +879,18 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void ApplyAllWetness(bool force)
     {
-        if (force || currentWetness != lastWorldWetness)
+        using (WetnessMarker.Auto())
         {
-            ApplyVegetationShaderGlobals();
-            ApplyTerrainWetness(force);
-            lastWorldWetness = currentWetness;
+            if (force || currentWetness != lastWorldWetness)
+            {
+                ApplyVegetationShaderGlobals();
+                ApplyTerrainWetness(force);
+                lastWorldWetness = currentWetness;
+            }
+            ApplyRendererWetness(force);
+            wetnessDirty = false;
+            nextMaterialUpdate = Time.unscaledTimeAsDouble + MaterialInterval;
         }
-        ApplyRendererWetness(force);
     }
 
     private void ApplyVegetationShaderGlobals()

@@ -211,25 +211,29 @@ public sealed class NightEnvironmentController : MonoBehaviour
                     Time.deltaTime * smoothingSpeed
                 );
 
-        float weatherPostExposure =
-            useWeatherAtmosphere
-                ? EvaluateWeatherFloat(GetWeatherPostExposureOffset)
-                : 0f;
+        // One blend for the complete grade. Avoid three instance delegates per frame.
+        WeatherType from = WeatherType.Clear;
+        WeatherType to = WeatherType.Clear;
+        float blend = 1f;
+        if (useWeatherAtmosphere && weatherSystem != null)
+        {
+            from = weatherSystem.CurrentWeather;
+            to = weatherSystem.TargetWeather;
+            if (weatherSystem.IsTransitioning && from != to)
+                blend = Mathf.SmoothStep(0f, 1f, weatherSystem.Transition01);
+        }
 
-        float weatherSaturation =
-            useWeatherAtmosphere
-                ? EvaluateWeatherFloat(GetWeatherSaturationOffset)
-                : 0f;
-
-        float weatherContrast =
-            useWeatherAtmosphere
-                ? EvaluateWeatherFloat(GetWeatherContrastOffset)
-                : 0f;
-
-        Color weatherFilter =
-            useWeatherAtmosphere
-                ? EvaluateWeatherColorFilter()
-                : Color.white;
+        float weatherPostExposure = GetWeatherPostExposureOffset(to);
+        float weatherSaturation = GetWeatherSaturationOffset(to);
+        float weatherContrast = GetWeatherContrastOffset(to);
+        Color weatherFilter = GetWeatherColorFilter(to);
+        if (blend < 1f)
+        {
+            weatherPostExposure = Mathf.Lerp(GetWeatherPostExposureOffset(from), weatherPostExposure, blend);
+            weatherSaturation = Mathf.Lerp(GetWeatherSaturationOffset(from), weatherSaturation, blend);
+            weatherContrast = Mathf.Lerp(GetWeatherContrastOffset(from), weatherContrast, blend);
+            weatherFilter = Color.Lerp(GetWeatherColorFilter(from), weatherFilter, blend);
+        }
 
         colorAdjustments.postExposure.value =
             basePostExposure +
@@ -258,42 +262,6 @@ public sealed class NightEnvironmentController : MonoBehaviour
                 nightFilter,
                 weatherFilter
             );
-    }
-
-    private float EvaluateWeatherFloat(System.Func<WeatherType, float> evaluator)
-    {
-        if (weatherSystem == null || evaluator == null)
-            return 0f;
-
-        WeatherType fromType = weatherSystem.CurrentWeather;
-        WeatherType toType = weatherSystem.TargetWeather;
-
-        float from = evaluator(fromType);
-        float to = evaluator(toType);
-
-        if (!weatherSystem.IsTransitioning || fromType == toType)
-            return to;
-
-        float t = Mathf.SmoothStep(0f, 1f, weatherSystem.Transition01);
-        return Mathf.Lerp(from, to, t);
-    }
-
-    private Color EvaluateWeatherColorFilter()
-    {
-        if (weatherSystem == null)
-            return Color.white;
-
-        WeatherType fromType = weatherSystem.CurrentWeather;
-        WeatherType toType = weatherSystem.TargetWeather;
-
-        Color from = GetWeatherColorFilter(fromType);
-        Color to = GetWeatherColorFilter(toType);
-
-        if (!weatherSystem.IsTransitioning || fromType == toType)
-            return to;
-
-        float t = Mathf.SmoothStep(0f, 1f, weatherSystem.Transition01);
-        return Color.Lerp(from, to, t);
     }
 
     private float GetWeatherPostExposureOffset(WeatherType type)
