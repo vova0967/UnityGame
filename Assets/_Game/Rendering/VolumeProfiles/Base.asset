@@ -389,16 +389,16 @@ MonoBehaviour:
   interCascadeBorders: 1
   maxShadowDistance:
     m_OverrideState: 1
-    m_Value: 80
+    m_Value: 64
   directionalTransmissionMultiplier:
     m_OverrideState: 1
     m_Value: 1
   cascadeShadowSplitCount:
     m_OverrideState: 1
-    m_Value: 3
+    m_Value: 2
   cascadeShadowSplit0:
     m_OverrideState: 1
-    m_Value: 0.09
+    m_Value: 0.2
   cascadeShadowSplit1:
     m_OverrideState: 1
     m_Value: 0.3
@@ -410,7 +410,7 @@ MonoBehaviour:
     m_Value: 0.06
   cascadeShadowBorder1:
     m_OverrideState: 1
-    m_Value: 0.06
+    m_Value: 0.12
   cascadeShadowBorder2:
     m_OverrideState: 1
     m_Value: 0.1
@@ -1174,10 +1174,10 @@ MonoBehaviour:
     m_Value: 0
   numPrimarySteps:
     m_OverrideState: 1
-    m_Value: 48
+    m_Value: 32
   numLightSteps:
     m_OverrideState: 1
-    m_Value: 4
+    m_Value: 3
   cloudMap:
     m_OverrideState: 1
     m_Value: {fileID: 0}

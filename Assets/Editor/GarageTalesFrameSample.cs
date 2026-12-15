@@ -7,7 +7,9 @@ using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 
 // Editor-only. Measure consecutive Game camera frames, including editor overhead.
@@ -84,7 +86,29 @@ internal static class GarageTalesFrameSample
                   $"за {elapsed:F2} с | {Frames.Count / elapsed:F1} FPS | " +
                   $"средний кадр {elapsed * 1000.0 / Frames.Count:F2} мс | P95 {p95:F2} мс\n" +
                   $"{camera.pixelWidth}×{camera.pixelHeight} | {QualitySettings.names[QualitySettings.GetQualityLevel()]} | " +
-                  $"погода в конце замера {WeatherSystem.Instance?.TargetWeather}\n{report}");
+                  $"погода в конце замера {WeatherSystem.Instance?.TargetWeather}\n" +
+                  $"{DescribeEnvironment()}\n{report}");
+    }
+
+    private static string DescribeEnvironment()
+    {
+        var result = new StringBuilder($"Игровое время {GameTimeSystem.Instance?.GetFormattedTime()}");
+        var profile = WorldEnvironmentController.Instance?.RuntimeProfile;
+        if (profile != null)
+        {
+            if (profile.TryGet(out HDShadowSettings shadows) && shadows.active)
+                result.Append($" | тени в профиле {shadows.cascadeShadowSplitCount.value} каск., {shadows.maxShadowDistance.value:F0} м");
+            if (profile.TryGet(out VolumetricClouds clouds) && clouds.active && clouds.enable.value)
+                result.Append($" | шаги облаков {clouds.numPrimarySteps.value}/{clouds.numLightSteps.value}");
+        }
+
+        if (!LocalizationSettings.HasSettings)
+            return result.Append(" | нет настроек локализации").ToString();
+
+        var locale = LocalizationSettings.SelectedLocaleAsync;
+        if (!locale.IsValid() || !locale.IsDone)
+            return result.Append(" | язык ещё не загружен").ToString();
+        return result.Append(" | язык ").Append(locale.Result != null ? locale.Result.Identifier.Code : "не выбран").ToString();
     }
 
     private static void PrepareCounters()
