@@ -182,6 +182,8 @@ public sealed class HeldObjectController
         CarPart targetCarPart =
             target.GetComponent<CarPart>();
 
+        if (targetCarPart != null && targetCarPart.HeavyAssembly) return false;
+
         if (targetRigidbody == null &&
             targetCarPart == null)
         {

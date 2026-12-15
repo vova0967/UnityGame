@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(210)]
 public class CarShockAbsorber : MonoBehaviour
 {
     [Header("Автоматические ссылки (Заполняются при установке)")]
@@ -54,21 +55,16 @@ public class CarShockAbsorber : MonoBehaviour
         // 1. ПОЗИЦИОНИРОВАНИЕ КОРНЯ: Нижняя часть (Pivot корня) строго следует за точкой нижнего рычага
         transform.position = lowerMountOnArm.position;
 
-        // 2. ИСПРАВЛЕНО: Полный отказ от LookRotation. Наклоняем стойку через FromToRotation!
-        // Это полностью убирает критические вертикальные точки и навсегда ликвидирует дребезг на 90 градусов.
+        // A longitudinal reference avoids singularities when the shock is vertical.
         Vector3 targetDirection = upperMountOnChassis.position - transform.position;
-        if (targetDirection != Vector3.zero)
+        if (targetDirection.sqrMagnitude > .000001f)
         {
-            // Берем вращение кузова как стабилизирующую основу
-            Quaternion vehicleRotation = myPartScript.transform.root != null ? myPartScript.transform.root.rotation : Quaternion.identity;
-            Vector3 vehicleUp = vehicleRotation * Vector3.up;
-
-            // Направляем локальную ось Z (вперед) амортизатора на кузов, а ось Y (вверх) стабилизируем по крыше машины
-            // Это жестко держит амортизатор в вертикальной плоскости качания
-            transform.rotation = Quaternion.LookRotation(targetDirection.normalized, vehicleUp);
-
-            // Применяем ваши ручные корректировки из инспектора
-            transform.rotation *= Quaternion.Euler(bodyPitchOffset, bodyRollOffset, 0f);
+            var body = upperMountOnChassis.GetComponentInParent<Rigidbody>();
+            Vector3 reference = body ? body.transform.right : upperMountOnChassis.right;
+            Vector3 up = Vector3.ProjectOnPlane(reference, targetDirection);
+            if (up.sqrMagnitude > .000001f)
+                transform.rotation = Quaternion.LookRotation(targetDirection, up) *
+                    Quaternion.Euler(bodyPitchOffset, bodyRollOffset, 0f);
         }
         // Вычисляем текущее «живое» расстояние между рычагом и кузовом в метрах
         float currentTotalDistance = Vector3.Distance(transform.position, upperMountOnChassis.position);

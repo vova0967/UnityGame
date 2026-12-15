@@ -15,6 +15,10 @@ public class PartSlot : MonoBehaviour
     [HideInInspector] public bool isOccupied;
 
     private CarPart attachedPart;
+    public CarPart Occupant => attachedPart;
+    internal System.Func<CarPart, bool> requirement;
+    internal System.Func<bool> canRemove;
+    internal bool Allows(CarPart part) => requirement == null || requirement(part);
 
     private void Awake()
     {

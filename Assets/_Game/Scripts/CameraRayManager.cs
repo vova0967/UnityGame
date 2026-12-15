@@ -897,21 +897,27 @@ public class CameraRayManager : MonoBehaviour
                     0.5f,
                     0f));
 
-        if (!Physics.Raycast(
-                ray,
-                out RaycastHit boltHit,
-                useDistance,
-                boltLayer,
-                QueryTriggerInteraction.Ignore))
+        CarBolt currentBolt = null;
+        if (Input.GetKey(KeyCode.LeftAlt))
         {
-            ResetBoltHighlight();
-            ShowWrenchIcon(false);
-            return;
+            if (Input.GetKeyDown(KeyCode.T) || !lastHoveredBolt)
+                currentBolt = CarBolt.SelectNearby(ray, useDistance, wrench, lastHoveredBolt);
+            else
+            {
+                Vector3 delta = lastHoveredBolt.transform.position - ray.origin;
+                if (delta.sqrMagnitude <= useDistance * useDistance &&
+                    Vector3.Dot(delta, ray.direction) > 0 &&
+                    Vector3.Cross(delta, ray.direction).sqrMagnitude < .13f * .13f &&
+                    lastHoveredBolt.AcceptsWrench(wrench))
+                    currentBolt = lastHoveredBolt;
+                else currentBolt = CarBolt.SelectNearby(ray, useDistance, wrench, null);
+            }
         }
-
-        CarBolt currentBolt =
-            boltHit.collider
-                .GetComponentInParent<CarBolt>();
+        else if (Physics.Raycast(ray, out RaycastHit boltHit, useDistance,
+                     boltLayer, QueryTriggerInteraction.Ignore))
+        {
+            currentBolt = boltHit.collider.GetComponentInParent<CarBolt>();
+        }
 
         if (currentBolt == null)
         {
@@ -936,7 +942,9 @@ public class CameraRayManager : MonoBehaviour
                 Mathf.RoundToInt(
                     currentBolt.progress);
 
-            if (compatible)
+            if (currentBolt.RequiredWrenchSizeMm == 1)
+                itemHoverText.text = compatible ? $"Винт ({progressPercent}%)" : "Винт — нужна отвёртка";
+            else if (compatible)
             {
                 itemHoverText.text =
                     $"Болт {currentBolt.RequiredWrenchSizeMm} мм " +
@@ -1200,7 +1208,8 @@ public class CameraRayManager : MonoBehaviour
             string wrenchName =
                 $"Гаечный ключ {wrench.WrenchSizeMm} мм";
 
-            if (string.IsNullOrWhiteSpace(displayName) ||
+            if (wrench.WrenchSizeMm == 1) displayName = "Отвёртка";
+            else if (string.IsNullOrWhiteSpace(displayName) ||
                 displayName == target.name)
             {
                 displayName =

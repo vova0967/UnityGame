@@ -73,6 +73,24 @@ public class CarPart : MonoBehaviour
     private Collider[] ownColliders;
     private Transform originalParent;
     private PartSlot currentSlot;
+    internal PartSlot Slot => currentSlot;
+    internal float condition = 1f;
+    internal float pressure = 2.1f, imbalance;
+    internal bool HeavyAssembly => partID == "engine block" && GetComponentsInChildren<CarPart>().Length > 1;
+    internal CarPart[] retainers;
+    internal PartSlot retainerSlot;
+    // The gearbox and wheel come out as units. Their internals are serviced off-car.
+    private bool RemovableUnit => partID == "Картер КПП" || partID == "wheel" || GetComponent<CarShockAbsorber>();
+    internal Func<bool> installationCheck;
+    internal bool Ready => AreAllRequiredPartsReady();
+    internal void Rebind()
+    {
+        UnsubscribeFromBolts();
+        SubscribeToBolts();
+        ownColliders = GetComponentsInChildren<Collider>(true);
+        RefreshBoltVisibility();
+    }
+
     private PartSlot potentialSlot;
     private CameraRayManager rayManager;
     private AudioSource playerAudioSource;
@@ -174,7 +192,8 @@ public class CarPart : MonoBehaviour
             return;
         }
 
-        bool affectsThisPart = IsRequiredParent(changedPart) || IsSecuringPartId(changedPart.partID);
+        bool affectsThisPart = IsRequiredParent(changedPart) || IsSecuringPartId(changedPart.partID) ||
+            (retainers != null && Array.IndexOf(retainers, changedPart) >= 0);
 
         if (!affectsThisPart)
         {
@@ -250,10 +269,17 @@ public class CarPart : MonoBehaviour
 
     public bool CanBeRemovedManually()
     {
-        if (HasActiveSecuringPart())
+        if (currentSlot && currentSlot.canRemove != null && !currentSlot.canRemove()) return false;
+        var owner = currentSlot ? currentSlot.GetComponentInParent<CarPart>() : null;
+        if ((owner && owner.RemovableUnit && owner.IsAttached) || HeavyAssembly || HasActiveSecuringPart())
         {
             return false;
         }
+
+        foreach (var other in ActiveParts)
+            if (other != this && other.IsAttached && (other.IsRequiredParent(this) ||
+                !RemovableUnit && other.currentSlot != null && other.currentSlot.transform.IsChildOf(transform)))
+                return false;
 
         if (isSelfScrewingPart && screwProgress > 0.0001f)
         {
@@ -278,6 +304,9 @@ public class CarPart : MonoBehaviour
 
     private bool HasActiveSecuringPart()
     {
+        if (retainerSlot) return retainerSlot.Occupant;
+        if (retainers != null)
+            return Array.Exists(retainers, part => part != null && part.IsAttached);
         if (securedByPartIDs == null || securedByPartIDs.Length == 0)
         {
             return false;
@@ -313,7 +342,7 @@ public class CarPart : MonoBehaviour
 
     private void OnDrop()
     {
-        if (potentialSlot == null ||
+        if (potentialSlot == null || !potentialSlot.Allows(this) ||
             potentialSlot.isOccupied ||
             potentialSlot.targetPartID != partID ||
             !AreAllRequiredPartsReady())
@@ -321,11 +350,12 @@ public class CarPart : MonoBehaviour
             return;
         }
 
-        AttachToSlot(potentialSlot);
+        Mount(potentialSlot);
     }
 
     private bool AreAllRequiredPartsReady()
     {
+        if (installationCheck != null && !installationCheck()) return false;
         if (requiredParentParts == null || requiredParentParts.Length == 0)
         {
             return true;
@@ -337,7 +367,7 @@ public class CarPart : MonoBehaviour
 
             if (parentPart == null)
             {
-                continue;
+                return false;
             }
 
             if (!parentPart.IsAttached)
@@ -363,7 +393,7 @@ public class CarPart : MonoBehaviour
 
         PartSlot slot = other.GetComponent<PartSlot>();
 
-        if (slot == null || slot.isOccupied || slot.targetPartID != partID)
+        if (slot == null || slot.isOccupied || slot.targetPartID != partID || !slot.Allows(this))
         {
             return;
         }
@@ -389,13 +419,21 @@ public class CarPart : MonoBehaviour
         rayManager?.ShowWrenchIcon(false);
     }
 
-    private void AttachToSlot(PartSlot slot)
+    internal bool Mount(PartSlot slot, bool loading = false)
+    {
+        if (!slot || isAttached || slot.isOccupied || slot.targetPartID != partID ||
+            (!loading && (!slot.Allows(this) || !Ready || HeavyAssembly))) return false;
+        AttachToSlot(slot, loading);
+        return true;
+    }
+
+    private void AttachToSlot(PartSlot slot, bool loading)
     {
         currentSlot = slot;
         potentialSlot = null;
         isAttached = true;
 
-        rayManager?.RestoreHoldingObjectLayers();
+        if (rayManager != null && rayManager.HeldObject == gameObject) rayManager.RestoreHoldingObjectLayers();
         rayManager?.ShowWrenchIcon(false);
 
         cachedRigidbody = GetComponent<Rigidbody>();
@@ -407,6 +445,7 @@ public class CarPart : MonoBehaviour
             {
                 cachedRigidbody.linearVelocity = Vector3.zero;
                 cachedRigidbody.angularVelocity = Vector3.zero;
+                cachedRigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 cachedRigidbody.isKinematic = true;
             }
             cachedRigidbody.detectCollisions = true;
@@ -460,7 +499,7 @@ public class CarPart : MonoBehaviour
         slot.RegisterAttachedPart(this);
         RefreshBoltVisibility();
         IgnoreVehicleCollisions(true);
-        PlaySound(attachSound);
+        if (!loading) PlaySound(attachSound);
 
         CheckBoltsCondition();
         NotifyStateChanged();
@@ -519,7 +558,7 @@ public class CarPart : MonoBehaviour
 
         screwProgress = 0f;
 
-        if (visualMesh != null)
+        if (isSelfScrewingPart && visualMesh != null)
         {
             visualMesh.localPosition = Vector3.zero;
             visualMesh.localRotation = Quaternion.identity;
@@ -528,7 +567,7 @@ public class CarPart : MonoBehaviour
         SetBoltsVisibility(false);
         transform.SetParent(originalParent, true);
 
-        DetachAllDependentParts();
+        if (!RemovableUnit) DetachAllDependentParts();
         NotifyStateChanged();
     }
 
@@ -561,14 +600,12 @@ public class CarPart : MonoBehaviour
 
     private void IgnoreVehicleCollisions(bool ignore)
     {
-        Transform vehicleRoot = currentSlot != null ? currentSlot.transform.root : transform.root;
-
-        if (vehicleRoot == null)
-        {
-            return;
-        }
-
+        if (!currentSlot) return;
+        var bodies = currentSlot.GetComponentsInParent<Rigidbody>();
+        if (bodies.Length == 0) return;
+        Transform vehicleRoot = bodies[bodies.Length - 1].transform;
         Collider[] vehicleColliders = vehicleRoot.GetComponentsInChildren<Collider>(true);
+        ownColliders = GetComponentsInChildren<Collider>(true);
 
         for (int i = 0; i < ownColliders.Length; i++)
         {
@@ -584,7 +621,7 @@ public class CarPart : MonoBehaviour
                 Collider vehicleCollider = vehicleColliders[j];
 
                 if (vehicleCollider == null ||
-                    vehicleCollider == ownCollider ||
+                    vehicleCollider == ownCollider || vehicleCollider.transform.IsChildOf(transform) ||
                     vehicleCollider.isTrigger)
                 {
                     continue;
@@ -618,6 +655,7 @@ public class CarPart : MonoBehaviour
         if (bolts == null || bolts.Length == 0)
         {
             SetBolted(
+                retainers != null ? Array.TrueForAll(retainers, p => p && p.IsAttached && p.isBolted) :
                 securedByPartIDs != null && securedByPartIDs.Length > 0
                     ? AreSecuringPartsBolted()
                     : true);
@@ -629,7 +667,7 @@ public class CarPart : MonoBehaviour
         {
             CarBolt bolt = bolts[i];
 
-            if (bolt != null && !bolt.IsTightened())
+            if (bolt == null || !bolt.IsTightened())
             {
                 SetBolted(false);
                 return;
@@ -641,6 +679,7 @@ public class CarPart : MonoBehaviour
 
     private bool AreSecuringPartsBolted()
     {
+        if (retainerSlot) return retainerSlot.Occupant && retainerSlot.Occupant.isBolted;
         if (securedByPartIDs == null || securedByPartIDs.Length == 0)
         {
             return true;
@@ -686,6 +725,13 @@ public class CarPart : MonoBehaviour
         return true;
     }
 
+    internal void RefreshState()
+    {
+        RefreshSelfScrewVisual();
+        CheckBoltsCondition();
+        RefreshBoltVisibility();
+    }
+
     private void SetBolted(bool value, bool notify = true)
     {
         if (isBolted == value)
@@ -709,6 +755,12 @@ public class CarPart : MonoBehaviour
         {
             CarPart part = snapshot[i];
 
+            if (part != null && part != this && part.IsAttached && part.currentSlot &&
+                part.currentSlot.transform.IsChildOf(transform))
+            {
+                part.DetachFromSlot();
+                continue;
+            }
             if (part == null || part == this || !part.IsAttached || part.requiredParentParts == null)
             {
                 continue;
@@ -753,7 +805,7 @@ public class CarPart : MonoBehaviour
     {
         if (visible)
         {
-            visible = isAttached && AreAllRequiredPartsReady();
+            visible = isAttached;
         }
 
         if (bolts == null)

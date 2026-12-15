@@ -93,8 +93,11 @@ public class CarJack : MonoBehaviour
         initialCarPosition = carRigidbody.transform.position;
         carWasKinematic = carRigidbody.isKinematic;
 
-        carRigidbody.linearVelocity = Vector3.zero;
-        carRigidbody.angularVelocity = Vector3.zero;
+        if (!carWasKinematic)
+        {
+            carRigidbody.linearVelocity = Vector3.zero;
+            carRigidbody.angularVelocity = Vector3.zero;
+        }
         carRigidbody.isKinematic = true;
     }
 

@@ -32,6 +32,39 @@ public class CarBolt : MonoBehaviour
 
     public event Action<CarBolt> ProgressChanged;
 
+    // Optional precision selection for recessed and overlapping fasteners.
+    // The wrench still needs the correct size, distance and a separate turn for every step.
+    private static readonly System.Collections.Generic.List<CarBolt> visible =
+        new System.Collections.Generic.List<CarBolt>();
+    private void OnEnable() => visible.Add(this);
+    private void OnDisable() => visible.Remove(this);
+
+    internal static CarBolt SelectNearby(Ray ray, float reach, WrenchTool tool, CarBolt previous)
+    {
+        int start=previous ? visible.IndexOf(previous) : -1;
+        for (int n=1;n<=visible.Count;n++)
+        {
+            var bolt=visible[(start+n)%visible.Count];
+            if (!bolt || !bolt.AcceptsWrench(tool)) continue;
+            Vector3 delta=bolt.transform.position-ray.origin;
+            float along=Vector3.Dot(delta,ray.direction);
+            if (along>0 && delta.sqrMagnitude<=reach*reach &&
+                (delta-ray.direction*along).sqrMagnitude<.13f*.13f) return bolt;
+        }
+        return null;
+    }
+
+    internal void UseAxis(LocalDirection axis) => wrenchTurnAxis = axis;
+    internal void SetSize(int mm) => requiredWrenchSizeMm = mm;
+    internal void SetProgress(float percent)
+    {
+        EnsureInitialized();
+        progress = Mathf.Clamp(percent, 0f, 100f);
+        UpdatePosition();
+        ProgressChanged?.Invoke(this);
+    }
+
+    private Quaternion seatedRotation;
     private Vector3 screwedPosition;
     private Vector3 unscrewedPosition;
     private bool initialized;
@@ -84,6 +117,7 @@ public class CarBolt : MonoBehaviour
             return;
         }
 
+        seatedRotation = transform.localRotation;
         screwedPosition = transform.localPosition;
 
         Vector3 directionVector = Vector3.forward;
@@ -153,6 +187,10 @@ public class CarBolt : MonoBehaviour
 
     private void UpdatePosition()
     {
+        // Turn around the same parent-space axis as the axial travel.
+        Vector3 axis = pushDirection == LocalDirection.X ? Vector3.right :
+            pushDirection == LocalDirection.Y ? Vector3.up : Vector3.forward;
+        transform.localRotation = Quaternion.AngleAxis((progress - 100f) * 7.2f, axis) * seatedRotation;
         transform.localPosition = Vector3.Lerp(
             unscrewedPosition,
             screwedPosition,
