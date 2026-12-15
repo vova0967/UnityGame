@@ -17,6 +17,10 @@ internal static class GarageTalesFrameSample
 {
     private const string Menu = "Tools/Garage Tales/Measure FPS (15 s)";
     private static readonly List<double> Frames = new List<double>(4096);
+    private static readonly ViewStats Steady = new ViewStats();
+    private static readonly ViewStats Turning = new ViewStats();
+    private static Camera sampledCamera;
+    private static Vector3 previousForward;
     private static int lastFrame;
     private static Scene sampledScene;
     private static double warmupEnd;
@@ -27,6 +31,10 @@ internal static class GarageTalesFrameSample
         new List<(string, ProfilerRecorder)>();
     private static readonly HashSet<string> Markers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
+        "CullResultsCull", "GBuffer", "ForwardOpaque", "ForwardTransparent", "DeferredDepthPrepass",
+        "RenderSkyToCubemap", "UpdateSkyEnvironmentConvolution", "TemporalAntialiasing",
+        "Gfx.WaitForPresentOnGfxThread", "WaitForTargetFPS", "GC.Collect", "Shader.CreateGPUProgram",
+        "BehaviourUpdate", "CameraRayManager.Update()",
         "RenderShadowMaps", "ProcessShadows", "ScreenSpaceShadows",
         "SsrTracing", "SsrReprojection", "SsrAccumulate", "UpdateReflectionProbeAtlas",
         "VolumeVoxelization", "VolumetricLighting", "VolumetricLightingFiltering",
@@ -34,6 +42,43 @@ internal static class GarageTalesFrameSample
         "GarageTales.Precipitation", "GarageTales.WetnessMaterials",
         "VFX.Update", "VFX.ProcessCamera", "VFXManager.Update", "VFXManager.ProcessCamera"
     };
+
+    // UnityStats describes the editor's last render. GPU markers may arrive several
+    // frames later, so report those separately rather than matching by array index.
+    private sealed class ViewStats
+    {
+        private readonly List<double> times = new List<double>(4096);
+        private double totalMs;
+        private long draws, triangles, casters;
+
+        public void Clear()
+        {
+            times.Clear();
+            totalMs = 0;
+            draws = triangles = casters = 0;
+        }
+
+        public void Add(double milliseconds)
+        {
+            times.Add(milliseconds);
+            totalMs += milliseconds;
+            draws += UnityStats.drawCalls;
+            triangles += UnityStats.triangles;
+            casters += UnityStats.shadowCasters;
+        }
+
+        public string Describe(string label)
+        {
+            int n = times.Count;
+            if (n < 30) return $"{label} — мало данных ({n} кадров)";
+            times.Sort();
+            return $"{label} — {n} кадров | {1000 * n / totalMs:F1} FPS | P95 {Percentile(times, 0.95):F2} мс" +
+                   $" | вызовов отрисовки {draws / n} | треугольников {triangles / n} | объектов с тенями {casters / n}";
+        }
+    }
+
+    private static double Percentile(List<double> sorted, double fraction) =>
+        sorted[(int)Math.Ceiling(sorted.Count * fraction) - 1];
 
     [MenuItem(Menu, true)]
     private static bool Available() => EditorApplication.isPlaying && !EditorApplication.isPaused && !running;
@@ -45,35 +90,52 @@ internal static class GarageTalesFrameSample
         running = true;
         lastFrame = -1;
         sampledScene = SceneManager.GetActiveScene();
+        sampledCamera = Camera.main;
         PrepareCounters();
         warmupEnd = Time.realtimeSinceStartupAsDouble + 2.0;
         previous = elapsed = 0.0;
         Frames.Clear();
+        Steady.Clear();
+        Turning.Clear();
         RenderPipelineManager.endCameraRendering += Sample;
         EditorApplication.playModeStateChanged += OnPlayMode;
         EditorApplication.pauseStateChanged += OnPause;
         SceneManager.activeSceneChanged += OnSceneChanged;
         AssemblyReloadEvents.beforeAssemblyReload += Cancel;
-        Debug.Log("Garage Tales — оставьте окно Game открытым. Прогрев 2 с, затем замер 15 с.");
+        Debug.Log("Garage Tales — прогрев 2 с. В окне Game стойте на месте, 5 с смотрите прямо, " +
+                  "5 с поворачивайте камеру влево и вправо, затем 5 с снова смотрите прямо.");
     }
 
     private static void Sample(ScriptableRenderContext context, Camera camera)
     {
         if (camera == null || camera.cameraType != CameraType.Game || lastFrame == Time.frameCount)
             return;
+        if (sampledCamera == null || !sampledCamera.isActiveAndEnabled)
+        {
+            sampledCamera = camera;
+            previous = 0.0;
+        }
+        if (camera != sampledCamera) return;
         lastFrame = Time.frameCount;
         double now = Time.realtimeSinceStartupAsDouble;
         if (now < warmupEnd) return;
+        Vector3 forward = camera.transform.forward;
         if (previous == 0.0)
         {
-            foreach (var counter in Counters) counter.recorder.Start();
+            if (Frames.Count == 0)
+                foreach (var counter in Counters) counter.recorder.Start();
         }
         else if (now > previous)
         {
             double seconds = now - previous;
             elapsed += seconds;
             Frames.Add(seconds * 1000.0);
+            // Exclude slow drift from both groups, but keep it in the overall FPS.
+            double degreesPerSecond = Vector3.Angle(previousForward, forward) / seconds;
+            if (degreesPerSecond >= 10.0) Turning.Add(seconds * 1000.0);
+            else if (degreesPerSecond <= 2.0) Steady.Add(seconds * 1000.0);
         }
+        previousForward = forward;
         previous = now;
         if (elapsed < 15.0) return;
 
@@ -81,10 +143,11 @@ internal static class GarageTalesFrameSample
         try { report = ReadCounters(); }
         finally { Stop(); }
         Frames.Sort();
-        double p95 = Frames[(int)Math.Ceiling(Frames.Count * 0.95) - 1];
         Debug.Log($"Garage Tales — {SceneManager.GetActiveScene().name} | {Frames.Count} кадров " +
                   $"за {elapsed:F2} с | {Frames.Count / elapsed:F1} FPS | " +
-                  $"средний кадр {elapsed * 1000.0 / Frames.Count:F2} мс | P95 {p95:F2} мс\n" +
+                  $"средний кадр {elapsed * 1000.0 / Frames.Count:F2} мс | P95 {Percentile(Frames, 0.95):F2} мс " +
+                  $"| P99 {Percentile(Frames, 0.99):F2} мс\n" +
+                  $"{Steady.Describe("Без поворота")}\n{Turning.Describe("Поворот")}\n" +
                   $"{camera.pixelWidth}×{camera.pixelHeight} | {QualitySettings.names[QualitySettings.GetQualityLevel()]} | " +
                   $"погода в конце замера {WeatherSystem.Instance?.TargetWeather}\n" +
                   $"{DescribeEnvironment()}\n{report}");
@@ -100,6 +163,8 @@ internal static class GarageTalesFrameSample
                 result.Append($" | тени в профиле {shadows.cascadeShadowSplitCount.value} каск., {shadows.maxShadowDistance.value:F0} м");
             if (profile.TryGet(out VolumetricClouds clouds) && clouds.active && clouds.enable.value)
                 result.Append($" | шаги облаков {clouds.numPrimarySteps.value}/{clouds.numLightSteps.value}");
+            if (profile.TryGet(out PhysicallyBasedSky sky) && sky.active)
+                result.Append($" | освещение неба {sky.updateMode.value} ({sky.updatePeriod.value:F2} с)");
         }
 
         if (!LocalizationSettings.HasSettings)
@@ -190,6 +255,7 @@ internal static class GarageTalesFrameSample
         AssemblyReloadEvents.beforeAssemblyReload -= Cancel;
         foreach (var counter in Counters) counter.recorder.Dispose();
         Counters.Clear();
+        sampledCamera = null;
         running = false;
     }
 }
