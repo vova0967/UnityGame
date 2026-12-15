@@ -14248,6 +14248,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 227374067}
+  - component: {fileID: 227374068}
   m_Layer: 0
   m_Name: CAR
   m_TagString: Untagged
@@ -14255,6 +14256,24 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &227374068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 227374066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175810c3a3c045c0b4a2bae97ec8a062, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MarussiaGarage
+  chassis: {fileID: 1494831967}
+  left: {fileID: 1725953831}
+  right: {fileID: 1205789556}
+  spanner: {fileID: 727977580}
+  checkout: {fileID: 344242597}
+  windowGlass: {fileID: 2100000, guid: f319e23a876b0644c98a00cc6fd2339f, type: 2}
 --- !u!4 &227374067
 Transform:
   m_ObjectHideFlags: 0
