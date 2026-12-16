@@ -32,7 +32,7 @@ public sealed partial class MarussiaGarage
         for (int i=0;i<4;i++)
         {
             Vector3 p=pistonSlots[i].localPosition;
-            p.z=(.019f+offset+((i==0 || i==3)?-travel:travel))/scale;
+            p.z=(.019f+offset+((i==0 || i==3)?-travel:travel))*Size/scale;
             pistonSlots[i].localPosition=p;
         }
     }
@@ -110,7 +110,7 @@ public sealed partial class MarussiaGarage
             float antiRoll=(w.compression-wheels[i^1].compression)*(w.rear?3600:5400);
             if (!wheels[i^1].Rolling) antiRoll=0;
             float brake = hydraulic*(w.rear?820:1370)+(w.rear && parking?1600:0);
-            w.Forces(w.rear ? torque*.5f : 0, brake, antiRoll, wet, dt);
+            w.Forces(w.rear ? torque*.5f : 0, brake*Size, antiRoll, wet, dt);
         }
         chassis.AddForce(-chassis.linearVelocity*(.46f*speed+10f));
     }
@@ -200,7 +200,7 @@ public sealed partial class MarussiaGarage
             chassis.mass=mass;
             chassis.centerOfMass=weighted/mass;
             chassis.inertiaTensorRotation=Quaternion.identity;
-            chassis.inertiaTensor=new Vector3(mass*.55f,mass*1.52f,mass*1.28f);
+            chassis.inertiaTensor=new Vector3(mass*.55f,mass*1.52f,mass*1.28f)*(Size*Size);
         }
         for (int i=0;i<liquids.Length;i++)
         {

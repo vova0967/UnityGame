@@ -27,7 +27,9 @@ internal static class WishboneGeometry
 
 internal sealed class MarussiaCorner
 {
-    internal const float WheelInertia=1.65f;
+    // Solve the four-bar in design units. Convert only at the world-space boundary.
+    private const float Size = MarussiaGarage.Size;
+    internal const float WheelInertia=1.65f*Size*Size;
     internal readonly CarPart upper, lower, hub, shock, disc, caliper, link;
     internal readonly PartSlot wheelSlot;
     internal readonly bool rear;
@@ -113,14 +115,14 @@ internal sealed class MarussiaCorner
     }
 
     private static Vector3 Marker(CarPart part, string name) =>
-        Vector3.Scale(part.transform.Find(name).localPosition, part.transform.lossyScale);
+        Vector3.Scale(part.transform.Find(name).localPosition, part.transform.lossyScale) / Size;
 
     private Vector3 World(Vector2 point) => frame.TransformPoint(side * point.x, point.y, axle);
 
     private void Arm(CarPart part, Vector2 pivot, Vector2 joint, Vector3 vector, Quaternion rest)
     {
         if (!part.IsAttached) return;
-        Vector3 a = World(pivot) + frame.forward * vector.x;
+        Vector3 a = World(pivot) + frame.forward * (vector.x * Size);
         Quaternion basis = body.rotation;
         Quaternion turn = Quaternion.FromToRotation(basis * vector, World(joint) - a);
         part.transform.SetPositionAndRotation(a, turn * basis * rest);
@@ -136,25 +138,25 @@ internal sealed class MarussiaCorner
         Vector3 axis = (World(top) - World(bottom)).normalized;
         Quaternion alignment = Quaternion.FromToRotation(body.rotation * (topJoint - bottomJoint), axis);
         Quaternion rotation = Quaternion.AngleAxis(steering, axis) * alignment * body.rotation;
-        hub.transform.SetPositionAndRotation(World(bottom) - rotation * bottomJoint, rotation);
+        hub.transform.SetPositionAndRotation(World(bottom) - rotation * (bottomJoint * Size), rotation);
         // Camber adjustment is outboard of the upright so neither ball joint separates.
         Quaternion wheelPose = Quaternion.AngleAxis(-side * camber, rotation * Vector3.left) * rotation;
-        Vector3 bearing = hub.transform.position + rotation * spindle;
+        Vector3 bearing = hub.transform.position + rotation * (spindle * Size);
         if (link.IsAttached)
         {
             Vector3 inner = frame.TransformPoint(side*(rear?.14f:.5f),-.21f,axle-(rear?0:.24f));
-            Vector3 outer = bearing + rotation * Vector3.right * (rear?0:.14f);
+            Vector3 outer = bearing + rotation * Vector3.right * (rear?0:.14f*Size);
             link.transform.position = (inner + outer) * .5f;
             link.transform.rotation = Quaternion.LookRotation(Vector3.Cross(outer-inner,frame.up),frame.up);
-            link.transform.GetChild(0).localScale = new Vector3(Vector3.Distance(inner,outer),.034f,.034f);
+            link.transform.GetChild(0).localScale = new Vector3(Vector3.Distance(inner,outer)/Size,.034f,.034f);
         }
-        center = bearing - wheelPose * Vector3.up * (.17f * side);
+        center = bearing - wheelPose * Vector3.up * (.17f * side * Size);
         wheelForward = wheelPose * Vector3.left;
         Quaternion rolling = wheelPose * Quaternion.AngleAxis(-spin, Vector3.up);
         wheelSlot.transform.SetPositionAndRotation(center, rolling *
             (side < 0 ? Quaternion.Euler(180, 0, 0) : Quaternion.identity));
         if (disc.IsAttached)
-            disc.transform.SetPositionAndRotation(bearing - wheelPose * Vector3.up * (.096f * side), rolling);
+            disc.transform.SetPositionAndRotation(bearing - wheelPose * Vector3.up * (.096f * side * Size), rolling);
     }
 
     internal void Sample(float steer, float dt)
@@ -164,13 +166,13 @@ internal sealed class MarussiaCorner
         bool hadContact = grounded;
         grounded = false;
         load = slip = 0;
-        radius = .336f * Mathf.Clamp(.95f + .024f * pressure, .85f, 1.03f);
+        radius = .336f * Size * Mathf.Clamp(.95f + .024f * pressure, .85f, 1.03f);
         compression = -.11f;
         if (!upper.IsAttached && !lower.IsAttached) return;
         if (Rolling)
         {
             Vector3 start = frame.TransformPoint(.85f * side, .12f, axle);
-            int count = Physics.RaycastNonAlloc(start, -frame.up, hits, .9f,
+            int count = Physics.RaycastNonAlloc(start, -frame.up, hits, .9f * Size,
                 Physics.DefaultRaycastLayers & ~((1<<6)|(1<<7)|(1<<8)|(1<<10)|(1<<11)), QueryTriggerInteraction.Ignore);
             float closest = float.MaxValue;
             for (int i = 0; i < count; i++)
@@ -183,7 +185,7 @@ internal sealed class MarussiaCorner
             }
             if (closest < float.MaxValue)
             {
-                float offset = .12f - closest + radius / Mathf.Max(.7f, Vector3.Dot(ground.normal, frame.up))
+                float offset = .12f - closest / Size + (radius / Size) / Mathf.Max(.7f, Vector3.Dot(ground.normal, frame.up))
                     + .33f - (spindle.z - bottomJoint.z);
                 grounded = offset >= -.11f;
                 compression = Mathf.Clamp(offset, -.11f, .105f);
@@ -198,7 +200,7 @@ internal sealed class MarussiaCorner
                           Mathf.Max(.35f,Vector3.Dot(frame.up,ground.normal));
             if (Mathf.Abs(error)>.0005f)
             {
-                compression=Mathf.Clamp(compression+error,-.11f,.105f);
+                compression=Mathf.Clamp(compression+error/Size,-.11f,.105f);
                 Pose();
             }
         }

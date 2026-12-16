@@ -34,14 +34,14 @@ public sealed partial class MarussiaGarage
             Shape(glass[i],"Кромка",Vector3.up*.49f,new Vector3(1,.018f,1),Steel);
             for (int end=0;end<2;end++)
             {
-                signals[i*2+end]=Shape(frame,"Указатель",new Vector3(.8f*side,-.027f,end==0?-.012f:-3.86f),
-                    new Vector3(.154f,.056f,.032f),new Color(1,.39f,.015f));
+                signals[i*2+end]=Shape(frame,"Указатель",end==0 ? new Vector3(.681f*side,-.047f,.084f) : new Vector3(.789f*side,.091f,-3.947f),
+                    new Vector3(end==0?.283f:.123f,end==0?.061f:.166f,.006f),new Color(1,.39f,.015f));
                 signals[i*2+end].gameObject.SetActive(false);
             }
         }
         for (int i=0;i<4;i++)
             warnings[i]=Shape(Part("Комбинация приборов").transform,"Лампа",
-                new Vector3(-.045f+i*.03f,-.062f,-.042f),new Vector3(.013f,.009f,.004f),i==3?Color.green:Color.red);
+                new Vector3(-.045f+i*.03f,-.072f,-.033f),new Vector3(.013f,.009f,.004f),i==3?Color.green:Color.red);
 
         // A short original loop. No audio files are added to the repository.
         int[] notes={57,60,64,67,69,67,64,60,53,57,60,64,55,59,62,67};
@@ -87,7 +87,14 @@ public sealed partial class MarussiaGarage
             if (visors[i].IsAttached) visors[i].transform.localRotation=Quaternion.Euler(visorDown[i]?0:84,0,0);
             if (cranks[i].IsAttached) cranks[i].transform.localRotation=Quaternion.Euler(opening[i]*1260,0,0);
             Vector3 p=glass[i].localPosition;
-            p.y=.46f-.396f*opening[i];
+            p.y=glassRestHeight[i]-(coachwork ? .507f : .396f)*opening[i];
+            if (coachwork)
+            {
+                // The side window follows the sloping roof when closed and
+                // straightens to clear the outer door skin as it descends.
+                p.x=(i==0?1:-1)*(.79f+.072f*opening[i]);
+                glass[i].localScale=new Vector3(1-.78f*opening[i],1,1);
+            }
             glass[i].localPosition=p;
             bool blink=power && indicator==(i==0?1:-1) && Time.time%1<.5f;
             signals[i*2].gameObject.SetActive(blink);

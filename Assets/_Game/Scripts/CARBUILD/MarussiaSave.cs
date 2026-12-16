@@ -25,6 +25,7 @@ public sealed partial class MarussiaGarage
     private sealed class Snapshot
     {
         public int version;
+        public float modelScale;
         public Pose car;
         public bool stands;
         public State motor;
@@ -72,7 +73,7 @@ public sealed partial class MarussiaGarage
         try
         {
             var data = new Snapshot {
-                version=1, car=Capture(chassis.transform), stands=stands, motor=state, stock=stock,
+                version=1, modelScale=Size, car=Capture(chassis.transform), stands=stands, motor=state, stock=stock,
                 seatOffset=seatOffset, tools=new Pose[tools.Count], parts=new PartRecord[parts.Count],
                 wheels=new Setup[4]
             };
@@ -155,7 +156,8 @@ public sealed partial class MarussiaGarage
         state=data.motor;
         stock=data.stock;
         seatOffset=data.seatOffset;
-        chassis.position=data.car.position;
+        // Legacy saves use the pre-M81 nose datum. Do not shift again after saving.
+        chassis.position=data.car.position + (data.modelScale==0 ? data.car.rotation*DatumShift : Vector3.zero);
         chassis.rotation=data.car.rotation;
         for (int i=0;i<tools.Count;i++)
             tools[i].transform.SetPositionAndRotation(data.tools[i].position,data.tools[i].rotation);

@@ -23,7 +23,10 @@ public sealed partial class MarussiaGarage : MonoBehaviour
     private readonly Dictionary<Color, Material> palette = new Dictionary<Color, Material>();
     private Vector3 garage;
     private bool stands = true;
-    private const float Scale = .82f / 1.127361f;
+    // Physics uses real distances. Source sockets are in design units in the datum frame.
+    internal const float Size = 1.25f;
+    private const float Scale = .82f * Size / 1.127361f;
+    private static Vector3 DatumShift => new Vector3(-2.05f, 0, .564f) * (Size - 1f);
     private static readonly Color Steel = new Color(.32f,.34f,.36f);
     private static readonly Color Black = new Color(.083f,.074f,.076f);
     private static readonly Color Wine = new Color(.38f,.072f,.104f);
@@ -73,7 +76,9 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         frame = new GameObject("Marussia • datum").transform;
         frame.SetParent(chassis.transform, false);
         frame.localRotation = Quaternion.LookRotation(Vector3.left, Vector3.forward);
-        frame.localScale = Vector3.one / chassis.transform.lossyScale.x;
+        frame.localScale = Vector3.one * Size / chassis.transform.lossyScale.x;
+        // Scale around the centre of the tyre contact patches, not the nose.
+        chassis.transform.position += chassis.transform.rotation * DatumShift;
         garage = frame.TransformPoint(0,0,-2.05f);
         chassis.interpolation = RigidbodyInterpolation.Interpolate;
         chassis.centerOfMass = LocalMassPoint(garage);
@@ -81,7 +86,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         foreach (var box in chassis.GetComponents<BoxCollider>())
         {
             float bottom = box.center.z - box.size.z*.5f;
-            float limit = -.397f/chassis.transform.lossyScale.z;
+            float limit = -.397f*Size/chassis.transform.lossyScale.z;
             if (bottom < limit) box.center += Vector3.forward*(limit-bottom);
         }
         BuildChassis();
@@ -155,8 +160,8 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         var node = new GameObject("Slot • " + id);
         node.layer = 10;
         node.transform.SetParent(parent, false);
-        node.transform.position = parent.position + parent.rotation * position;
-        node.transform.localScale = Vector3.one / parent.lossyScale.x;
+        node.transform.position = parent.position + parent.rotation * (position * Size);
+        node.transform.localScale = Vector3.one * Size / parent.lossyScale.x;
         var trigger = node.AddComponent<SphereCollider>();
         trigger.isTrigger = true;
         trigger.radius = radius;
@@ -175,6 +180,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         root.layer = 3;
         root.transform.SetParent(transform, true);
         root.transform.position = garage;
+        root.transform.localScale *= Size;
         var rb = root.AddComponent<Rigidbody>();
         rb.mass = mass;
         var shell = root.AddComponent<BoxCollider>();
@@ -205,7 +211,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
             float scale = part.transform.lossyScale.x;
             head.transform.localScale = Vector3.one / scale;
             head.transform.localPosition = new Vector3(count == 1 ? 0 : (i%2 == 0 ? -.36f : .36f)*size.x,
-                size.y*.5f+.009f, count > 2 ? (i<2 ? -.33f : .33f)*size.z : 0)/scale;
+                size.y*.5f+.0006f, count > 2 ? (i<2 ? -.33f : .33f)*size.z : 0)*(Size/scale);
             head.AddComponent<SphereCollider>().radius = .022f;
             Shape(head.transform,"Головка",Vector3.zero,new Vector3(.027f,.009f,.027f),Brass,PrimitiveType.Cylinder);
             Shape(head.transform,"Метка",Vector3.up*.009f,new Vector3(.021f,.002f,.003f),Black);
@@ -283,7 +289,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
             shock.requiredParentParts = new[]{lower};
             if (shock.bolts == null || shock.bolts.Length == 0) AddFasteners(shock,2,17,new Vector3(.095f,.04f,.05f));
             var shockVisual = shock.GetComponent<CarShockAbsorber>();
-            shockVisual.shockRestLength = .51f;
+            shockVisual.shockRestLength = .51f*Size;
             shockVisual.compressionIntensity = 1;
             shockVisual.bodyPitchOffset = shockVisual.bodyRollOffset = 0;
             disc.requiredParentParts = new[]{hub};
@@ -291,9 +297,9 @@ public sealed partial class MarussiaGarage : MonoBehaviour
                 new Vector3(.076f,.056f,.076f),1.2f,2,17,shock.transform,"Магазин",Wine,PrimitiveType.Cylinder);
             prices[adjuster]=45;
             adjuster.installationCheck=()=>!shock.IsAttached;
-            var caliper = Make("Суппорт"+suffix,new Vector3(.072f,-.076f*side,-.17f),
+            var caliper = Make("Суппорт"+suffix,new Vector3(.14f,-.096f*side,-.194f),
                 new Vector3(.06f,.09f,.12f),3,2,14,hub.transform);
-            var pads = Make("Колодки"+suffix,new Vector3(.075f,-.089f*side,-.18f),
+            var pads = Make("Колодки"+suffix,new Vector3(.132f,-.096f*side,-.194f),
                 new Vector3(.035f,.055f,.08f),.5f,0,13,hub.transform,"Магазин",Black);
             pads.requiredParentParts = new[]{disc};
             caliper.requiredParentParts = new[]{disc,pads};

@@ -34,14 +34,14 @@ public sealed partial class MarussiaGarage
                 Shape(chair.transform,"Боковина",new Vector3(flank*.218f,.27f,-.146f),new Vector3(.073f,.51f,.117f),Wine);
             string suffix=i==0?" П":" Л";
             Make("Ремень"+suffix,new Vector3(side*.707f,.18f,-2.31f),new Vector3(.05f,.64f,.033f),1,2,17,null,"Гараж",Black);
-            Make("Козырёк"+suffix,new Vector3(side*.39f,.68f,-1.77f),new Vector3(.375f,.116f,.025f),.2f,2,1,null,"Дом",Wine);
-            Make("Ручка стекла"+suffix,new Vector3(side*.726f,.058f,-1.99f),new Vector3(.045f,.11f,.027f),.14f,1,1);
-            Make("Зеркало"+suffix,new Vector3(side*.875f,.255f,-1.65f),new Vector3(.18f,.118f,.065f),.7f,2,10,null,"Гараж",Steel);
-            var blade=Make("Дворник"+suffix,new Vector3(side*.325f,.297f,-1.37f),new Vector3(.48f,.021f,.02f),.35f,1,12,null,"Гараж",Black);
+            Make("Козырёк"+suffix,new Vector3(side*.395f,.817f,-1.994f),new Vector3(.375f,.116f,.025f),.2f,2,1,null,"Дом",Wine);
+            Make("Ручка стекла"+suffix,new Vector3(side*.718f,.032f,-1.822f),new Vector3(.045f,.11f,.027f),.14f,1,1);
+            Make("Зеркало"+suffix,new Vector3(side*.969f,.463f,-1.615f),new Vector3(.18f,.118f,.065f),.7f,2,10,null,"Гараж",Steel);
+            var blade=Make("Дворник"+suffix,new Vector3(i==0?.625f:-.078f,.384f,-1.212f),new Vector3(.48f,.021f,.02f),.35f,1,12,null,"Гараж",Black);
             blades[i]=blade.transform;
             var lamp=new GameObject("Фара").AddComponent<Light>();
             lamp.transform.SetParent(frame,false);
-            lamp.transform.localPosition=new Vector3(side*.59f,0,-.01f);
+            lamp.transform.localPosition=new Vector3(side*.65f,.14f,.02f);
             lamp.type=LightType.Spot;
             lamp.range=40;
             lamp.spotAngle=57;
@@ -49,7 +49,7 @@ public sealed partial class MarussiaGarage
             lamp.enabled=false;
             beams[i]=lamp;
         }
-        var instruments=Make("Комбинация приборов",new Vector3(.38f,.247f,-1.626f),
+        var instruments=Make("Комбинация приборов",new Vector3(.39f,.244f,-1.647f),
             new Vector3(.48f,.163f,.056f),1,2,1,null,"Дом",Black);
         instruments.requiredParentParts=new[]{dash};
         for(int i=0;i<4;i++)
@@ -70,7 +70,7 @@ public sealed partial class MarussiaGarage
                     new Vector3(.002f,.008f,.002f),Brass).localRotation=rot;
             }
         }
-        steeringWheel=Make("Руль",new Vector3(.39f,.209f,-1.838f),new Vector3(.092f,.085f,.081f),2,1,19,null,"Гараж",Black);
+        steeringWheel=Make("Руль",new Vector3(.39f,.237f,-1.872f),new Vector3(.092f,.085f,.081f),2,1,19,null,"Гараж",Black);
         steeringWheel.requiredParentParts=new[]{Part("Рулевая рейка")};
         for(int i=0;i<36;i++)
         {
@@ -81,18 +81,18 @@ public sealed partial class MarussiaGarage
         for(int i=0;i<3;i++)
         {
             var pedal=Make(new[]{"Педаль сцепления","Педаль тормоза","Педаль газа"}[i],
-                new Vector3(.248f+.131f*i,-.192f,-1.536f),new Vector3(.079f,.135f,.027f),.55f,2,12,null,"Гараж",Black);
+                new Vector3(.248f+.131f*i,-.173f,-1.534f),new Vector3(.079f,.135f,.027f),.55f,2,12,null,"Гараж",Black);
             pedals[i]=pedal.transform;
         }
-        lever=Make("Рычаг КПП",new Vector3(0,.026f,-1.872f),new Vector3(.024f,.28f,.024f),.6f,2,12);
+        lever=Make("Рычаг КПП",new Vector3(0,.024f,-1.89f),new Vector3(.024f,.28f,.024f),.6f,2,12);
         Shape(lever.transform,"Рукоять",Vector3.up*.147f,Vector3.one*.071f,Black,PrimitiveType.Sphere);
-        handbrake=Make("Ручник",new Vector3(.068f,.028f,-2.134f),new Vector3(.041f,.047f,.29f),1,2,13,null,"Гараж",Black);
-        Make("Замок зажигания",new Vector3(.523f,.154f,-1.665f),new Vector3(.072f,.072f,.075f),.3f,2,1).requiredParentParts=new[]{dash};
-        Make("Ключ зажигания",new Vector3(.523f,.154f,-1.729f),new Vector3(.035f,.023f,.081f),.04f,0,13,null,"Дом",Brass).requiredParentParts=new[]{Part("Замок зажигания")};
+        handbrake=Make("Ручник",new Vector3(.071f,-.014f,-2.251f),new Vector3(.041f,.047f,.29f),1,2,13,null,"Гараж",Black);
+        Make("Замок зажигания",new Vector3(.535f,.105f,-1.663f),new Vector3(.072f,.072f,.075f),.3f,2,1).requiredParentParts=new[]{dash};
+        Make("Ключ зажигания",new Vector3(.535f,.105f,-1.745f),new Vector3(.035f,.023f,.081f),.04f,0,13,null,"Дом",Brass).requiredParentParts=new[]{Part("Замок зажигания")};
         radio=Make("Кассетная магнитола",new Vector3(0,.155f,-1.634f),new Vector3(.192f,.075f,.12f),1,2,1,null,"Сосед",Black);
         radio.requiredParentParts=new[]{dash};
         Shape(radio.transform,"Кассета",new Vector3(0,.012f,-.062f),new Vector3(.118f,.017f,.008f),Steel);
-        glovebox=Make("Бардачок",new Vector3(-.408f,.133f,-1.622f),new Vector3(.445f,.145f,.036f),1,2,1,null,"Гараж",Wine);
+        glovebox=Make("Бардачок",new Vector3(-.408f,.06f,-1.622f),new Vector3(.445f,.145f,.036f),1,2,1,null,"Гараж",Wine);
         glovebox.requiredParentParts=new[]{dash};
         Make("Печка",new Vector3(0,.026f,-1.469f),new Vector3(.24f,.137f,.25f),3,2,10,null,"Сарай",Black);
         Make("Бачок омывателя",new Vector3(-.55f,.015f,-.53f),new Vector3(.122f,.24f,.141f),.5f,2,10);
@@ -198,9 +198,9 @@ public sealed partial class MarussiaGarage
         engineSound.pitch=Mathf.Clamp(rpm/1800,.25f,3);
         engineSound.volume=.16f+throttle*.21f+Mathf.Min(.23f,vibration);
         if (seat.IsAttached) seat.transform.localPosition=Vector3.forward*seatOffset;
-        if (steeringWheel.IsAttached) steeringWheel.transform.localRotation=Quaternion.Euler(-18,0,-steer*9);
-        if (glovebox.IsAttached) glovebox.transform.localRotation=Quaternion.Euler(gloveOpen?80:0,0,0);
-        if (handbrake.IsAttached) handbrake.transform.localRotation=Quaternion.Euler(parking?-26:0,0,0);
+        if (steeringWheel.IsAttached) steeringWheel.transform.localRotation=Quaternion.Euler(18,0,-steer*9);
+        if (glovebox.IsAttached) glovebox.transform.localRotation=Quaternion.Euler(gloveOpen?-72:0,0,0);
+        if (handbrake.IsAttached) handbrake.transform.localRotation=Quaternion.Euler(parking?-19:0,0,0);
         if (lever.IsAttached)
         {
             int g=gear==-1?6:gear;
@@ -214,11 +214,11 @@ public sealed partial class MarussiaGarage
         {
             beams[i].enabled=lights && power && Fixed(i==0?"light_R":"light_L");
             if (blades[i].GetComponent<CarPart>().IsAttached)
-                blades[i].localRotation=Quaternion.Euler(0,0,power && wipers?45-45*Mathf.Cos(Time.time*5):0);
+                blades[i].localRotation=Quaternion.AngleAxis(power && wipers ? 39*Mathf.Cos(Time.time*5)-39 : 0, new Vector3(0,.78f,.625f));
         }
         for(int i=0;i<3;i++)
             if (pedals[i].GetComponent<CarPart>().IsAttached)
-                pedals[i].localRotation=Quaternion.Euler(-20+26*(i==0?clutch:i==1?brakes:throttle),0,0);
+                pedals[i].localRotation=Quaternion.Euler(18-26*(i==0?clutch:i==1?brakes:throttle),0,0);
         for(int i=0;i<4;i++)
         {
             float value=i==0?speed*3.6f/200:i==1?rpm/8000:i==2?state.litres[0]/45:state.warmth/130;

@@ -134,6 +134,24 @@ public class CarBolt : MonoBehaviour
         UpdatePosition();
     }
 
+    internal void BindHead(Transform target)
+    {
+        wrenchTarget = target;
+        wrenchTurnAxis = LocalDirection.Y;
+    }
+
+    // Signed travel in metres, independent of the imported model scale.
+    internal void SetSeat(Vector3 seat, LocalDirection axis, float travel)
+    {
+        EnsureInitialized();
+        pushDirection = axis;
+        screwedPosition = seat;
+        Vector3 direction = axis == LocalDirection.X ? Vector3.right :
+            axis == LocalDirection.Y ? Vector3.up : Vector3.forward;
+        unscrewedPosition = seat + direction * (travel / transform.parent.lossyScale.x);
+        UpdatePosition();
+    }
+
     public void Screw(float direction)
     {
         EnsureInitialized();
