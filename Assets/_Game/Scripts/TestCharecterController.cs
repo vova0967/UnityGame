@@ -412,3 +412,14 @@ public class TestCharecterController : MonoBehaviour
         Cursor.visible = freeze;
     }
 }
+
+// C# prefers TerrainChecker's instance overload, which samples the actual tile hit.
+// Older project copies only expose the position-based lookup.
+internal static class LegacyTerrainFootsteps
+{
+    internal static int GetActiveTerrainTextureIdx(
+        this TerrainChecker checker, Vector3 worldPosition, TerrainCollider surface)
+    {
+        return checker.GetActiveTerrainTextureIdx(worldPosition);
+    }
+}
