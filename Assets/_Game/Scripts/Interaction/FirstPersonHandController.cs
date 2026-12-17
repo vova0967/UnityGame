@@ -564,10 +564,16 @@ public sealed class FirstPersonHandController : MonoBehaviour
         ResetTriggerIfExists(
             releaseTriggerName);
 
-        // ВАЖНО: одного изменения state недостаточно. Animator мог физически
-        // остаться в Hold на interaction layer. Нулевой вес гарантированно
-        // возвращает руку к базовой анимации персонажа.
+        // Zero weight hides the arm but cannot exit Hold. Return the masked layer
+        // to Empty as well, so the next pickup can consume Reach immediately.
         SetInteractionLayerWeight(0f);
+        if (Application.isPlaying && characterAnimator && characterAnimator.isInitialized)
+        {
+            int layer = InteractionLayerIndex;
+            int empty = Animator.StringToHash(interactionLayerName + ".Empty");
+            if (layer >= 0 && characterAnimator.HasState(layer, empty))
+                characterAnimator.Play(empty, layer, 0f);
+        }
     }
 
     private PlayerHandIKController ikDriver;

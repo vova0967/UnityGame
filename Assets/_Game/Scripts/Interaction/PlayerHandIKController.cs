@@ -136,8 +136,12 @@ public sealed class PlayerHandIKController : MonoBehaviour
         handTransferPoint != null &&
         handHoldTarget != null;
 
+    private cameralLoock look;
+    internal Vector3 HoldPosition => handHoldTarget.position + (look ? look.HandSway : Vector3.zero);
+
     private void OnEnable()
     {
+        look = GetComponent<cameralLoock>();
         ResolveReferences();
         EnsureIKTargetOutsideCameraHierarchy();
         Subscribe();
@@ -600,11 +604,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
     {
         float t = HandMotion.Step(ref transitionElapsed, ref deltaTime, Mathf.Max(0.01f, reachToTransferDuration));
 
-        float smooth =
-            Mathf.SmoothStep(
-                0f,
-                1f,
-                t);
+        float smooth = HandMotion.Ease(t);
 
         CalculateDesiredHandBonePose(
             handTransferPoint,
@@ -612,10 +612,9 @@ public sealed class PlayerHandIKController : MonoBehaviour
             out Quaternion endRotation);
 
         rightHandIKTarget.position =
-            Vector3.Lerp(
+            HandMotion.Arc(
                 transform.TransformPoint(startInCamera),
-                endPosition,
-                smooth);
+                endPosition, smooth, transform.right * 0.035f - transform.up * 0.019f);
 
         rightHandIKTarget.rotation =
             Quaternion.Slerp(
@@ -623,8 +622,8 @@ public sealed class PlayerHandIKController : MonoBehaviour
                 endRotation,
                 smooth);
 
-        handInteractionRig.weight =
-            smooth;
+        // Blend out the underlying arm swing early, before the fingers reach the item.
+        handInteractionRig.weight = Mathf.SmoothStep(0f, 1f, t * 1.45f);
 
         if (t >= 1f)
         {
@@ -654,11 +653,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
     {
         float t = HandMotion.Step(ref transitionElapsed, ref deltaTime, Mathf.Max(0.01f, duration));
 
-        float smooth =
-            Mathf.SmoothStep(
-                0f,
-                1f,
-                t);
+        float smooth = HandMotion.Ease(t);
 
         CalculateDesiredHandBonePose(
             socketAnchor,
@@ -666,10 +661,9 @@ public sealed class PlayerHandIKController : MonoBehaviour
             out Quaternion endRotation);
 
         rightHandIKTarget.position =
-            Vector3.Lerp(
+            HandMotion.Arc(
                 transform.TransformPoint(startInCamera),
-                endPosition,
-                smooth);
+                endPosition, smooth, transform.right * 0.024f + transform.up * 0.017f);
 
         rightHandIKTarget.rotation =
             Quaternion.Slerp(
@@ -723,12 +717,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
         SetIKTargetForSocketAnchor(
             handTransferPoint);
 
-        handInteractionRig.weight =
-            1f -
-            Mathf.SmoothStep(
-                0f,
-                1f,
-                t);
+        handInteractionRig.weight = 1f - HandMotion.Ease(t);
 
         if (t >= 1f)
         {
@@ -820,7 +809,7 @@ public sealed class PlayerHandIKController : MonoBehaviour
         }
 
         CalculateDesiredHandBonePose(
-            socketAnchor.position,
+            socketAnchor == handHoldTarget ? HoldPosition : socketAnchor.position,
             socketAnchor.rotation,
             out desiredHandPosition,
             out desiredHandRotation);

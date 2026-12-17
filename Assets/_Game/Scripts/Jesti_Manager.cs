@@ -6,6 +6,8 @@ public class Jesti_Manager : MonoBehaviour
     public Animator animator;
 
     private int guckHash;
+    private TestCharecterController motor;
+    private FirstPersonHandController hand;
 
     private void Awake()
     {
@@ -15,6 +17,8 @@ public class Jesti_Manager : MonoBehaviour
         }
 
         guckHash = Animator.StringToHash(nameGuck);
+        motor = GetComponentInParent<TestCharecterController>();
+        if (motor) hand = motor.GetComponentInChildren<FirstPersonHandController>(true);
 
         if (animator == null)
         {
@@ -24,9 +28,17 @@ public class Jesti_Manager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.O))
+        if (!Input.GetKeyDown(KeyCode.O) || Time.deltaTime <= 0f ||
+            (motor && !motor.isActiveAndEnabled) || (hand && !hand.IsHidden)) return;
+
+        // A release mutes the same masked layer used for gestures.
+        int layer = animator.GetLayerIndex("Hand Interaction");
+        if (layer >= 0)
         {
-            animator.SetTrigger(guckHash);
+            if (animator.IsInTransition(layer) ||
+                !animator.GetCurrentAnimatorStateInfo(layer).IsName("Hand Interaction.Empty")) return;
+            animator.SetLayerWeight(layer, 1f);
         }
+        animator.SetTrigger(guckHash);
     }
 }

@@ -373,7 +373,7 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
     private float Advance(ref float remaining, float duration)
     {
         float t = HandMotion.Step(ref phaseElapsed, ref remaining, Mathf.Max(0f, duration));
-        return Mathf.SmoothStep(0f, 1f, t);
+        return HandMotion.Ease(t);
     }
 
     private void BeginPhase(UsePhase newPhase)
@@ -389,11 +389,13 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
         Quaternion toRotation,
         float t)
     {
+        // Keep the bite/sip itself on the authored axis, close to the mouth.
+        bool transfer = phase == UsePhase.MoveToUse || phase == UsePhase.ReturnToHold;
+        Vector3 position = transfer
+            ? HandMotion.Arc(fromPosition, toPosition, t, transform.right * 0.027f + transform.forward * 0.026f)
+            : Vector3.Lerp(fromPosition, toPosition, t);
         handIKController.ApplyExternalSocketTargetPose(
-            Vector3.Lerp(
-                fromPosition,
-                toPosition,
-                t),
+            position,
             Quaternion.Slerp(
                 fromRotation,
                 toRotation,
@@ -409,7 +411,7 @@ public sealed class PlayerHandItemUseIKController : MonoBehaviour
 
         if (hold != null)
         {
-            position = hold.position;
+            position = handIKController.HoldPosition;
             rotation = hold.rotation;
             return;
         }

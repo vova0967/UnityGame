@@ -71,8 +71,9 @@ namespace Game.Player.Survival
             // наложенное этим компонентом в прошлом кадре.
             RemoveAppliedOffset();
 
-            if (hangover == null ||
-                !hangover.IsActive)
+            if (Time.deltaTime <= 0f || hangover == null || !hangover.IsActive ||
+                (cameraLook != null && (!cameraLook.isActiveAndEnabled ||
+                 cameraLook.isLocked || cameraLook.followHeadRotation)))
             {
                 return;
             }

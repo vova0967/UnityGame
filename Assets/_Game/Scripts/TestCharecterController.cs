@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class TestCharecterController : MonoBehaviour
 {
     [Header("Движение")]
@@ -11,10 +12,15 @@ public class TestCharecterController : MonoBehaviour
     public float jumpHeight = 3f;
     public float gravity = -20f;
 
+    [Header("Отклик движения, м/с²")]
+    [Min(1f)] public float acceleration = 30f;
+    [Min(1f)] public float brakingRate = 43f;
+    [Min(0f)] public float airControl = 8f;
+
     [Header("Приседание")]
     public float crouchHeight = 1f;
     public float standingHeight = 2f;
-    public float crouchCenterY = 0.5f;
+    [HideInInspector] public float crouchCenterY = 0.5f;
     public float standingCenterY;
 
     [Header("Анимация")]
@@ -46,26 +52,39 @@ public class TestCharecterController : MonoBehaviour
     private readonly int rootHash = Animator.StringToHash("Root");
     private readonly int jumpHash = Animator.StringToHash("Jump");
 
-    private Vector3 playerVelocity;
+    private static readonly int airPhaseHash = Animator.StringToHash("AirPhase");
+    private static readonly int movedState = Animator.StringToHash("moved");
+    private static readonly int crouchState = Animator.StringToHash("priced");
+    private static readonly int jumpState = Animator.StringToHash("Base Layer.Jump");
+    private static readonly int fallState = Animator.StringToHash("Base Layer.Jump_Loop");
+
+    private readonly Collider[] overhead = new Collider[16];
+    private Vector3 planarVelocity;
+    private float verticalSpeed;
     private bool isGrounded;
     private bool isCrouching;
     private float lastYRotation;
     private cameralLoock cachedMouseLook;
+    private float jumpRequest, groundGrace, airborneTime, stance;
+    private float nextStep;
+    private int strideState, lastHalfCycle;
+    private bool wasActive;
 
     public bool IsGrounded => isGrounded;
     public bool IsCrouching => isCrouching;
     public bool IsMoving { get; private set; }
     public bool IsRunning { get; private set; }
     public float HorizontalSpeed { get; private set; }
+    internal float StridePhase { get; private set; }
+    internal bool InLocomotion => strideState != 0;
+    internal float EyeDrop => standingHeight - controller.height;
 
     public event Action Jumped;
 
     private void Start()
     {
         if (controller == null)
-        {
             controller = GetComponent<CharacterController>();
-        }
 
         if (controller == null)
         {
@@ -75,131 +94,218 @@ public class TestCharecterController : MonoBehaviour
 
         standingHeight = controller.height;
         standingCenterY = controller.center.y;
-        lastYRotation = transform.eulerAngles.y;
-
-        cachedMouseLook = GetComponentInChildren<cameralLoock>();
-        if (cachedMouseLook == null)
-        {
-            cachedMouseLook = FindAnyObjectByType<cameralLoock>();
-        }
+        crouchHeight = Mathf.Clamp(crouchHeight, 2f * controller.radius, standingHeight);
+        crouchCenterY = standingCenterY - (standingHeight - crouchHeight) * 0.5f;
+        cachedMouseLook = GetComponentInChildren<cameralLoock>(true);
     }
 
     private void Update()
     {
-        isGrounded = controller.isGrounded;
-
-        if (isGrounded && playerVelocity.y < 0f)
+        if (!controller || !controller.enabled)
         {
-            playerVelocity.y = -2f;
-        }
-
-        if (Input.GetKeyDown(KeyCode.C))
-        {
-            ToggleCrouch();
-        }
-
-        float x = Input.GetAxis("Horizontal");
-        float z = Input.GetAxis("Vertical");
-
-        Vector3 move = transform.right * x + transform.forward * z;
-        move = Vector3.ClampMagnitude(move, 1f);
-
-        bool hasMoveInput = move.sqrMagnitude > 0.001f;
-        bool wantsToRun = !isCrouching && hasMoveInput && Input.GetKey(KeyCode.LeftShift);
-
-        float currentMoveSpeed = isCrouching
-            ? crouchSpeed
-            : (wantsToRun ? runSpeed : normalMoveSpeed);
-
-        if (Input.GetButtonDown("Jump") && isGrounded && gravity < 0f && jumpHeight > 0f)
-        {
-            if (isCrouching)
-            {
-                ToggleCrouch();
-            }
-
-            playerVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            Jumped?.Invoke();
-
-            if (animator != null)
-            {
-                animator.SetTrigger(jumpHash);
-            }
-        }
-
-        // Integrate constant acceleration over the frame, including the jump frame.
-        float dt = Time.deltaTime;
-        float verticalStep = (playerVelocity.y + 0.5f * gravity * dt) * dt;
-        playerVelocity.y += gravity * dt;
-
-        CollisionFlags collisions = controller.Move(
-            move * (currentMoveSpeed * dt) + Vector3.up * verticalStep);
-        if ((collisions & CollisionFlags.Above) != 0 && playerVelocity.y > 0f)
-            playerVelocity.y = 0f;
-        isGrounded = controller.isGrounded;
-
-        Vector3 horizontalVelocity = controller.velocity;
-        horizontalVelocity.y = 0f;
-        HorizontalSpeed = horizontalVelocity.magnitude;
-        IsMoving = isGrounded && HorizontalSpeed > 0.05f;
-        IsRunning = IsMoving && wantsToRun;
-
-        UpdateAnimations();
-    }
-
-    private void ToggleCrouch()
-    {
-        isCrouching = !isCrouching;
-
-        controller.height = isCrouching ? crouchHeight : standingHeight;
-        controller.center = new Vector3(
-            controller.center.x,
-            isCrouching ? crouchCenterY : standingCenterY,
-            controller.center.z);
-
-        if (animator != null)
-        {
-            animator.SetBool(crouchHash, isCrouching);
-        }
-    }
-
-    private void UpdateAnimations()
-    {
-        if (animator == null)
-        {
+            if (wasActive) StopMotion();
             return;
         }
 
-        Vector3 localVelocity =
-            transform.InverseTransformDirection(controller.velocity);
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+        if (!wasActive)
+        {
+            isGrounded = controller.isGrounded;
+            lastYRotation = transform.eulerAngles.y;
+            wasActive = true;
+        }
 
-        animator.SetFloat(speedHash, localVelocity.z, dampTime, Time.deltaTime);
-        animator.SetFloat(speedYHash, localVelocity.x, dampTime, Time.deltaTime);
-        animator.SetBool(isInAirHash, !isGrounded);
+        bool groundedBeforeMove = isGrounded;
+        groundGrace = isGrounded ? 0.085f : Mathf.Max(0f, groundGrace - dt);
+        jumpRequest = Input.GetButtonDown("Jump") ? 0.12f : Mathf.Max(0f, jumpRequest - dt);
+        if (Input.GetKeyDown(KeyCode.C))
+            isCrouching = !isCrouching;
 
-        float currentYRotation = transform.eulerAngles.y;
-        float angleDelta = Mathf.DeltaAngle(lastYRotation, currentYRotation);
+        bool jump = jumpRequest > 0f && groundGrace > 0f && gravity < 0f && jumpHeight > 0f;
+        if (jump) isCrouching = false;
+        UpdateStance(dt);
+        if (isCrouching) jump = false;
 
-        float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
-        float rootValue = Mathf.Clamp(
-            (angleDelta / deltaTime) / Mathf.Max(maxRotationSpeed, 0.01f),
-            -1f,
-            1f);
+        Vector3 input = Vector3.ClampMagnitude(
+            new Vector3(Input.GetAxisRaw("Horizontal"), 0f, Input.GetAxisRaw("Vertical")), 1f);
+        bool hasInput = input.sqrMagnitude > 0.001f;
+        bool sprint = !isCrouching && hasInput && Input.GetKey(KeyCode.LeftShift);
+        float speed = isCrouching ? crouchSpeed : (sprint ? runSpeed : normalMoveSpeed);
+        Vector3 target = transform.TransformDirection(input) * speed;
 
-        animator.SetFloat(rootHash, rootValue, dampTime, Time.deltaTime);
-        lastYRotation = currentYRotation;
+        // Brake faster on reversal. Releasing input in mid-air preserves take-off momentum.
+        bool braking = !hasInput || Vector3.Dot(planarVelocity, target) < 0f ||
+                       planarVelocity.sqrMagnitude > target.sqrMagnitude;
+        float rate = isGrounded ? (braking ? brakingRate : acceleration) : (hasInput ? airControl : 0f);
+        Vector3 displacement = IntegratePlanar(ref planarVelocity, target, rate, dt);
+
+        if (jump)
+        {
+            verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            groundGrace = jumpRequest = 0f;
+        }
+        else if (isGrounded)
+        {
+            verticalSpeed = -2f;
+        }
+
+        float verticalStep = (verticalSpeed + 0.5f * gravity * dt) * dt;
+        verticalSpeed += gravity * dt;
+        CollisionFlags hits = controller.Move(displacement + Vector3.up * verticalStep);
+        if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
+            verticalSpeed = 0f;
+        isGrounded = (hits & CollisionFlags.Below) != 0 && verticalSpeed <= 0f;
+
+        float impact = isGrounded && !groundedBeforeMove && airborneTime > 0.09f
+            ? Mathf.InverseLerp(3.2f, 10.5f, -verticalSpeed) : 0f;
+        airborneTime = isGrounded ? 0f : airborneTime + dt;
+        if (isGrounded) verticalSpeed = 0f;
+
+        Vector3 actual = controller.velocity;
+        actual.y = 0f;
+        if ((hits & CollisionFlags.Sides) != 0 && actual.sqrMagnitude < planarVelocity.sqrMagnitude)
+            planarVelocity = actual;
+
+        HorizontalSpeed = actual.magnitude;
+        IsMoving = isGrounded && HorizontalSpeed > 0.05f;
+        IsRunning = IsMoving && sprint && HorizontalSpeed > normalMoveSpeed;
+        float yaw = transform.eulerAngles.y;
+        float turnRate = Mathf.DeltaAngle(lastYRotation, yaw) / dt;
+        lastYRotation = yaw;
+        Vector3 local = transform.InverseTransformDirection(actual);
+        bool tookOff = jump && !isGrounded;
+        UpdateAnimations(local, turnRate, tookOff, dt);
+        if (tookOff) Jumped?.Invoke();
+        if (impact > 0f) PlayFootfall();
+
+        // Finalise the view before the interaction ray, hand targets and Animator evaluate.
+        if (cachedMouseLook && cachedMouseLook.isActiveAndEnabled)
+            cachedMouseLook.ApplyMotion(this, local, turnRate, impact, dt);
     }
 
-    /// <summary>
-    /// Вызывается Animation Event на анимации шага.
-    /// </summary>
+    // Integrate the ramp and any remaining time at target speed separately.
+    // This also keeps short stops consistent at different render rates.
+    internal static Vector3 IntegratePlanar(ref Vector3 velocity, Vector3 target, float rate, float dt)
+    {
+        if (rate <= 0f) return velocity * dt;
+        Vector3 before = velocity;
+        float ramp = Mathf.Min(dt, (target - before).magnitude / rate);
+        velocity = Vector3.MoveTowards(before, target, rate * dt);
+        return velocity * dt + (before - velocity) * (0.5f * ramp);
+    }
+
+    private void UpdateStance(float dt)
+    {
+        if (!isCrouching && stance > 0f && !CanStand())
+            isCrouching = true;
+
+        float next = Mathf.MoveTowards(stance, isCrouching ? 1f : 0f, dt / 0.19f);
+        if (next == stance) return;
+        stance = next;
+        float height = Mathf.SmoothStep(standingHeight, crouchHeight, stance);
+        Vector3 center = controller.center;
+        center.y = standingCenterY + (height - standingHeight) * 0.5f;
+        // Shrink before lowering the centre, raise it before growing. Keep the sole fixed.
+        if (height < controller.height) controller.height = height;
+        controller.center = center;
+        if (height > controller.height) controller.height = height;
+    }
+
+    private bool CanStand()
+    {
+        Vector3 scale = transform.lossyScale;
+        float radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        Vector3 top = transform.TransformPoint(controller.center + Vector3.up * (controller.height * 0.5f))
+                      - transform.up * radius;
+        Vector3 raised = top + transform.up * (EyeDrop * Mathf.Abs(scale.y));
+        // Do not mistake a wall already touching the controller skin for a roof.
+        float inset = Mathf.Min(radius * 0.2f, controller.skinWidth);
+        int count = Physics.OverlapCapsuleNonAlloc(top, raised + transform.up * inset, radius - inset, overhead,
+            Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; ++i)
+        {
+            Collider other = overhead[i];
+            if (!other.transform.IsChildOf(transform) &&
+                !Physics.GetIgnoreLayerCollision(gameObject.layer, other.gameObject.layer) &&
+                !Physics.GetIgnoreCollision(controller, other))
+                return false;
+        }
+        return count < overhead.Length;
+    }
+
+    private void UpdateAnimations(Vector3 local, float turnRate, bool jump, float dt)
+    {
+        if (!animator || !animator.isActiveAndEnabled || !animator.runtimeAnimatorController)
+        {
+            strideState = 0;
+            return;
+        }
+
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        bool inAir = !isGrounded && (jump || airborneTime > 0.085f || verticalSpeed > 0f);
+        // The airborne clip spans FBX frames 805–845. Skip the portion of the
+        // trajectory covered by take-off and hold the last pose on a long fall.
+        float airPhase = 1f;
+        if (!isGrounded)
+        {
+            float takeoff = Mathf.Sqrt(Mathf.Max(0.01f, -2f * gravity * jumpHeight));
+            airPhase = Mathf.InverseLerp(0.55f * takeoff, -takeoff, verticalSpeed);
+        }
+        animator.SetFloat(airPhaseHash, airPhase);
+        animator.SetBool(isInAirHash, inAir);
+        animator.SetBool(crouchHash, isCrouching);
+
+        // A buffered jump can arrive during landing or while leaving the crouch tree.
+        // Do not queue a trigger that would fire much later when returning to moved.
+        if (jump && inAir)
+        {
+            if (state.shortNameHash == movedState && !animator.IsInTransition(0))
+                animator.SetTrigger(jumpHash);
+            else if (animator.HasState(0, jumpState))
+                animator.CrossFadeInFixedTime(jumpState, 0.055f, 0);
+        }
+        else if (inAir && (state.shortNameHash == movedState || state.shortNameHash == crouchState) &&
+                 !animator.IsInTransition(0) && animator.HasState(0, fallState))
+        {
+            animator.CrossFadeInFixedTime(fallState, 0.08f, 0);
+        }
+
+        float response = dampTime * 0.45f;
+        animator.SetFloat(speedHash, local.z, response, dt);
+        animator.SetFloat(speedYHash, local.x, response, dt);
+        float turn = Mathf.Clamp(turnRate / Mathf.Max(maxRotationSpeed, 1f), -1f, 1f);
+        float planted = isGrounded ? 1f - Mathf.InverseLerp(0.05f, 0.8f, HorizontalSpeed) : 0f;
+        animator.SetFloat(rootHash, turn * planted * 0.4f, dampTime, dt);
+
+        // Blended clips all emit ExecuteStep, sometimes for opposite feet. Use one
+        // clock for the active tree, including crouch clips which have no events.
+        int tree = state.shortNameHash;
+        if (tree != movedState && tree != crouchState)
+        {
+            strideState = 0;
+            return;
+        }
+
+        StridePhase = Mathf.Repeat(state.normalizedTime, 1f);
+        int halfCycle = Mathf.FloorToInt(state.normalizedTime * 2f);
+        if (strideState == tree && halfCycle != lastHalfCycle && IsMoving && !jump)
+            PlayFootfall();
+        lastHalfCycle = halfCycle;
+        strideState = tree;
+    }
+
+    // Keep the FBX event receiver for other controllers and clips.
     public void ExecuteStep()
     {
-        if (!isGrounded || HorizontalSpeed < 0.1f)
-        {
-            return;
-        }
+        if (!InLocomotion && IsMoving && isActiveAndEnabled)
+            PlayFootfall();
+    }
 
+    private void PlayFootfall()
+    {
+        if (!audioSource || Time.time < nextStep) return;
+        nextStep = Time.time + 0.19f;
         Vector3 origin = transform.position + Vector3.up * 0.5f;
 
         if (!Physics.Raycast(
@@ -268,15 +374,28 @@ public class TestCharecterController : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (wasActive) StopMotion();
+    }
+
+    private void StopMotion()
+    {
+        wasActive = IsMoving = IsRunning = isGrounded = false;
+        HorizontalSpeed = verticalSpeed = jumpRequest = groundGrace = airborneTime = 0f;
+        planarVelocity = Vector3.zero;
+        strideState = 0;
+        if (cachedMouseLook) cachedMouseLook.ResetMotion();
+        if (!animator || !animator.isInitialized || !animator.runtimeAnimatorController) return;
+        animator.ResetTrigger(jumpHash);
+        animator.SetBool(isInAirHash, false);
+        animator.SetFloat(speedHash, 0f);
+        animator.SetFloat(speedYHash, 0f);
+        animator.SetFloat(rootHash, 0f);
+    }
+
     public void FreezeController(bool freeze)
     {
-        if (freeze)
-        {
-            IsMoving = false;
-            IsRunning = false;
-            HorizontalSpeed = 0f;
-        }
-
         enabled = !freeze;
 
         if (cachedMouseLook == null)

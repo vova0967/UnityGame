@@ -86,6 +86,7 @@ namespace Game.Player.Survival
         private float staggerSideSign;
         private float staggerStrengthMultiplier = 1f;
         private bool scheduleInitialized;
+        private TestCharecterController motor;
 
         public bool IsStaggering => isStaggering;
         public float CurrentSide => currentSide;
@@ -100,6 +101,7 @@ namespace Game.Player.Survival
         private void OnEnable()
         {
             ResolveReferences();
+            if (characterController) motor = characterController.GetComponent<TestCharecterController>();
             ResetSchedule();
         }
 
@@ -107,8 +109,8 @@ namespace Game.Player.Survival
         {
             ResolveReferences();
 
-            if (alcohol == null ||
-                characterController == null)
+            if (alcohol == null || !characterController || !characterController.enabled ||
+                (motor && !motor.isActiveAndEnabled) || Time.deltaTime <= 0f)
             {
                 StopStagger();
                 return;
@@ -298,6 +300,7 @@ namespace Game.Player.Survival
         {
             alcohol = alcoholSystem;
             characterController = controller;
+            motor = controller ? controller.GetComponent<TestCharecterController>() : null;
             ResetSchedule();
         }
 

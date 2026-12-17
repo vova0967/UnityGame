@@ -268,10 +268,9 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
             out Quaternion targetRotation);
 
         ApplySocketPose(
-            Vector3.Lerp(
+            HandMotion.Arc(
                 transform.TransformPoint(startSocketPosition),
-                targetPosition,
-                t),
+                targetPosition, t, transform.right * 0.016f + transform.up * 0.014f),
             Quaternion.Slerp(
                 transform.rotation * startSocketRotation,
                 targetRotation,
@@ -349,10 +348,8 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
             out Quaternion toRotation);
 
         ApplySocketPose(
-            Vector3.Lerp(
-                fromPosition,
-                toPosition,
-                t),
+            HandMotion.Arc(
+                fromPosition, toPosition, t, transform.right * 0.02f - transform.up * 0.01f),
             Quaternion.Slerp(
                 fromRotation,
                 toRotation,
@@ -409,7 +406,7 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
 
         if (hold != null)
         {
-            position = hold.position;
+            position = handIKController.HoldPosition;
             rotation = hold.rotation;
             return;
         }
@@ -682,6 +679,8 @@ public sealed class PlayerWrenchIKController : MonoBehaviour
     private float Advance(ref float remaining, float duration)
     {
         float t = HandMotion.Step(ref phaseElapsed, ref remaining, Mathf.Max(0f, duration));
+        if (phase == WrenchUsePhase.MoveToBolt || phase == WrenchUsePhase.ReturnToHold)
+            return HandMotion.Ease(t);
         return Mathf.SmoothStep(0f, 1f, t);
     }
 
