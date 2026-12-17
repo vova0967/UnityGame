@@ -20,6 +20,7 @@ def R(axis, angle):
 
 
 T = 1.25
+bpy.context.scene.frame_set(0)  # Retract the headlamps even when saved in the raised pose.
 objects = [o for o in bpy.context.scene.objects if o.type == "MESH" and "socket" in o]
 styles = json.loads(bpy.context.scene["surface_table"])
 src = (
@@ -114,13 +115,15 @@ for id, objs in parts.items():
             coords = [center + R("X", -radians(ang)) @ (p - center) for p in coords]
         if id == "Руль" or id.startswith("Педаль"):
             center = (
-                V((1.872, 0.39, 0.237))
+                V((1.844, 0.39, 0.301))
                 if id == "Руль"
                 else V((1.534, coords[0].y, -0.173))
             )
             coords = [center + R("Y", radians(18)) @ (v - center) for v in coords]
         for tr in m.loop_triangles:
             mat = m.materials[tr.material_index].name
+            # The scene glass uses back-face culling. Give the windscreen,
+            # hatch and side windows inside faces for the cockpit camera.
             for li in reversed(tr.loops):
                 l = m.loops[li]
                 no = l.normal.copy()
@@ -133,9 +136,14 @@ for id, objs in parts.items():
                     no = R("X", -radians(ang)) @ no
                 v = engine(coords[l.vertex_index]) + engine(no) + tuple(uv[li].uv)
                 inds[mat].append(verts.setdefault(v, len(verts)))
+            if mat == "Glass":
+                for li in tr.loops:
+                    loop = m.loops[li]
+                    v = engine(coords[loop.vertex_index]) + engine(-loop.normal) + tuple(uv[li].uv)
+                    inds[mat].append(verts.setdefault(v, len(verts)))
     a = np.array(list(verts), dtype="<f")
     origin = (a[:, :3].max(axis=0) + a[:, :3].min(axis=0)) * 0.5
-    if id.startswith("Needle") or id in ("Hex", "Cross"):
+    if id.startswith(("Needle", "Lid", "light_")) or id in ("Hex", "Cross"):
         origin = engine(objs[0].location / T)
     if id.endswith(("FR", "FL")):
         origin = (

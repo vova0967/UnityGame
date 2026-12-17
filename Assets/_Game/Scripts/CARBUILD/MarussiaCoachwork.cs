@@ -5,6 +5,40 @@ public sealed partial class MarussiaGarage
 {
     private readonly float[] glassRestHeight = { .46f, .46f };
     private Transform coachwork;
+    private readonly float[] glassRestWidth = new float[2];
+    private readonly PopUpLamp[] popUps = new PopUpLamp[2];
+
+    // The cover and optical unit have different pivots, both in the installed
+    // part's local space. Drive them from one reversible 15-frame cycle.
+    private sealed class PopUpLamp
+    {
+        private readonly Transform lid, optics;
+        private readonly Quaternion basis;
+        private readonly Vector3 rest, travel;
+        private float frameTime;
+
+        public PopUpLamp(Transform cover, Transform reflector)
+        {
+            lid = cover;
+            optics = reflector;
+            basis = optics.localRotation;
+            rest = optics.localPosition;
+            travel = basis * Vector3.forward * (.094f * optics.localScale.x);
+        }
+
+        public bool Tick(bool requested)
+        {
+            float target = requested ? 15f : 0f;
+            if (frameTime == target) return requested;
+            frameTime = Mathf.MoveTowards(frameTime, target, 30f * Time.deltaTime);
+            float cover = Mathf.SmoothStep(0f, 1f, frameTime / 11f);
+            float slide = Mathf.SmoothStep(0f, 1f, (frameTime - 7f) / 8f);
+            lid.localRotation = basis * Quaternion.AngleAxis(-1.125f * Mathf.Rad2Deg * cover, Vector3.right);
+            optics.localRotation = basis * Quaternion.AngleAxis(-.157f * Mathf.Rad2Deg * slide, Vector3.right);
+            optics.localPosition = rest + travel * slide;
+            return requested && frameTime >= 15f;
+        }
+    }
 
     // Run before LoadCar. Sockets are still in their neutral poses and no saved
     // parts have been parented to one another. Keep the gameplay components,
@@ -42,6 +76,12 @@ public sealed partial class MarussiaGarage
             }
             HidePrototype(p.transform);
             var visual = Place(batch, p.transform, pivot, toLocal);
+            if (id == "light_R" || id == "light_L")
+            {
+                int side = id == "light_R" ? 0 : 1;
+                var cover = coachwork.Find(side == 0 ? "LidR" : "LidL");
+                if (cover) popUps[side] = new PopUpLamp(Place(cover, p.transform, pivot, toLocal), visual);
+            }
             // Keep the grab zone on the actual mesh for offset pivots such as
             // the visor hinge and the wiper spindle. Retain the FBX colliders.
             if (mount.parent == frame && p.TryGetComponent(out BoxCollider box) &&
@@ -75,6 +115,7 @@ public sealed partial class MarussiaGarage
             glass[i].gameObject.SetActive(false);
             glass[i] = Place(coachwork.Find(i == 0 ? "GlassR" : "GlassL"), frame, Vector3.zero, Quaternion.identity);
             glassRestHeight[i] = glass[i].localPosition.y;
+            glassRestWidth[i] = Mathf.Abs(glass[i].localPosition.x);
         }
         var cluster = Part("Комбинация приборов");
         for (int i = 0; i < needles.Length; ++i)
@@ -169,7 +210,7 @@ public sealed partial class MarussiaGarage
         }
         else if (part.partID == "Hood")
         {
-            Vector3 p = new Vector3(index == 0 ? -.581f : .581f, .317f, -1.083f);
+            Vector3 p = new Vector3(index == 0 ? -.581f : .581f, .397f, -1.083f);
             var socket = Slot("Hood").transform;
             var local = socket.InverseTransformPoint(frame.TransformPoint(p));
             bolt.SetSeat(local * (socket.lossyScale.x/head.parent.lossyScale.x), CarBolt.LocalDirection.Z, -.01f);
@@ -208,7 +249,7 @@ public sealed partial class MarussiaGarage
             case "Lfront wings":
             case "Rfront wings":
                 float x = .41f + .082f*i;
-                p = new Vector3(id[0]=='R' ? .768f : -.768f, .303f+(x-.797f)*.074f, -x);
+                p = new Vector3(id[0]=='R' ? .768f : -.768f, .366f+(x-.797f)*.122f, -x);
                 axis = CarBolt.LocalDirection.Z;
                 return true;
             case "frontoverlay":
@@ -220,7 +261,7 @@ public sealed partial class MarussiaGarage
                 p = new Vector3((id[0]=='П' ? .391f : -.391f)+s*.176f, -.128f, i<2 ? -1.921f : -2.359f);
                 return true;
             case "Руль":
-                p = new Vector3(.39f, .237f, -1.812f);
+                p = new Vector3(.39f, .301f, -1.784f);
                 axis = CarBolt.LocalDirection.Z;
                 return true;
             case "Дворник Л":
@@ -238,7 +279,7 @@ public sealed partial class MarussiaGarage
                 p = new Vector3(-.411f+s*.211f, .079f, -1.661f);
                 break;
             case "Комбинация приборов":
-                p = new Vector3(.39f+s*.217f, .183f, -1.676f);
+                p = new Vector3(.39f+s*.217f, .225f, -1.676f);
                 break;
             case "Кассетная магнитола":
                 p = new Vector3(s*.098f, .105f, -1.718f);

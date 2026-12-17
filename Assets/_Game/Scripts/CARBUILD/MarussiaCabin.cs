@@ -35,13 +35,13 @@ public sealed partial class MarussiaGarage
             string suffix=i==0?" П":" Л";
             Make("Ремень"+suffix,new Vector3(side*.707f,.18f,-2.31f),new Vector3(.05f,.64f,.033f),1,2,17,null,"Гараж",Black);
             Make("Козырёк"+suffix,new Vector3(side*.395f,.817f,-1.994f),new Vector3(.375f,.116f,.025f),.2f,2,1,null,"Дом",Wine);
-            Make("Ручка стекла"+suffix,new Vector3(side*.718f,.032f,-1.822f),new Vector3(.045f,.11f,.027f),.14f,1,1);
+            Make("Ручка стекла"+suffix,new Vector3(side*.799f,.032f,-1.822f),new Vector3(.045f,.11f,.027f),.14f,1,1);
             Make("Зеркало"+suffix,new Vector3(side*.969f,.463f,-1.615f),new Vector3(.18f,.118f,.065f),.7f,2,10,null,"Гараж",Steel);
             var blade=Make("Дворник"+suffix,new Vector3(i==0?.625f:-.078f,.384f,-1.212f),new Vector3(.48f,.021f,.02f),.35f,1,12,null,"Гараж",Black);
             blades[i]=blade.transform;
             var lamp=new GameObject("Фара").AddComponent<Light>();
             lamp.transform.SetParent(frame,false);
-            lamp.transform.localPosition=new Vector3(side*.65f,.14f,.02f);
+            lamp.transform.localPosition=new Vector3(side*.61f,.219f,.015f);
             lamp.type=LightType.Spot;
             lamp.range=40;
             lamp.spotAngle=57;
@@ -49,7 +49,7 @@ public sealed partial class MarussiaGarage
             lamp.enabled=false;
             beams[i]=lamp;
         }
-        var instruments=Make("Комбинация приборов",new Vector3(.39f,.244f,-1.647f),
+        var instruments=Make("Комбинация приборов",new Vector3(.39f,.286f,-1.647f),
             new Vector3(.48f,.163f,.056f),1,2,1,null,"Дом",Black);
         instruments.requiredParentParts=new[]{dash};
         for(int i=0;i<4;i++)
@@ -70,7 +70,7 @@ public sealed partial class MarussiaGarage
                     new Vector3(.002f,.008f,.002f),Brass).localRotation=rot;
             }
         }
-        steeringWheel=Make("Руль",new Vector3(.39f,.237f,-1.872f),new Vector3(.092f,.085f,.081f),2,1,19,null,"Гараж",Black);
+        steeringWheel=Make("Руль",new Vector3(.39f,.301f,-1.844f),new Vector3(.092f,.085f,.081f),2,1,19,null,"Гараж",Black);
         steeringWheel.requiredParentParts=new[]{Part("Рулевая рейка")};
         for(int i=0;i<36;i++)
         {
@@ -212,7 +212,8 @@ public sealed partial class MarussiaGarage
         AccessoriesTick(power);
         for (int i=0;i<2;i++)
         {
-            beams[i].enabled=lights && power && Fixed(i==0?"light_R":"light_L");
+            bool requested=lights && power && Fixed(i==0?"light_R":"light_L");
+            beams[i].enabled=popUps[i] == null ? requested : popUps[i].Tick(requested);
             if (blades[i].GetComponent<CarPart>().IsAttached)
                 blades[i].localRotation=Quaternion.AngleAxis(power && wipers ? 39*Mathf.Cos(Time.time*5)-39 : 0, new Vector3(0,.78f,.625f));
         }
@@ -227,7 +228,7 @@ public sealed partial class MarussiaGarage
         if (driving)
         {
             float shake=Mathf.Min(.017f,vibration*.005f+state.damage*.01f)*Mathf.Sin(Time.time*60);
-            cameraTransform.SetLocalPositionAndRotation(new Vector3(.39f,.51f+shake,-2.204f+seatOffset),Quaternion.Euler(8+view.y,view.x,0));
+            cameraTransform.SetLocalPositionAndRotation(new Vector3(.39f,.585f+shake,-2.204f+seatOffset),Quaternion.Euler(8+view.y,view.x,0));
         }
     }
 }
