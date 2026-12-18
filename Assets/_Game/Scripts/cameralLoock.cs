@@ -20,6 +20,8 @@ public class cameralLoock : MonoBehaviour
     [Range(0f, 8f)] public float sprintFov = 3.5f;
 
     private Camera viewCamera;
+    private Transform neck;
+    private readonly RaycastHit[] eyeHits = new RaycastHit[8];
     internal Vector3 HandSway { get; private set; }
     private bool motionActive;
     private float gait, sprint, lean, breath, precision;
@@ -92,7 +94,8 @@ public class cameralLoock : MonoBehaviour
         // Follow the finished pose, keeping mouse aim independent during gameplay.
         if (HeadBone)
         {
-            transform.position = HeadBone.position;
+            Vector3 eye = HeadBone.position;
+            transform.position = followHeadRotation || isLocked ? eye : ClearNeck(eye);
             if (followHeadRotation)
                 transform.rotation = HeadBone.rotation;
         }
@@ -101,12 +104,49 @@ public class cameralLoock : MonoBehaviour
             ApplyAlcoholVisualOffset();
     }
 
+    // Keep the lower edge of the view in front of the animated neck. Use
+    // the pose, not strafe input, so reversing direction never kicks the camera.
+    private Vector3 ClearNeck(Vector3 eye)
+    {
+        if (!neck || !playerBody || !viewCamera || xRotation <= 35f) return eye;
+
+        Vector3 forward = playerBody.forward;
+        Vector3 offset = eye - neck.position;
+        float advance = EyeAdvance(xRotation, viewCamera.fieldOfView,
+            Vector3.Dot(offset, forward), Vector3.Dot(offset, playerBody.up));
+        if (advance <= 0f) return eye;
+
+        // Do not push the eye through nearby walls or furniture.
+        int count = Physics.SphereCastNonAlloc(eye, 0.05f, forward, eyeHits, advance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        if (count == eyeHits.Length) return eye;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = eyeHits[i];
+            if (!hit.collider.transform.IsChildOf(playerBody))
+                advance = Mathf.Min(advance, Mathf.Max(0f, hit.distance - 0.005f));
+        }
+        return eye + forward * advance;
+    }
+
+    internal static float EyeAdvance(float pitch, float fov, float ahead, float height)
+    {
+        // Signed angle of the bottom ray past vertical, with a 12 cm neck margin.
+        float edge = Mathf.Clamp(pitch + 0.5f * fov - 90f, -55f, 25f);
+        float required = 0.12f + Mathf.Clamp(height, 0f, 0.45f) * Mathf.Tan(edge * Mathf.Deg2Rad);
+        float down = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(35f, 55f, pitch));
+        return down * Mathf.Clamp(required - ahead, 0f, 0.21f);
+    }
+
     private static float Response(float rate, float dt) => 1f - Mathf.Exp(-rate * dt);
 
     internal void ApplyMotion(TestCharecterController motor, Vector3 velocity, float turnRate,
         float impact, float dt)
     {
         if (isLocked || followHeadRotation || !playerBody) return;
+
+        if (!neck && motor.animator && motor.animator.isInitialized && motor.animator.isHuman)
+            neck = motor.animator.GetBoneTransform(HumanBodyBones.Neck);
 
         float speed = motor.HorizontalSpeed;
         float gaitTarget = motor.IsCrouching ? Mathf.Min(0.38f, speed * 0.5f) : Mathf.Clamp01(speed / 3f);
