@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 [DefaultExecutionOrder(-120)]
 public class cameralLoock : MonoBehaviour
@@ -15,17 +14,15 @@ public class cameralLoock : MonoBehaviour
     [HideInInspector] public bool isLocked;
 
     [Header("Движение камеры")]
-    [Tooltip("Покачивание, наклон, реакция на приземление и расширение угла обзора. 0 — спокойная камера.")]
+    [Tooltip("Дополнительный наклон, движение рук и расширение угла обзора. Положение камеры задаёт CamRoot.")]
     [Range(0f, 1.5f)] public float motionStrength = 1f;
     [Tooltip("Дополнительный угол обзора при беге, в градусах.")]
     [Range(0f, 8f)] public float sprintFov = 3.5f;
 
     private Camera viewCamera;
-    private FirstPersonBody firstPersonBody;
-    private Vector3 standingEye, neutralPosition;
     internal Vector3 HandSway { get; private set; }
-    private bool motionActive, previouslyGrounded;
-    private float previousY, stepOffset, gait, sprint, lean, breath, precision;
+    private bool motionActive;
+    private float gait, sprint, lean, breath, precision;
     private float landingTime, landingStrength, baseFov, lastFovOffset;
     private float xRotation;
     private CameraRayManager cameraRayManager;
@@ -46,16 +43,6 @@ public class cameralLoock : MonoBehaviour
         Cursor.visible = false;
         cameraRayManager = GetComponent<CameraRayManager>();
         viewCamera = GetComponent<Camera>();
-        standingEye = playerBody ? playerBody.InverseTransformPoint(transform.position) : transform.localPosition;
-        // CamRoot follows the animated skull, not the capsule. Use the authored
-        // height and a centred, stable pivot even if play starts in motion.
-        if (playerBody && viewCamera)
-        {
-            standingEye.x = 0f;
-            standingEye.z = 0.16f;
-            firstPersonBody = new FirstPersonBody(playerBody);
-        }
-        neutralPosition = transform.localPosition;
         SyncRotationAfterFix();
     }
 
@@ -99,18 +86,19 @@ public class cameralLoock : MonoBehaviour
         }
     }
 
-    // Keep the pivot in body space. Lagging the world-space camera causes it to
-    // swing wide on quick turns and sends interaction rays through nearby walls.
     private void LateUpdate()
     {
-        if (followHeadRotation)
+        // CamRoot already includes the eye offset, stride and crouch from Animator.
+        // Follow the finished pose, keeping mouse aim independent during gameplay.
+        if (HeadBone)
         {
-            if (HeadBone) transform.SetPositionAndRotation(HeadBone.position, HeadBone.rotation);
-            return;
+            transform.position = HeadBone.position;
+            if (followHeadRotation)
+                transform.rotation = HeadBone.rotation;
         }
-        if (isLocked || Time.deltaTime <= 0f) return;
 
-        ApplyAlcoholVisualOffset();
+        if (!followHeadRotation && !isLocked && Time.deltaTime > 0f)
+            ApplyAlcoholVisualOffset();
     }
 
     private static float Response(float rate, float dt) => 1f - Mathf.Exp(-rate * dt);
@@ -119,14 +107,6 @@ public class cameralLoock : MonoBehaviour
         float impact, float dt)
     {
         if (isLocked || followHeadRotation || !playerBody) return;
-
-        float bodyY = playerBody.position.y;
-        float rise = bodyY - previousY;
-        if (motor.IsGrounded && previouslyGrounded && Mathf.Abs(rise) < 0.4f)
-            stepOffset = Mathf.Clamp(stepOffset - rise, -0.15f, 0.11f);
-        stepOffset *= Mathf.Exp(-18f * dt);
-        previousY = bodyY;
-        previouslyGrounded = motor.IsGrounded;
 
         float speed = motor.HorizontalSpeed;
         float gaitTarget = motor.IsCrouching ? Mathf.Min(0.38f, speed * 0.5f) : Mathf.Clamp01(speed / 3f);
@@ -160,23 +140,13 @@ public class cameralLoock : MonoBehaviour
         landingTime = Mathf.Min(1f, landingTime + dt);
         breath = Mathf.Repeat(breath + dt * 1.57f, 2f * Mathf.PI);
         float idle = motor.IsGrounded ? (1f - gait) * Mathf.Sin(breath) : 0f;
-        Vector3 offset = new Vector3(
-            sway * gait * (0.012f + sprint * 0.007f),
-            lift * gait * (0.011f + sprint * 0.009f) + 0.0025f * idle - 0.082f * landing + stepOffset,
-            -0.006f * gait * Mathf.Sin(2f * cycle) + sprint * 0.018f);
-
-        // The carried item's inertia is independent of the stabilised view.
+        // Apply extra positional motion only to the carried item.
         // Transfer, use and tool contact points remain fixed in their own spaces.
         HandSway = transform.rotation * new Vector3(
             0.009f * lean - 0.006f * sway * gait,
             0.004f * lift * gait - 0.018f * landing + 0.0015f * idle,
             -0.006f * sprint) * motionStrength;
 
-        Vector3 eye = standingEye - Vector3.up * motor.EyeDrop;
-        Transform parent = transform.parent;
-        Vector3 worldEye = playerBody.TransformPoint(eye);
-        neutralPosition = parent ? parent.InverseTransformPoint(worldEye) : worldEye;
-        transform.position = worldEye + playerBody.TransformVector(offset * strength);
         ApplyFov(sprintFov * sprint * (1f - precision) * Mathf.Min(1f, motionStrength));
         motionActive = true;
     }
@@ -200,10 +170,9 @@ public class cameralLoock : MonoBehaviour
         BeforeCameraUpdate?.Invoke();
         RemoveAppliedAlcoholVisualOffset();
         transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        transform.localPosition = neutralPosition;
         HandSway = Vector3.zero;
-        motionActive = previouslyGrounded = false;
-        gait = sprint = lean = stepOffset = precision = landingStrength = 0f;
+        motionActive = false;
+        gait = sprint = lean = precision = landingStrength = 0f;
     }
 
     public void SetAlcoholVisualRotationOffset(
@@ -255,30 +224,8 @@ public class cameralLoock : MonoBehaviour
         alcoholVisualOffsetApplied = false;
     }
 
-    private void OnEnable()
-    {
-        RenderPipelineManager.beginCameraRendering += BeginCamera;
-        RenderPipelineManager.endCameraRendering += EndCamera;
-    }
-
-    private void BeginCamera(ScriptableRenderContext context, Camera camera)
-    {
-        if (camera == viewCamera && !followHeadRotation)
-            firstPersonBody?.Show();
-    }
-
-    private void EndCamera(ScriptableRenderContext context, Camera camera)
-    {
-        if (camera == viewCamera) firstPersonBody?.Restore();
-    }
-
-    private void OnDestroy() => firstPersonBody?.Dispose();
-
     private void OnDisable()
     {
-        RenderPipelineManager.beginCameraRendering -= BeginCamera;
-        RenderPipelineManager.endCameraRendering -= EndCamera;
-        firstPersonBody?.Restore();
         ClearAlcoholVisualRotationOffset();
         ResetMotion();
     }
