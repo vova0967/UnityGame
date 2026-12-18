@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53ca5b3702e465b49972f216d83f23cf, type: 3}
+  m_Name: NPCSchedule_Petrovich_Test
+  m_EditorClassIdentifier: Assembly-CSharp::NPCScheduleDefinition
+  entries:
+  - entryName: Сон
+    weekdays: 127
+    startHour: 22
+    startMinute: 0
+    endHour: 6
+    endMinute: 30
+    activity: 1
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Завтрак
+    weekdays: 127
+    startHour: 6
+    startMinute: 30
+    endHour: 7
+    endMinute: 0
+    activity: 4
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Прогулка до открытия
+    weekdays: 31
+    startHour: 7
+    startMinute: 0
+    endHour: 8
+    endMinute: 0
+    activity: 6
+    targetPointId: village_center_wander
+    priority: 0
+    rainPointId: shopkeeper_home
+    animatorState: ''
+  - entryName: Утренняя смена
+    weekdays: 31
+    startHour: 8
+    startMinute: 0
+    endHour: 12
+    endMinute: 0
+    activity: 3
+    targetPointId: shop_cashier_01
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Обед
+    weekdays: 31
+    startHour: 12
+    startMinute: 0
+    endHour: 13
+    endMinute: 0
+    activity: 4
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Дневная смена
+    weekdays: 31
+    startHour: 13
+    startMinute: 0
+    endHour: 18
+    endMinute: 0
+    activity: 3
+    targetPointId: shop_cashier_01
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Вечерняя прогулка
+    weekdays: 31
+    startHour: 18
+    startMinute: 0
+    endHour: 19
+    endMinute: 0
+    activity: 6
+    targetPointId: village_center_wander
+    priority: 0
+    rainPointId: shopkeeper_home
+    animatorState: ''
+  - entryName: Выходной на площади
+    weekdays: 96
+    startHour: 7
+    startMinute: 0
+    endHour: 10
+    endMinute: 0
+    activity: 6
+    targetPointId: village_center_wander
+    priority: 0
+    rainPointId: shopkeeper_home
+    animatorState: ''
+  - entryName: Короткая смена
+    weekdays: 96
+    startHour: 10
+    startMinute: 0
+    endHour: 15
+    endMinute: 0
+    activity: 3
+    targetPointId: shop_cashier_01
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Поздний обед
+    weekdays: 96
+    startHour: 15
+    startMinute: 0
+    endHour: 16
+    endMinute: 0
+    activity: 4
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Вечер на площади
+    weekdays: 96
+    startHour: 16
+    startMinute: 0
+    endHour: 19
+    endMinute: 0
+    activity: 6
+    targetPointId: village_center_wander
+    priority: 0
+    rainPointId: shopkeeper_home
+    animatorState: ''
+  - entryName: Ужин
+    weekdays: 127
+    startHour: 19
+    startMinute: 0
+    endHour: 20
+    endMinute: 0
+    activity: 4
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''
+  - entryName: Отдых дома
+    weekdays: 127
+    startHour: 20
+    startMinute: 0
+    endHour: 22
+    endMinute: 0
+    activity: 5
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+    animatorState: ''

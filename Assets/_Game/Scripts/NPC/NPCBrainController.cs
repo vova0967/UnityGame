@@ -282,8 +282,26 @@ public sealed class NPCBrainController :
         }
     }
 
-    private static bool IsWet()
+#if UNITY_EDITOR
+    private NPCScheduleEntry previewEntry;
+    private bool previewRain;
+
+    // A preview uses the real navigation, reservations and arrival callbacks.
+    // Leave the scene's clock, weather and serialized schedule untouched.
+    internal void PreviewActivity(NPCScheduleEntry entry, bool rain)
     {
+        previewEntry = entry;
+        previewRain = rain;
+        lastEvaluatedDay = -1;
+        if (isActiveAndEnabled && Application.isPlaying) EvaluateSchedule(false);
+    }
+#endif
+
+    private bool IsWet()
+    {
+#if UNITY_EDITOR
+        if (previewEntry != null) return previewRain;
+#endif
         var weather = WeatherSystem.Instance;
         if (!weather) return false;
         WeatherType type = weather.CurrentWeather;
@@ -478,6 +496,14 @@ public sealed class NPCBrainController :
                 currentGameMinute,
                 out NPCScheduleEntry nextEntry);
 
+#if UNITY_EDITOR
+        if (previewEntry != null)
+        {
+            nextEntry = previewEntry;
+            hasEntry = true;
+            scheduleSource = "Тест Петровича";
+        }
+#endif
         activeScheduleEntryFound =
             hasEntry &&
             nextEntry != null;

@@ -1,0 +1,364 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c27494b94e4f6fb4b1225de101fe7a, type: 3}
+  m_Name: Dialogue_Petrovich_Test
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogueDefinition
+  speaker: Петрович
+  lines:
+  - id: hello
+    text: А, сосед! У тебя на рукаве та самая жёлтая краска. Уже добрался до дедова гаража?
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Добрался. Что это за машина?
+      next: marussia
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: А вы с дедом давно знакомы?
+      next: race
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Что случилось с вашей магнитолой?
+      next: offer
+      questId: test_petrovich_tape
+      requiredStage: 0
+      setStage: -1
+    - text: Напомните, где искать кассету.
+      next: where
+      questId: test_petrovich_tape
+      requiredStage: 1
+      setStage: -1
+    - text: Нашёл кассету на площади. Тут написано «Первый старт».
+      next: found
+      questId: test_petrovich_tape
+      requiredStage: 2
+      setStage: -1
+    - text: Удалось послушать кассету?
+      next: heard
+      questId: test_petrovich_tape
+      requiredStage: 3
+      setStage: -1
+    - text: Я пока берегу нашу кассету.
+      next: borrowed
+      questId: test_petrovich_tape
+      requiredStage: 4
+      setStage: -1
+    - text: Как вы тут живёте?
+      next: village
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: marussia
+    text: Marussia. Два литра, задний привод. В первый раз я в неё сел слева. Сижу, жду. А дед снаружи в окошко спрашивает, чем я рулить собрался.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: А зачем он разобрал её до последнего болта?
+      next: knock
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Хочу завести её сегодня.
+      next: hurry
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: knock
+    text: Она на горячую постукивала. Дед снял поддон, а потом сказал мне принести ещё три коробки. Вот так и начался его «ремонт на выходные».
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: С чего мне начать?
+      next: advice
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Он хоть записал, что куда ставить?
+      next: notes
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: hurry
+    text: Сегодня?! Ты хоть видел, что у неё вместо двигателя на полу лежит?
+    expression: 3
+    voice: {fileID: 0}
+    answers:
+    - text: Ладно, уговорили. Что проверить перед запуском?
+      next: advice
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: А я всё равно попробую всухую.
+      next: angry
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: angry
+    text: Ты мне брось это! Угробишь вкладыши, и будем мы с тобой до зимы искать другой коленвал.
+    expression: 4
+    voice: {fileID: 0}
+    answers:
+    - text: Понял. Расскажите по порядку.
+      next: advice
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: advice
+    text: Сначала проверь затяжку и метки ГРМ. Залей масло и охлаждающую жидкость. Потом проверни коленвал вручную. Упрётся — остановись и ищи причину.
+    expression: 0
+    voice: {fileID: 0}
+    answers:
+    - text: Где дед держал записи?
+      next: notes
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: notes
+    text: Он рисовал схемы на обороте магазинных чеков. Я ему однажды длинный чек за сахар напечатал. На нём вся передняя подвеска уместилась.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: race
+    text: С первой гонки у старого переезда. Дед выиграл, а я домой пешком пошёл. Мы поспорили, что проигравший отдаёт победителю свой велосипед.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Так вы на велосипедах гонялись?
+      next: bike
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: А когда появилась Marussia?
+      next: marussia
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: bike
+    text: А ты думал, я в двенадцать лет на машине ездил? Велосипед он мне наутро вернул. Цепь подтянул и звонок новый поставил.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: village
+    text: В будни я за кассой с восьми, в полдень ухожу обедать. В выходные заглядывай с десяти до трёх. Если дождь застанет на площади, бегу домой.
+    expression: 0
+    voice: {fileID: 0}
+    answers:
+    - text: А вечером где вас искать?
+      next: evening
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: evening
+    text: После семи я дома. Если в окне свет горит, стучи. Только не в калитку, она и так на одной петле.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: offer
+    text: Магнитола-то цела. А кассета из кармана выпала. Мы с дедом записали на неё первый запуск его машины. Сходишь на площадь, поищешь?
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: Конечно. Где именно искать?
+      next: where
+      questId: test_petrovich_tape
+      requiredStage: 0
+      setStage: 1
+    - text: Сейчас не могу. Позже загляну.
+      next: decline
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: decline
+    text: Ладно. Может, ещё найдётся. Если передумаешь, загляни ко мне.
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: where
+    text: Пройди через самый центр площади. Там я доставал ключи. Ищи прозрачную коробку с синей полоской. Найдёшь — принеси мне.
+    expression: 0
+    voice: {fileID: 0}
+    answers:
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: found
+    text: Целая! Видишь, на вкладыше дата? В тот день твой дед три раза заглох прямо перед моим микрофоном. А потом она как запела…
+    expression: 3
+    voice: {fileID: 0}
+    answers:
+    - text: Держите. Только перепишите мне потом.
+      next: returned
+      questId: test_petrovich_tape
+      requiredStage: 2
+      setStage: 3
+    - text: Можно я первым послушаю её в дедовой машине?
+      next: lent
+      questId: test_petrovich_tape
+      requiredStage: 2
+      setStage: 4
+  - id: returned
+    text: Спасибо, сосед. Сделаю тебе копию. Даже тот кусок оставлю, где дед просит меня выключить запись.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: lent
+    text: Забирай. Только карандаш с собой возьми. Если плёнку зажуёт, им катушку подкрутишь.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: heard
+    text: Послушал. В самом конце там дед говорит, что однажды научит внука переключать передачи. Вот до этого места я два раза перемотал.
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: borrowed
+    text: Пусть пока у тебя побудет. А когда заведёшь машину, позови меня. Запишем вторую сторону.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Можно ещё кое-что спросить?
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Увидимся, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  visits:
+  - questId: test_petrovich_tape
+    stage: 1
+    pointId: village_center_wander
+    radius: 4
+    nextStage: 2
+    objective: Кассета «Первый старт» · Пройдите через центр площади
+    returnObjective: Кассета найдена · Поговорите с Петровичем

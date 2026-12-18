@@ -38,10 +38,15 @@ public sealed class NPCReactionController : MonoBehaviour
     private bool pendingPunch, doorEnabled;
     private readonly RaycastHit[] sight = new RaycastHit[16];
 
+#if UNITY_EDITOR
+    [System.NonSerialized] internal NPCDialogueDefinition previewDialogue;
+    public NPCDialogueDefinition Dialogue => previewDialogue ? previewDialogue : dialogue;
+#else
     public NPCDialogueDefinition Dialogue => dialogue;
-    public string DisplayName => dialogue && !string.IsNullOrEmpty(dialogue.speaker) ? dialogue.speaker : brain.NPCId;
+#endif
+    public string DisplayName => Dialogue && !string.IsNullOrEmpty(Dialogue.speaker) ? Dialogue.speaker : brain.NPCId;
     public bool Talking => reaction == NPCReaction.Talking;
-    public bool CanTalk => reaction == NPCReaction.Routine && dialogue && dialogue.lines.Length > 0 &&
+    public bool CanTalk => reaction == NPCReaction.Routine && Dialogue && Dialogue.lines.Length > 0 &&
         brain.isActiveAndEnabled && !brain.CrossingDoor;
     internal NPCReaction Reaction => reaction;
     internal Transform Target => target;
@@ -226,6 +231,10 @@ public sealed class NPCReactionController : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        if (Input.GetKeyDown(KeyCode.F7) && brain.NPCId == "shopkeeper_01")
+            NPCPetrovichTest.Toggle(this);
+#endif
         if (Time.deltaTime <= 0f) return;
         if (anger > 0 && Time.time >= calmAt) anger = 0;
         if (reaction == NPCReaction.Routine) return;
