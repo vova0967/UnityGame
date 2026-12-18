@@ -40,5 +40,10 @@ public class Jesti_Manager : MonoBehaviour
             animator.SetLayerWeight(layer, 1f);
         }
         animator.SetTrigger(guckHash);
+        if (motor)
+        {
+            var social = motor.GetComponentInChildren<NPCPlayerInteraction>();
+            if (social) social.Gesture();
+        }
     }
 }

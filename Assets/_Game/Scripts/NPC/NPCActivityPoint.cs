@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 /// <summary>
 /// Режим использования ActivityPoint.
@@ -76,6 +77,14 @@ public sealed class NPCActivityPoint :
     [SerializeField]
     private NPCActivityPointUsageMode usageMode =
         NPCActivityPointUsageMode.Shared;
+
+    [Header("Действия на месте")]
+    [Tooltip("Необязательное полное имя состояния, например Base Layer.Read. После ухода возвращается предыдущая анимация.")]
+    public string animatorState;
+    public UnityEvent<NPCBrainController> onArrive = new UnityEvent<NPCBrainController>();
+    public UnityEvent<NPCBrainController> onUse = new UnityEvent<NPCBrainController>();
+    [Min(0f)] public float repeatUseSeconds;
+    public UnityEvent<NPCBrainController> onLeave = new UnityEvent<NPCBrainController>();
 
     [Header("Runtime Debug")]
     [SerializeField]

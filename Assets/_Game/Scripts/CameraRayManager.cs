@@ -116,6 +116,8 @@ public class CameraRayManager : MonoBehaviour
         }
 
         cameraTransform = cachedCamera.transform;
+        if (cachedCamera.gameObject == gameObject && !GetComponent<NPCPlayerInteraction>())
+            gameObject.AddComponent<NPCPlayerInteraction>();
         playerAudioSource = GetComponent<AudioSource>();
 
         if (controller == null)

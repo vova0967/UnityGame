@@ -215,8 +215,85 @@ public sealed class NPCBrainController :
         NPCActivityKind>
         ActivityChanged;
 
+    private NPCActivityPoint activePoint;
+    private float nextUse;
+    private bool raining;
+    private Animator activityAnimator;
+    private int previousAnimation;
+    private NPCDoorInteractionController doors;
+
+    internal bool CrossingDoor => doors && doors.IsProcessingDoorLink;
+    internal bool HasActivityAnimation => previousAnimation != 0;
+
+    internal void InterruptSchedule()
+    {
+        StopAgent();
+        LeavePoint();
+        ReleaseCurrentPointReservation();
+        currentTargetPoint = null;
+        hasNavigationDestination = false;
+        SetState(NPCBrainState.Reacting);
+    }
+
+    internal void ResumeSchedule()
+    {
+        if (state != NPCBrainState.Reacting) return;
+        SetState(NPCBrainState.NoSchedule);
+        if (isActiveAndEnabled) EvaluateSchedule(true);
+    }
+
+    private void LeavePoint()
+    {
+        if (previousAnimation != 0 && activityAnimator && activityAnimator.isActiveAndEnabled)
+            activityAnimator.CrossFadeInFixedTime(previousAnimation, 0.16f, 0);
+        previousAnimation = 0;
+        var old = activePoint;
+        activePoint = null;
+        if (old) old.onLeave?.Invoke(this);
+    }
+
+    private void TickPoint()
+    {
+        if (!currentTargetPoint) return;
+        if (activePoint != currentTargetPoint)
+        {
+            activePoint = currentTargetPoint;
+            string animation = activePoint.animatorState;
+            if (currentEntry != null && currentPointId == currentEntry.TargetPointId &&
+                !string.IsNullOrWhiteSpace(currentEntry.AnimatorState))
+                animation = currentEntry.AnimatorState;
+            if (activityAnimator && activityAnimator.isInitialized && !string.IsNullOrWhiteSpace(animation))
+            {
+                int hash = Animator.StringToHash(animation);
+                if (activityAnimator.HasState(0, hash))
+                {
+                    previousAnimation = activityAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+                    activityAnimator.CrossFadeInFixedTime(hash, 0.16f, 0);
+                }
+            }
+            nextUse = Time.time;
+            activePoint.onArrive?.Invoke(this);
+        }
+        if (activePoint && Time.time >= nextUse)
+        {
+            nextUse = activePoint.repeatUseSeconds > 0f
+                ? Time.time + activePoint.repeatUseSeconds : float.PositiveInfinity;
+            activePoint.onUse?.Invoke(this);
+        }
+    }
+
+    private static bool IsWet()
+    {
+        var weather = WeatherSystem.Instance;
+        if (!weather) return false;
+        WeatherType type = weather.CurrentWeather;
+        return type == WeatherType.Rain || type == WeatherType.HeavyRain || type == WeatherType.Storm;
+    }
+
     private void Awake()
     {
+        doors = GetComponent<NPCDoorInteractionController>();
+        activityAnimator = GetComponentInChildren<Animator>();
         ResolveReferences();
         EnsureAgentOnNavMesh();
         RefreshNavigationDebug();
@@ -244,6 +321,9 @@ public sealed class NPCBrainController :
 
     private void Update()
     {
+        if (state == NPCBrainState.Reacting || CrossingDoor) return;
+        if (raining != IsWet()) EvaluateSchedule(false);
+
         /*
          * Страховочная проверка расписания.
          * Основной путь всё ещё работает через GameTimeSystem.TimeChanged,
@@ -285,15 +365,17 @@ public sealed class NPCBrainController :
             NPCBrainState.AtActivity)
         {
             TickArrivalRotation();
+            TickPoint();
         }
     }
 
     private void OnDisable()
     {
         UnsubscribeTime();
+        LeavePoint();
         ReleaseCurrentPointReservation();
 
-        if (agent != null &&
+        if (agent != null && agent.isActiveAndEnabled &&
             agent.isOnNavMesh)
         {
             agent.isStopped =
@@ -320,6 +402,8 @@ public sealed class NPCBrainController :
     private void EvaluateSchedule(
         bool force)
     {
+        if (state == NPCBrainState.Reacting || CrossingDoor) return;
+        raining = IsWet();
         ResolveReferences();
 
         if (timeSystem == null)
@@ -432,6 +516,11 @@ public sealed class NPCBrainController :
             $"{currentGameHour:00}:{currentGameMinute:00} -> " +
             $"{nextEntry.EntryName}";
 
+        bool shelter = raining && !string.IsNullOrWhiteSpace(nextEntry.RainPointId);
+        string targetId = shelter ? nextEntry.RainPointId : nextEntry.TargetPointId;
+        NPCActivityKind activity = shelter ? NPCActivityKind.Leisure : nextEntry.Activity;
+        if (shelter) scheduleDiagnostic = $"Укрытие от дождя: {targetId}";
+
         bool sameEntry =
             ReferenceEquals(
                 currentEntry,
@@ -439,11 +528,10 @@ public sealed class NPCBrainController :
 
         bool sameConfiguration =
             sameEntry &&
-            currentActivity ==
-                nextEntry.Activity &&
+            currentActivity == activity &&
             string.Equals(
                 currentPointId,
-                nextEntry.TargetPointId,
+                targetId,
                 StringComparison.Ordinal);
 
         if (!force &&
@@ -452,17 +540,19 @@ public sealed class NPCBrainController :
             return;
         }
 
+        LeavePoint();
+        StopAgent();
+        hasNavigationDestination = false;
+        if (state == NPCBrainState.AtActivity) SetState(NPCBrainState.Travelling);
+
         NPCActivityKind previousActivity =
             currentActivity;
 
         currentEntry =
             nextEntry;
 
-        currentActivity =
-            nextEntry.Activity;
-
-        currentPointId =
-            nextEntry.TargetPointId;
+        currentActivity = activity;
+        currentPointId = targetId;
 
         currentScheduleEntryName =
             nextEntry.EntryName;
@@ -650,6 +740,13 @@ public sealed class NPCBrainController :
     {
         if (currentTargetPoint == null)
         {
+            if (state == NPCBrainState.AtActivity && !string.IsNullOrWhiteSpace(currentPointId))
+            {
+                hasNavigationDestination = false;
+                StopAgent();
+                SetState(NPCBrainState.WaitingForPoint);
+                return false;
+            }
             return true;
         }
 
@@ -934,13 +1031,22 @@ public sealed class NPCBrainController :
         return true;
     }
 
+    private void RetryRoute()
+    {
+        StopAgent();
+        ReleaseCurrentPointReservation();
+        currentTargetPoint = null;
+        hasNavigationDestination = false;
+        nextPointRetryTime = Time.time + missingPointRetryInterval;
+        SetState(NPCBrainState.WaitingForPoint);
+    }
+
     private void TickTravelling()
     {
         if (agent == null ||
             currentTargetPoint == null)
         {
-            SetState(
-                NPCBrainState.WaitingForPoint);
+            RetryRoute();
 
             return;
         }
@@ -948,8 +1054,7 @@ public sealed class NPCBrainController :
         if (!agent.isActiveAndEnabled ||
             !EnsureAgentOnNavMesh())
         {
-            SetState(
-                NPCBrainState.WaitingForPoint);
+            RetryRoute();
 
             return;
         }
@@ -965,24 +1070,19 @@ public sealed class NPCBrainController :
             lastNavigationError =
                 $"Маршрут к '{currentPointId}' недействителен.";
 
-            StopAgent();
-
-            SetState(
-                NPCBrainState.WaitingForPoint);
+            RetryRoute();
 
             return;
         }
 
-        if (agent.pathStatus ==
-            NavMeshPathStatus.PathPartial &&
-            !HasArrivedAt(
-                currentTargetPoint))
+        // A partial path may end at a wall. Its remaining distance is not
+        // the distance to the activity point.
+        if (agent.pathStatus == NavMeshPathStatus.PathPartial &&
+            !HasArrivedAt(currentTargetPoint) &&
+            (!agent.hasPath || agent.remainingDistance < 0.15f))
         {
-            /*
-             * Partial path ещё может привести достаточно близко к цели,
-             * поэтому не отменяем его сразу. Если агент остановится далеко,
-             * HasArrivedAt останется false и диагностика покажет PathPartial.
-             */
+            RetryRoute();
+            return;
         }
 
         if (!HasArrivedAt(
@@ -1054,6 +1154,7 @@ public sealed class NPCBrainController :
 
         return
             agent.hasPath &&
+            agent.pathStatus == NavMeshPathStatus.PathComplete &&
             !float.IsInfinity(
                 agent.remainingDistance) &&
             agent.remainingDistance <=
@@ -1250,6 +1351,7 @@ public sealed class NPCBrainController :
             return;
         }
 
+        if (nextState != NPCBrainState.AtActivity) LeavePoint();
         state =
             nextState;
 

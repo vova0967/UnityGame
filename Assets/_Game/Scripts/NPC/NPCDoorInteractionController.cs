@@ -97,6 +97,7 @@ public sealed class NPCDoorInteractionController :
                 null;
         }
 
+        if (currentDoorLink) currentDoorLink.EndPassage(this);
         processingDoorLink =
             false;
 

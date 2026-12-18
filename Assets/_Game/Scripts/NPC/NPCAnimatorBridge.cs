@@ -124,6 +124,11 @@ public sealed class NPCAnimatorBridge :
     private void Update()
     {
         ResolveReferences();
+        if (animator && !animator.isActiveAndEnabled)
+        {
+            ResetTransformTracking();
+            return;
+        }
 
         UpdateMovementParameters();
         ApplyBrainState();

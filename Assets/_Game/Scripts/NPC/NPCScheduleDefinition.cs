@@ -45,6 +45,14 @@ public sealed class NPCScheduleEntry
     [SerializeField]
     private int priority;
 
+    [Tooltip("В дождь или грозу вместо уличного занятия идти в это укрытие. Пусто — оставить занятие.")]
+    [SerializeField] private string rainPointId;
+    public string RainPointId => rainPointId;
+
+    [Tooltip("Необязательное состояние Animator для занятия. Если пусто, используется состояние точки.")]
+    [SerializeField] private string animatorState;
+    public string AnimatorState => animatorState;
+
     public string EntryName => entryName;
     public NPCWeekdayMask Weekdays => weekdays;
     public int StartHour => startHour;
@@ -163,10 +171,8 @@ public sealed class NPCScheduleEntry
         if (start > end &&
             now < end)
         {
-            startDay =
-                Mathf.Max(
-                    1,
-                    day - 1);
+            // Day 1 can still include the previous Sunday's overnight shift.
+            startDay = day - 1;
         }
 
         return

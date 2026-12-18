@@ -188,6 +188,9 @@ public sealed class HeldObjectController
             return false;
         }
 
+        if (targetRigidbody && targetRigidbody.TryGetComponent(out NPCThrownObject thrown))
+            thrown.Disarm();
+
         heldObject =
             target;
 
@@ -884,6 +887,7 @@ public sealed class HeldObjectController
         if (body != null &&
             !body.isKinematic)
         {
+            NPCThrownObject.Arm(body, cameraTransform);
             body.linearVelocity =
                 cameraTransform.forward *
                 force;

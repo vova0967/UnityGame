@@ -47,5 +47,6 @@ public enum NPCBrainState
     NoSchedule = 1,
     WaitingForPoint = 2,
     Travelling = 3,
-    AtActivity = 4
+    AtActivity = 4,
+    Reacting = 5
 }
