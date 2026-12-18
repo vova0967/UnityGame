@@ -52,7 +52,6 @@ public class TestCharecterController : MonoBehaviour
     private readonly int rootHash = Animator.StringToHash("Root");
     private readonly int jumpHash = Animator.StringToHash("Jump");
 
-    private static readonly int airPhaseHash = Animator.StringToHash("AirPhase");
     private static readonly int movedState = Animator.StringToHash("moved");
     private static readonly int crouchState = Animator.StringToHash("priced");
     private static readonly int jumpState = Animator.StringToHash("Base Layer.Jump");
@@ -244,15 +243,8 @@ public class TestCharecterController : MonoBehaviour
 
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
         bool inAir = !isGrounded && (jump || airborneTime > 0.085f || verticalSpeed > 0f);
-        // The airborne clip spans FBX frames 805–845. Skip the portion of the
-        // trajectory covered by take-off and hold the last pose on a long fall.
-        float airPhase = 1f;
-        if (!isGrounded)
-        {
-            float takeoff = Mathf.Sqrt(Mathf.Max(0.01f, -2f * gravity * jumpHeight));
-            airPhase = Mathf.InverseLerp(0.55f * takeoff, -takeoff, verticalSpeed);
-        }
-        animator.SetFloat(airPhaseHash, airPhase);
+        // The authored Jump_Loop repeats until contact. Let the Animator play
+        // take-off and landing at their own speed instead of scrubbing the clips.
         animator.SetBool(isInAirHash, inAir);
         animator.SetBool(crouchHash, isCrouching);
 
@@ -271,9 +263,10 @@ public class TestCharecterController : MonoBehaviour
             animator.CrossFadeInFixedTime(fallState, 0.08f, 0);
         }
 
+        Vector2 blend = LocomotionBlend(local, isCrouching, normalMoveSpeed, runSpeed, crouchSpeed);
         float response = dampTime * 0.45f;
-        animator.SetFloat(speedHash, local.z, response, dt);
-        animator.SetFloat(speedYHash, local.x, response, dt);
+        animator.SetFloat(speedHash, blend.y, response, dt);
+        animator.SetFloat(speedYHash, blend.x, response, dt);
         float turn = Mathf.Clamp(turnRate / Mathf.Max(maxRotationSpeed, 1f), -1f, 1f);
         float planted = isGrounded ? 1f - Mathf.InverseLerp(0.05f, 0.8f, HorizontalSpeed) : 0f;
         animator.SetFloat(rootHash, turn * planted * 0.4f, dampTime, dt);
@@ -293,6 +286,21 @@ public class TestCharecterController : MonoBehaviour
             PlayFootfall();
         lastHalfCycle = halfCycle;
         strideState = tree;
+    }
+
+    // Player_Base uses square Cartesian grids. A full diagonal must reach
+    // both coordinates without multiplying the player's actual move speed.
+    internal static Vector2 LocomotionBlend(Vector3 local, bool crouching, float walk, float run, float crouch)
+    {
+        float largest = Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.z));
+        if (largest < 0.001f) return Vector2.zero;
+
+        float speed = Mathf.Sqrt(local.x * local.x + local.z * local.z);
+        float extent = crouching
+            ? Mathf.InverseLerp(0f, crouch, speed)
+            : 2f * Mathf.InverseLerp(0f, walk, speed) +
+              3f * Mathf.InverseLerp(walk, Mathf.Max(walk, run), speed);
+        return new Vector2(local.x, local.z) * (extent / largest);
     }
 
     // Keep the FBX event receiver for other controllers and clips.
