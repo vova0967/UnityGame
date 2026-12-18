@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c27494b94e4f6fb4b1225de101fe7a, type: 3}
+  m_Name: Dialogue_Petrovich
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogueDefinition
+  speaker: Петрович
+  lines:
+  - id: hello
+    text: Здорово, сосед. Ты ведь внук хозяина старого гаража?
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Да. А что за машина у деда в гараже?
+      next: car
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Вам помочь с чем-нибудь?
+      next: offer
+      questId: petrovich_square
+      requiredStage: 0
+      setStage: -1
+    - text: Куда вы просили сходить?
+      next: remind
+      questId: petrovich_square
+      requiredStage: 1
+      setStage: -1
+    - text: Я сходил на площадь. Там можно пройти.
+      next: done
+      questId: petrovich_square
+      requiredStage: 2
+      setStage: 3
+    - text: Как теперь дела с доставкой?
+      next: after
+      questId: petrovich_square
+      requiredStage: 3
+      setStage: -1
+    - text: До встречи, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: car
+    text: Бордовый салон, руль справа? Твой дед её сам перебирал. Слышал бы ты, как она раньше пела.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: А почему он её разобрал?
+      next: engine
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Я ещё кое-что хотел спросить.
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: engine
+    text: Говорил, на горячую стучит. Прежде чем крутить стартер, проверь метки и масло. Он на этом уже обжёгся.
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: Понял. Ещё вопрос.
+      next: hello
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: offer
+    text: Утром привезут ящики. Загляни на площадь в центре деревни, проверь, открыт ли проход. Потом загляни ко мне.
+    expression: 0
+    voice: {fileID: 0}
+    answers:
+    - text: Хорошо, схожу.
+      next: remind
+      questId: petrovich_square
+      requiredStage: 0
+      setStage: 1
+    - text: Сейчас не могу.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: remind
+    text: До центра деревни и обратно. Я подожду, спешить некуда.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Договорились.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: done
+    text: Вот и славно. Спасибо! Значит, тележку можно катить короткой дорогой.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Рад помочь.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: after
+    text: Ящики уже на месте. Хорошо, что ты тогда заглянул.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: До встречи, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  visits:
+  - questId: petrovich_square
+    stage: 1
+    pointId: village_center_wander
+    radius: 5
+    nextStage: 2
+    objective: Петрович · Сходить на площадь в центре деревни
+    returnObjective: Петрович · Вернуться и рассказать о проходе

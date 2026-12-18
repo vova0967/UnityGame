@@ -13,30 +13,83 @@ MonoBehaviour:
   m_Name: NPCSchedule_Shopkeeper
   m_EditorClassIdentifier: Assembly-CSharp::NPCScheduleDefinition
   entries:
-  - entryName: shopkeeper_home
-    weekdays: -1
-    startHour: 7
+  - entryName: Ночной отдых
+    weekdays: 127
+    startHour: 22
     startMinute: 0
-    endHour: 7
-    endMinute: 55
+    endHour: 6
+    endMinute: 0
     activity: 1
     targetPointId: shopkeeper_home
     priority: 0
-  - entryName: shop_cashier_01
-    weekdays: -1
-    startHour: 12
+    rainPointId: ''
+  - entryName: Завтрак
+    weekdays: 127
+    startHour: 6
     startMinute: 0
-    endHour: 20
-    endMinute: 0
-    activity: 2
-    targetPointId: CashierPoint
+    endHour: 6
+    endMinute: 30
+    activity: 4
+    targetPointId: shopkeeper_home
     priority: 0
-  - entryName: Morning Walk
-    weekdays: -1
-    startHour: 8
-    startMinute: 0
-    endHour: 11
-    endMinute: 50
+    rainPointId: ''
+  - entryName: Утренняя прогулка
+    weekdays: 31
+    startHour: 6
+    startMinute: 30
+    endHour: 7
+    endMinute: 45
     activity: 6
     targetPointId: village_center_wander
     priority: 0
+    rainPointId: shopkeeper_home
+  - entryName: Утро выходного дня
+    weekdays: 96
+    startHour: 6
+    startMinute: 30
+    endHour: 7
+    endMinute: 45
+    activity: 5
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+  - entryName: За кассой
+    weekdays: 127
+    startHour: 7
+    startMinute: 45
+    endHour: 20
+    endMinute: 0
+    activity: 3
+    targetPointId: shop_cashier_01
+    priority: 0
+    rainPointId: ''
+  - entryName: Ужин
+    weekdays: 127
+    startHour: 20
+    startMinute: 0
+    endHour: 20
+    endMinute: 30
+    activity: 4
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+  - entryName: Вечер дома
+    weekdays: 31
+    startHour: 20
+    startMinute: 30
+    endHour: 22
+    endMinute: 0
+    activity: 5
+    targetPointId: shopkeeper_home
+    priority: 0
+    rainPointId: ''
+  - entryName: Вечерняя прогулка
+    weekdays: 96
+    startHour: 20
+    startMinute: 30
+    endHour: 22
+    endMinute: 0
+    activity: 6
+    targetPointId: village_center_wander
+    priority: 0
+    rainPointId: shopkeeper_home

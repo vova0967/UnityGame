@@ -59089,6 +59089,7 @@ GameObject:
   - component: {fileID: 1033146031}
   - component: {fileID: 1033146032}
   - component: {fileID: 1033146033}
+  - component: {fileID: 1033146034}
   m_Layer: 0
   m_Name: NPC_Shopkeeper
   m_TagString: Untagged
@@ -59311,6 +59312,32 @@ MonoBehaviour:
   hasWanderDestination: 0
   nextActionTime: 0
   diagnostic: 
+--- !u!114 &1033146034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033146025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23b81a4f70024a3d95586a4f30f5c057, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NPCReactionController
+  dialogue: {fileID: 11400000, guid: b76b7a6d79c84e5f97d009a10e65305a, type: 2}
+  provocationsToFight: 2
+  calmSeconds: 14
+  pursuitSeconds: 9
+  pursuitRadius: 16
+  punchRange: 1.5
+  punchDamage: 8
+  punchInterval: 1.35
+  chaseSpeed: 3.8
+  heavyMassKg: 2
+  knockoutJoules: 22
+  unconsciousSeconds: 20
+  reaction: 0
+  anger: 0
 --- !u!1 &1033319713
 GameObject:
   m_ObjectHideFlags: 0
