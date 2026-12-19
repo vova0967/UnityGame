@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_IronSmelter
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: iron_smelter
+  maxHealth: 300
+  displayName: Плавильня
+  description: "10 руды превращаются в 1 слиток. Улучшения ускоряют плавку и доставку руды."
+  icon: {fileID: 21300000, guid: 4e1ef7ad895512c7105c226c46fa615c, type: 3}
+  prefab: {fileID: 1000, guid: 603560a74635ab910b59d0394514b62c, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 1
+  constructionSeconds: 35
+  buildCost: 70
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 30
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 11
+  workerSlots: 1
+  requiredTownHallLevel: 2
+  isIronSmelter: 1
+  buildingLevel: 1
+  upgrades:
+  - gold: 100
+    wood: 35
+    stone: 45
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 2
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.25
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: bb84eac5240bd5acb1f42865d369edc2, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 200
+    wood: 60
+    stone: 70
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 5
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.5
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 4c104dc8280bf432e707f2d88d889852, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 400
+    wood: 90
+    stone: 110
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 7
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.75
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 5c7b4caebd87576acbd47a72a14debdd, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 800
+    wood: 140
+    stone: 170
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 10
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 1.0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 55e060a5c41b2e602dca7d69a09299bc, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}

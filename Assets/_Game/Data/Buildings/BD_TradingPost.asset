@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_TradingPost
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: trading_post
+  maxHealth: 240
+  displayName: Торговый пункт
+  description: "Торговец посещает поселение с 6-го по 8-й такт. Покупка и продажа ресурсов за золото."
+  icon: {fileID: 21300000, guid: 5a94a35f87bc78ec11b9d31a6e757d5d, type: 3}
+  prefab: {fileID: 1000, guid: c616af7aceacd1f43d63536ceebaf9bf, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 2
+  constructionSeconds: 30
+  buildCost: 120
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 20
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 0
+  workerSlots: 0
+  requiredTownHallLevel: 2
+  maxInstances: 1
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
+  upgrades:
+  - gold: 40
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    extraStorage: 25
+    model: {fileID: 1000, guid: eac7d7b8ce198d89c79ff8ca4dd3d097, type: 3}
+  - gold: 80
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    extraStorage: 50
+    model: {fileID: 1000, guid: 5e9b8c37182e605f89237799a06ff805, type: 3}
+  - gold: 160
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    extraStorage: 75
+    model: {fileID: 1000, guid: 004c85c4025f1b9895dcc41aa72bf00d, type: 3}
+  - gold: 280
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    extraStorage: 100
+    model: {fileID: 1000, guid: c440d711a7969b5e007a2e2d5fa1ee2f, type: 3}

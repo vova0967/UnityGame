@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 648d3685fbf342559847cc5c4a8e1967, type: 3}
+  m_Name: NatureCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.NatureCatalog
+  seed: 1481
+  density: 0.12
+  definitions:
+  - {fileID: 11400000, guid: 2dc2aa2b99134391ad9457e2de9773db, type: 2}
+  - {fileID: 11400000, guid: bd8357611f0e4ce6adea3c6f2ff04ee5, type: 2}
+  - {fileID: 11400000, guid: 7fedc6dfc5e54cf3816dde750d5c839f, type: 2}
+  - {fileID: 11400000, guid: 6bfe0b1c5d58435d844f64b9dccfaa5e, type: 2}
+  - {fileID: 11400000, guid: aae7694008834b778f6740500e971f8e, type: 2}
+  - {fileID: 11400000, guid: 1b925cd3ce1c4a24bede7cc2fead0a17, type: 2}
+  - {fileID: 11400000, guid: f274ad67bf0b475c9332f8676b214518, type: 2}
+  - {fileID: 11400000, guid: d6e22f72f104423298d371f252c23efe, type: 2}
+  - {fileID: 11400000, guid: 0e947007517e45e9b7bd47401def73e3, type: 2}
+  relics:
+  - {fileID: 11400000, guid: 6c1ca891143f408ea877a616e56f9431, type: 2}
+  - {fileID: 11400000, guid: f54636abfc304405896609f231bfdcea, type: 2}
+  - {fileID: 11400000, guid: b84f74dc69514bce9bc39c765f5f2140, type: 2}
+  resources:
+  - {fileID: 11400000, guid: 4e34f32a652747c2803dce152455ffae, type: 2}
+  - {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+  - {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+  - {fileID: 11400000, guid: 14a705626a3f4e418327a549d444822a, type: 2}
+  - {fileID: 11400000, guid: 8d281e04cc4049b29bab135fbd02cf07, type: 2}
+  - {fileID: 11400000, guid: dede76ea951f4d1aaa47b35adf589723, type: 2}
+  - {fileID: 11400000, guid: fcb4314387e64c06b993518fb90e75d8, type: 2}
+  - {fileID: 11400000, guid: e64bff3cc2c449708554840a4751197c, type: 2}
+  - {fileID: 11400000, guid: d005a046113c4aef9758b06473e75daf, type: 2}
+  workerMaterial: {fileID: 2100000, guid: eb9af88dc4df4d679a7ec4000e52e738, type: 2}
+  woodPileMaterial: {fileID: 2100000, guid: 1b3d6c242c2c465f943c6161ff6877ce, type: 2}
+  stonePileMaterial: {fileID: 2100000, guid: f05576feaab24bee8d9426acfeafc8b8, type: 2}

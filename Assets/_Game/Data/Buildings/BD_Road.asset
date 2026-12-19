@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Road
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: road
+  maxHealth: 50
+  displayName: Грунтовая дорога
+  description: Ускоряет движение на 10, 30 или 65 процентов в зависимости от уровня.
+  icon: {fileID: 21300000, guid: fae769fe5516afd71f292772a1be0745, type: 3}
+  prefab: {fileID: 1000, guid: 721c38cba40fdc84c8823f55b1c9a593, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 7
+  constructionSeconds: 2
+  constructionStages: []
+  buildCost: 0
+  materialCosts:
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 1
+  showInCatalog: 1
+  allowRotation: 0
+  fitModel: 0
+  workerRole: 0
+  workerSlots: 0
+  isRoad: 1
+  roadSpeedMultiplier: 1.1
+  buildingLevel: 1
+  upgrades:
+  - gold: 5
+    wood: 0
+    stone: 4
+    residents: 0
+    requiredTownHallLevel: 2
+    seconds: 10
+    extraRoadSpeed: 0.2
+    model: {fileID: 1000, guid: d0af22d20bb1db9937535a66f7d139db, type: 3}
+  - gold: 15
+    wood: 0
+    stone: 8
+    residents: 0
+    requiredTownHallLevel: 3
+    seconds: 20
+    extraRoadSpeed: 0.55
+    model: {fileID: 1000, guid: deef3563e4a69bcd8d98604646cbba8c, type: 3}
+  - gold: 20
+    wood: 0
+    stone: 12
+    residents: 0
+    requiredTownHallLevel: 4
+    seconds: 30
+    extraRoadSpeed: 0.7
+    model: {fileID: 1000, guid: 7cadf45d0afbc4618efd4cbddbc77ee1, type: 3}
+  - gold: 35
+    wood: 0
+    stone: 16
+    residents: 0
+    requiredTownHallLevel: 5
+    seconds: 40
+    extraRoadSpeed: 0.85
+    model: {fileID: 1000, guid: 7e32bc2ea5e7bfcd86b3dca2d69d6598, type: 3}

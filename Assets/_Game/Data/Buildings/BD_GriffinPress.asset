@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_GriffinPress
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: griffin_press
+  maxHealth: 300
+  displayName: Грифовый пресс
+  description: "Рабочий доставляет 100 порошка на грифон. Улучшения ускоряют прессование, увеличивают груз и запас готовых грифонов."
+  icon: {fileID: 21300000, guid: d101dfb78f501d110ea14b9ab28c67d4, type: 3}
+  prefab: {fileID: 1000, guid: e140522e68d71fb1bae46a8be2b9d346, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 1
+  constructionSeconds: 40
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
+  buildCost: 100
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 40
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 9
+  workerSlots: 1
+  harvestSeconds: 12
+  pileCollectionSeconds: 2
+  griffinPressCapacity: 3
+  powderPerGriffin: 100
+  griffinPressSeconds: 60
+  buildingLevel: 1
+  upgrades:
+  - gold: 120
+    wood: 40
+    stone: 50
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 2
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.25
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 1
+    model: {fileID: 1000, guid: a3da30c4aa4712749659e2bf3f53e80a, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 240
+    wood: 70
+    stone: 80
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 5
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.5
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 2
+    model: {fileID: 1000, guid: 165405f6b9b3fb0b66893e0e5885e917, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 480
+    wood: 110
+    stone: 120
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 7
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.75
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 3
+    model: {fileID: 1000, guid: ef1e3b3a90b807f19d72ecaf7a6eb9f6, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 900
+    wood: 170
+    stone: 180
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 10
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 1.0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 4
+    model: {fileID: 1000, guid: 918afe2ad0b4b583c430bc2aeeb4f05e, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}

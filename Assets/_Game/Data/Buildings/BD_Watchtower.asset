@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Watchtower
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: watchtower
+  maxHealth: 300
+  attackRangeCells: 8
+  attackDamage: 10
+  attackInterval: 1.5
+  displayName: Сторожевая вышка
+  description: Оборонительная вышка. Третий уровень открывает специализации — баллиста, катапульта или лучники.
+  icon: {fileID: 21300000, guid: d583cea68d8a82bb7cb86643c9a003ed, type: 3}
+  prefab: {fileID: 1000, guid: 068f516c20ae0d218849534ad18c55c6, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 6
+  constructionSeconds: 20
+  constructionStages: []
+  buildCost: 70
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 10
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 0
+  footprintFill: 1
+  workerRole: 0
+  workerSlots: 0
+  storageCapacity: 0
+  maxInstances: 0
+  defenseKind: 3
+  providesTaxOffice: 0
+  buildingLevel: 1
+  upgrades:
+  - gold: 50
+    wood: 30
+    stone: 25
+    residents: 0
+    extraHealth: 300
+    extraArrows: 1
+    seconds: 60
+    model: {fileID: 1000, guid: 0b6444df29286afc75d07edebf03321b, type: 3}
+  - gold: 150
+    wood: 50
+    stone: 60
+    residents: 0
+    requiredTownHallLevel: 3
+    extraHealth: 600
+    extraArrows: 3
+    seconds: 90
+    model: {fileID: 1000, guid: 770b600c5afb9a3e36178737cdc99ccc, type: 3}
+    ballistaModel: {fileID: 1000, guid: 9deac53d97660bd1f24e35c11531d1a2, type: 3}
+    catapultModel: {fileID: 1000, guid: 67c3f414016dfeadccdff6211f7d7307, type: 3}
+  - gold: 300
+    wood: 70
+    stone: 85
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 125
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 900
+    extraArrows: 3
+    ballistaModel: {fileID: 1000, guid: 77d943ddd30863600323735e20fb2e74, type: 3}
+    catapultModel: {fileID: 1000, guid: 82e492b3db7564412eda9fcb364fe0d5, type: 3}
+    model: {fileID: 1000, guid: 5488b486cd0bfcd19cce0a67db898f30, type: 3}
+  - gold: 550
+    wood: 90
+    stone: 115
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 160
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 1200
+    extraArrows: 3
+    ballistaModel: {fileID: 1000, guid: 29cf5a97b516dd7fba970e62dae6eb3e, type: 3}
+    catapultModel: {fileID: 1000, guid: 0fa8b1df7a6db0483c908b1a489c78ef, type: 3}
+    model: {fileID: 1000, guid: b632fd206355d4e33456690f3bf288e0, type: 3}
+  garrisonSlots: 0
+  upkeepGold: 2
+  barracksCapacity: 0
+  outpostCapacity: 0

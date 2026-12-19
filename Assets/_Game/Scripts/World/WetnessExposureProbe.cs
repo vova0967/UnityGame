@@ -19,7 +19,6 @@ public sealed class WetnessExposureProbe : MonoBehaviour
     [Header("Diagnostics")]
     [SerializeField] private bool drawDebugRays = false;
 
-    private readonly Vector3[] samples = new Vector3[5];
     private readonly RaycastHit[] hitBuffer = new RaycastHit[24];
     private Renderer[] cachedRenderers;
     private float nextCheckTime;
@@ -134,11 +133,14 @@ public sealed class WetnessExposureProbe : MonoBehaviour
         float x = Mathf.Max(0.15f, bounds.extents.x * 0.72f);
         float z = Mathf.Max(0.15f, bounds.extents.z * 0.72f);
 
-        samples[0] = center;
-        samples[1] = center + new Vector3( x, 0f,  z);
-        samples[2] = center + new Vector3(-x, 0f,  z);
-        samples[3] = center + new Vector3( x, 0f, -z);
-        samples[4] = center + new Vector3(-x, 0f, -z);
+        Vector3[] samples =
+        {
+            center,
+            center + new Vector3( x, 0f,  z),
+            center + new Vector3(-x, 0f,  z),
+            center + new Vector3( x, 0f, -z),
+            center + new Vector3(-x, 0f, -z)
+        };
 
         int open = 0;
 

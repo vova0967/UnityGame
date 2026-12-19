@@ -142,10 +142,10 @@ public sealed class NPCAnimatorBridge :
             return;
         }
 
-        Vector3 velocity = agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh
-            ? agent.velocity : Vector3.zero;
-        velocity.y = 0f;
-        agentSpeed = velocity.magnitude;
+        agentSpeed =
+            agent != null
+                ? agent.velocity.magnitude
+                : 0f;
 
         transformSpeed =
             CalculateTransformSpeed();

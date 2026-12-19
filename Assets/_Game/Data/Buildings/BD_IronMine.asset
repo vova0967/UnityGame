@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_IronMine
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: iron_mine
+  maxHealth: 250
+  displayName: Железная шахта
+  description: "Строится на месторождении. Добыча по 20 руды; второй рабочий вывозит руду. Улучшения ускоряют добычу и увеличивают буфер."
+  icon: {fileID: 21300000, guid: 25f8b8aa71aaba44ede4f6169357f8d4, type: 3}
+  prefab: {fileID: 1000, guid: 046a509d9ccb7efd9039dba542e3135d, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 1
+  constructionSeconds: 25
+  buildCost: 50
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 25
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 10
+  workerSlots: 2
+  requiredTownHallLevel: 2
+  isIronMine: 1
+  buildingLevel: 1
+  upgrades:
+  - gold: 80
+    wood: 40
+    stone: 20
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 2
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.25
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 10
+    model: {fileID: 1000, guid: ca3f6be412942b7915250d7caefc7a42, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 160
+    wood: 65
+    stone: 35
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 5
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.5
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 20
+    model: {fileID: 1000, guid: 37473d33eedd6bb5649e20477cf97ff3, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 320
+    wood: 100
+    stone: 60
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 7
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0.75
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 30
+    model: {fileID: 1000, guid: 6d6dd51b8e2dffafb8f6230e7789f8c1, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 650
+    wood: 150
+    stone: 100
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 10
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 1.0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 40
+    model: {fileID: 1000, guid: d22f7c519aaefe9ed7bd11d04ac30767, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}

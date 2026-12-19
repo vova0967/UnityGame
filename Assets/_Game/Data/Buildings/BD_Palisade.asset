@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Palisade
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: palisade
+  maxHealth: 140
+  displayName: Деревянный частокол
+  description: Автоматические соединения. Уровень 2 усиливает частокол. Уровень 3 даёт каменную секцию с площадкой для одного лучника или арбалетчика.
+  icon: {fileID: 21300000, guid: 93341fbd822912ec3afc2b4bf4495a20, type: 3}
+  prefab: {fileID: 1000, guid: 0b060a401d79a5a210c02455ad341eaa, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 6
+  constructionSeconds: 5
+  constructionStages: []
+  buildCost: 5
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 5
+  showInCatalog: 1
+  allowRotation: 0
+  fitModel: 0
+  footprintFill: 1
+  workerRole: 0
+  workerSlots: 0
+  storageCapacity: 0
+  maxInstances: 0
+  defenseKind: 1
+  providesTaxOffice: 0
+  buildingLevel: 1
+  upgrades:
+  - gold: 15
+    wood: 10
+    stone: 15
+    residents: 0
+    extraHealth: 140
+    seconds: 30
+    extraArrows: 0
+    requiredTownHallLevel: 2
+    extraStorage: 0
+    extraHousing: 0
+    model: {fileID: 1000, guid: 413bdfdb95e27f502a500c188e3be128, type: 3}
+  - gold: 75
+    wood: 15
+    stone: 30
+    residents: 0
+    extraHealth: 700
+    seconds: 60
+    extraArrows: 0
+    requiredTownHallLevel: 3
+    extraStorage: 0
+    extraHousing: 0
+    model: {fileID: 1000, guid: d72c0c134f3e56d521f1e9f4c89b0f79, type: 3}
+  - gold: 120
+    wood: 25
+    stone: 45
+    residents: 0
+    requiredTownHallLevel: 4
+    seconds: 75
+    extraHealth: 930
+    model: {fileID: 1000, guid: 6c89788b2e866f41007c3ee63586a038, type: 3}
+  - gold: 195
+    wood: 35
+    stone: 60
+    residents: 0
+    requiredTownHallLevel: 5
+    seconds: 90
+    extraHealth: 1240
+    model: {fileID: 1000, guid: c55e7197d0d3cbf2c90823712a4d4158, type: 3}
+  garrisonSlots: 0

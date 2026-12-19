@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Bench
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: bench
+  maxHealth: 50
+  displayName: Скамейка
+  description: Место отдыха жителей.
+  icon: {fileID: 21300000, guid: f418f9188a16a8ef5a32baeeaeab4559, type: 3}
+  prefab: {fileID: 1000, guid: 5d54ed14cccd4341a557613a86a1edc2, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 4
+  constructionSeconds: 15
+  constructionStages: []
+  buildCost: 300
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 15
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 0.9
+  workerRole: 0
+  workerSlots: 0
+  upkeepGold: 1
+  happinessBonus: 1
+  upgrades:
+  - gold: 65
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    model: {fileID: 1000, guid: 16f81b170d1daf016c427a1be99b1d92, type: 3}
+  - gold: 130
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    model: {fileID: 1000, guid: ab72aa0c8212ad9484aa999b94ba46c9, type: 3}
+  - gold: 260
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    model: {fileID: 1000, guid: 13a10b18999a77dae2cd0630d8266bf5, type: 3}
+  - gold: 455
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    model: {fileID: 1000, guid: 1dd5cd4888a1f02e65f61b16d410569b, type: 3}

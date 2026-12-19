@@ -52,7 +52,6 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     private readonly List<bool> suspendedStates = new List<bool>();
     private readonly List<bool> hiddenRendererStates = new List<bool>();
     private Coroutine restoreCoroutine;
-    private PlayerNeedsActivityController activity;
     private Vector3 lastSafeExitPosition;
     private Quaternion lastSafeExitRotation;
 
@@ -163,8 +162,6 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
             playerRigidbody.useGravity = false;
         }
 
-        activity = playerRoot.GetComponent<PlayerNeedsActivityController>();
-        if (activity != null) activity.SetDrivingState(true);
         SuspendPlayerBehaviours();
         HidePlayerRenderers(true);
 
@@ -209,8 +206,6 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
 
         seatedVehicle = null;
         seated = false;
-        if (activity != null) activity.SetDrivingState(false);
-        activity = null;
         if (previous != null)
             previous.ReleaseDriver(this);
 

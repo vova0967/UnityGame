@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_ScoutTent
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: scout_tent
+  maxHealth: 120
+  displayName: Палатка разведчика
+  description: "Назначьте разведчика и отправьте его за границы поселения. Радиус видимости — 9 клеток."
+  icon: {fileID: 21300000, guid: c4af2c03cf727ce5f2a2585884cfd9c3, type: 3}
+  prefab: {fileID: 1000, guid: e8d877b486feb18e98d8ea32ce9eefff, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 2
+  constructionSeconds: 25
+  buildCost: 150
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 15
+  - resource: {fileID: 11400000, guid: e64bff3cc2c449708554840a4751197c, type: 2}
+    amount: 5
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 15
+  workerSlots: 1
+  requiredTownHallLevel: 2
+  upgrades:
+  - gold: 40
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    extraWorkSpeed: 0.08
+    model: {fileID: 1000, guid: bfab44a5e4ef5626a726dc440c983fed, type: 3}
+  - gold: 80
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    extraWorkSpeed: 0.16
+    model: {fileID: 1000, guid: 10e66dd090529058873c5321d4b5514b, type: 3}
+  - gold: 160
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    extraWorkSpeed: 0.24
+    model: {fileID: 1000, guid: 97451b5bb1152e3b43273c33f1f7a4d3, type: 3}
+  - gold: 280
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    extraWorkSpeed: 0.32
+    model: {fileID: 1000, guid: b47897e2c0f02459e6aa5d15e4504d06, type: 3}

@@ -20,7 +20,7 @@ public sealed class GameTimeSystem : MonoBehaviour
     [SerializeField] private bool keepAcrossScenes = true;
 
     private int currentDay;
-    private double minuteOfDay;
+    private float minuteOfDay;
 
     private int lastReportedDay = -1;
     private int lastReportedHour = -1;
@@ -32,11 +32,11 @@ public sealed class GameTimeSystem : MonoBehaviour
     public event Action<int> DayChanged;
 
     public int CurrentDay => currentDay;
-    public int CurrentHour => (int)minuteOfDay / 60;
-    public int CurrentMinute => (int)minuteOfDay % 60;
-    public float MinuteOfDay => Mathf.Min((float)minuteOfDay, 1439.9999f);
-    public float CurrentHourExact => MinuteOfDay / 60f;
-    public float NormalizedDayTime => MinuteOfDay / 1440f;
+    public int CurrentHour => Mathf.FloorToInt(minuteOfDay / 60f);
+    public int CurrentMinute => Mathf.FloorToInt(minuteOfDay) % 60;
+    public float MinuteOfDay => minuteOfDay;
+    public float CurrentHourExact => minuteOfDay / 60f;
+    public float NormalizedDayTime => minuteOfDay / 1440f;
     public double TotalGameMinutes => ((double)(currentDay - 1) * 1440d) + minuteOfDay;
     public bool IsRunning => timeRunning;
     public float RealSecondsPerGameMinute => realSecondsPerGameMinute;
@@ -99,25 +99,29 @@ public sealed class GameTimeSystem : MonoBehaviour
 
     public void AdvanceGameMinutes(float minutes)
     {
-        if (minutes == 0f || float.IsNaN(minutes) || float.IsInfinity(minutes))
+        if (Mathf.Approximately(minutes, 0f))
             return;
 
-        // Keep sub-minute precision at high FPS. Bound long skips without a loop per day.
-        double next = minuteOfDay + minutes;
-        double days = Math.Floor(next / 1440d);
-        if (days < 1d - currentDay || days > int.MaxValue - currentDay)
+        minuteOfDay += minutes;
+
+        while (minuteOfDay >= 1440f)
         {
-            double before = TotalGameMinutes;
-            currentDay = days < 0d ? 1 : int.MaxValue;
-            minuteOfDay = days < 0d ? 0d : 1439.9999d;
-            minutes = (float)(TotalGameMinutes - before);
-            if (minutes == 0f)
-                return;
+            minuteOfDay -= 1440f;
+            currentDay++;
         }
-        else
+
+        while (minuteOfDay < 0f)
         {
-            currentDay += (int)days;
-            minuteOfDay = next - days * 1440d;
+            if (currentDay > 1)
+            {
+                currentDay--;
+                minuteOfDay += 1440f;
+            }
+            else
+            {
+                minuteOfDay = 0f;
+                break;
+            }
         }
 
         GameMinutesAdvanced?.Invoke(minutes);
@@ -139,17 +143,23 @@ public sealed class GameTimeSystem : MonoBehaviour
         int hour = CurrentHour;
         int minute = CurrentMinute;
 
-        bool dayChanged = force || currentDay != lastReportedDay;
-        bool hourChanged = dayChanged || hour != lastReportedHour;
-        bool minuteChanged = hourChanged || minute != lastReportedMinute;
+        if (force || currentDay != lastReportedDay)
+        {
+            lastReportedDay = currentDay;
+            DayChanged?.Invoke(currentDay);
+        }
 
-        lastReportedDay = currentDay;
-        lastReportedHour = hour;
-        lastReportedMinute = minute;
+        if (force || hour != lastReportedHour)
+        {
+            lastReportedHour = hour;
+            HourChanged?.Invoke(hour);
+        }
 
-        if (dayChanged) DayChanged?.Invoke(currentDay);
-        if (hourChanged) HourChanged?.Invoke(hour);
-        if (minuteChanged) TimeChanged?.Invoke(currentDay, hour, minute);
+        if (force || minute != lastReportedMinute)
+        {
+            lastReportedMinute = minute;
+            TimeChanged?.Invoke(currentDay, hour, minute);
+        }
     }
 
     private void OnDestroy()

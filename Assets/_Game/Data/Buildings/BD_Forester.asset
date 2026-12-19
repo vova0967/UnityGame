@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Forester
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: forester
+  displayName: "\u041B\u0430\u0433\u0435\u0440\u044C \u043B\u0435\u0441\u043D\u0438\u0447\u0438\u0445"
+  description: "\u041B\u0430\u0433\u0435\u0440\u044C \u043B\u0435\u0441\u043D\u0438\u0447\u0438\u0445"
+  icon: {fileID: 21300000, guid: 992002d958fd528af36a3d35efe78218, type: 3}
+  prefab: {fileID: 1000, guid: 70a95dae99ba6a6fc2745c2a7d80f6d9, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 1
+  workerRole: 3
+  defenseKind: 0
+  treatmentSlots: 0
+  maxHealth: 160
+  attackRangeCells: 0
+  attackDamage: 8
+  attackInterval: 1.5
+  upkeepGold: 0
+  happinessBonus: 0
+  isRoad: 0
+  requiredTownHallLevel: 0
+  isIronMine: 0
+  isIronSmelter: 0
+  isWolfPit: 0
+  roadSpeedMultiplier: 1.1
+  rearEntrance: 0
+  entranceQuarterTurns: 0
+  woodProcessingSeconds: 2
+  stoneProcessingSeconds: 4
+  powderPerWorkerCycle: 0
+  griffinPressCapacity: 0
+  powderPerGriffin: 100
+  griffinPressSeconds: 60
+  providesTaxOffice: 0
+  buildingLevel: 1
+  garrisonSlots: 0
+  outpostCapacity: 0
+  barracksCapacity: 0
+  constructionSeconds: 15
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
+  buildCost: 40
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 15
+  harvestSeconds: 12
+  pileCollectionSeconds: 2
+  foodByStaff: 000000000300000006000000080000000c000000i
+  residentCapacity: 0
+  workerSlots: 2
+  storageCapacity: 0
+  maxInstances: 0
+  maxInstancesByTownHallLevel: 
+  foodPerCycle: 6
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  upgrades:
+  - gold: 40
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    extraWorkSpeed: 0.15
+    model: {fileID: 1000, guid: 0296175e6564b9109b419a253ce41d31, type: 3}
+  - gold: 80
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    extraWorkSpeed: 0.3
+    model: {fileID: 1000, guid: f1e44762d1bde73814aaa0aa7fe1e57e, type: 3}
+  - gold: 160
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    extraWorkSpeed: 0.45
+    model: {fileID: 1000, guid: ba362660b2067ecb74bcc9df8881608c, type: 3}
+  - gold: 280
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    extraWorkSpeed: 0.6
+    model: {fileID: 1000, guid: 69b3219d35a1b01d73439500d5591f89, type: 3}

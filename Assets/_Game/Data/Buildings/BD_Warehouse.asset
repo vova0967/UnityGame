@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Warehouse
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: warehouse
+  displayName: "\u0421\u043A\u043B\u0430\u0434"
+  description: "\u0421\u043A\u043B\u0430\u0434 2\xD72, \u0431\u0435\u0437 \u0440\u0430\u0431\u043E\u0442\u043D\u0438\u043A\u043E\u0432. \u0412\u043C\u0435\u0441\u0442\u0438\u043C\u043E\u0441\u0442\u044C \u043F\u043E \u0443\u0440\u043E\u0432\u043D\u044F\u043C: 500 / 1000 / 1500 / 2250 / 3000 \u0440\u0435\u0441\u0443\u0440\u0441\u043E\u0432."
+  icon: {fileID: 21300000, guid: 3cd11f58490950d17371a9b2efc2857b, type: 3}
+  prefab: {fileID: 1000, guid: 62d8e03b645eec8aebe7ae026ad19fe6, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 5
+  workerRole: 0
+  defenseKind: 0
+  treatmentSlots: 0
+  maxHealth: 300
+  attackRangeCells: 0
+  attackDamage: 8
+  attackInterval: 1.5
+  upkeepGold: 5
+  happinessBonus: 0
+  isRoad: 0
+  requiredTownHallLevel: 0
+  isIronMine: 0
+  isIronSmelter: 0
+  isWolfPit: 0
+  roadSpeedMultiplier: 1.1
+  rearEntrance: 1
+  entranceQuarterTurns: 0
+  woodProcessingSeconds: 2
+  stoneProcessingSeconds: 4
+  powderPerWorkerCycle: 0
+  griffinPressCapacity: 0
+  powderPerGriffin: 100
+  griffinPressSeconds: 60
+  providesTaxOffice: 0
+  buildingLevel: 1
+  upgrades:
+  - gold: 40
+    wood: 35
+    stone: 25
+    residents: 0
+    extraStorage: 500
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 0
+    seconds: 30
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    planks: 0
+    stoneBlocks: 0
+    tools: 0
+    model: {fileID: 1000, guid: 7f6c57a284bcf62c99307970ed847755, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 100
+    wood: 60
+    stone: 50
+    residents: 0
+    extraStorage: 1000
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 60
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    planks: 0
+    stoneBlocks: 0
+    tools: 0
+    model: {fileID: 1000, guid: d35d75cc8bc20db2111cd90f36d8291e, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 220
+    wood: 100
+    stone: 90
+    residents: 0
+    extraStorage: 1750
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 120
+    seconds: 75
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    planks: 0
+    stoneBlocks: 0
+    tools: 0
+    model: {fileID: 1000, guid: d2d630b43256754cff11403216e46241, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 450
+    wood: 160
+    stone: 150
+    residents: 0
+    extraStorage: 2500
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 105
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 0
+    extraOutputCapacity: 0
+    planks: 0
+    stoneBlocks: 0
+    tools: 0
+    model: {fileID: 1000, guid: df7ef8636c7ea16657f1dc0df7e6512b, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  garrisonSlots: 0
+  outpostCapacity: 0
+  barracksCapacity: 0
+  constructionSeconds: 20
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
+  buildCost: 25
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 25
+  harvestSeconds: 12
+  pileCollectionSeconds: 2
+  foodByStaff: 000000000300000006000000080000000c000000i
+  residentCapacity: 0
+  workerSlots: 0
+  storageCapacity: 500
+  maxInstances: 1
+  maxInstancesByTownHallLevel: 
+  foodPerCycle: 6
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4668fb9d08284a58991181ce0a68e9e5, type: 3}
+  m_Name: ND_IronDeposit
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.NatureDefinition
+  id: iron_deposit
+  displayName: Месторождение железа
+  kind: 5
+  prefab: {fileID: 1000, guid: fca10290dc1d9132bbf72b07f167ee27, type: 3}
+  footprint: {x: 1, y: 1}
+  stock: 500
+  minimumStock: 200
+  weight: 0
+  workSeconds: 0
+  visualFill: 0.92
+  pilePrefab: {fileID: 1000, guid: 1e023f937bdf1a57dc8d2c154d9cfa10, type: 3}

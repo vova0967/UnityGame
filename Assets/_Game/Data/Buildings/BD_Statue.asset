@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Statue
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: statue
+  maxHealth: 100
+  displayName: Статуя
+  description: Городской памятник.
+  icon: {fileID: 21300000, guid: 620d2741f5f2afe6bf101cc191933dec, type: 3}
+  prefab: {fileID: 1000, guid: 0a4cbae49d88240224c9f221e2efcf4e, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 4
+  constructionSeconds: 30
+  constructionStages: []
+  buildCost: 1000
+  materialCosts:
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 50
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 0.9
+  workerRole: 0
+  workerSlots: 0
+  upkeepGold: 1
+  happinessBonus: 3
+  upgrades:
+  - gold: 100
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    model: {fileID: 1000, guid: 483868f9377f41a6dca0f086c7f17ab1, type: 3}
+  - gold: 200
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    model: {fileID: 1000, guid: 26484385e9474c1d7ae931fa5f5d6ac9, type: 3}
+  - gold: 400
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    model: {fileID: 1000, guid: f9ad2e7a18f185cd7b2ee7e221a504df, type: 3}
+  - gold: 700
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    model: {fileID: 1000, guid: e727d9893d4e0d76b75c7d4c7def5ea8, type: 3}

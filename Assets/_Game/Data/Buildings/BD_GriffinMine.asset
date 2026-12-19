@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_GriffinMine
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: griffin_mine
+  maxHealth: 500
+  displayName: Грифовая шахта
+  description: "До двух рабочих. Добыча на рабочего: 10–30 порошка за минуту в зависимости от уровня."
+  icon: {fileID: 21300000, guid: e828ee2ef28d1b9cb26cf190779939d4, type: 3}
+  prefab: {fileID: 1000, guid: 4e7d61558eb92b8b78665acc81acb8cb, type: 3}
+  footprint: {x: 1, y: 1}
+  category: 1
+  constructionSeconds: 20
+  constructionStages: []
+  buildCost: 50
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 25
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 25
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 8
+  workerSlots: 2
+  harvestSeconds: 12
+  pileCollectionSeconds: 2
+  powderPerWorkerCycle: 10
+  buildingLevel: 1
+  upgrades:
+  - gold: 75
+    wood: 35
+    stone: 35
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 5
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: aeb4ae378c7e41a6429774c42b313185, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 150
+    wood: 60
+    stone: 55
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 10
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: def7c93776f87aafceee7287ee440c42, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 300
+    wood: 90
+    stone: 90
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 15
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: e55fa3f67d9554df51eeb1f1925ba086, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 600
+    wood: 140
+    stone: 130
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 20
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 43f1181b378f34693c1be999b1ae10cf, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}

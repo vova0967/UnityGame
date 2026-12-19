@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c9d9b6ebd4412f902303a7b7ae6139, type: 3}
+  m_Name: RD_bread
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.ResourceDefinition
+  id: bread
+  displayName: Хлеб
+  icon: {fileID: 21300000, guid: 72ddec96e86b42799251a324ad580738, type: 3}

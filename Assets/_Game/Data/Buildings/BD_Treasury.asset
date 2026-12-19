@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Treasury
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: treasury
+  maxHealth: 250
+  displayName: Сокровищница
+  description: Уровень 1. Управление налогами.
+  icon: {fileID: 21300000, guid: aea8147cf8c1690ded5f90f873a81443, type: 3}
+  prefab: {fileID: 1000, guid: 1570a412cbfd9e08e460815f8753970b, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 5
+  constructionSeconds: 35
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
+  buildCost: 15
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 10
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 20
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 0
+  workerSlots: 0
+  storageCapacity: 0
+  maxInstances: 1
+  defenseKind: 0
+  providesTaxOffice: 1
+  buildingLevel: 1
+  garrisonSlots: 0
+  upkeepGold: 5
+  upgrades:
+  - gold: 40
+    wood: 12
+    stone: 14
+    residents: 6
+    requiredTownHallLevel: 2
+    seconds: 32
+    extraHealth: 65
+    extraStorage: 25
+    model: {fileID: 1000, guid: e654a5bd90db3c0c7f5b712d7f69e8cb, type: 3}
+  - gold: 80
+    wood: 24
+    stone: 28
+    residents: 14
+    requiredTownHallLevel: 3
+    seconds: 64
+    extraHealth: 130
+    extraStorage: 50
+    model: {fileID: 1000, guid: 54bd3818aee3068ad7fe492b00595cce, type: 3}
+  - gold: 160
+    wood: 36
+    stone: 42
+    residents: 24
+    requiredTownHallLevel: 4
+    seconds: 96
+    planks: 4
+    stoneBlocks: 3
+    tools: 1
+    extraHealth: 195
+    extraStorage: 75
+    model: {fileID: 1000, guid: 87b676473a6c1115954a960022c45fb6, type: 3}
+  - gold: 280
+    wood: 48
+    stone: 56
+    residents: 40
+    requiredTownHallLevel: 5
+    seconds: 128
+    planks: 8
+    stoneBlocks: 6
+    tools: 2
+    extraHealth: 260
+    extraStorage: 100
+    model: {fileID: 1000, guid: c5982ec568df62eec5cbad2f98fb6ae3, type: 3}

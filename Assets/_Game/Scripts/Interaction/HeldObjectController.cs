@@ -244,11 +244,11 @@ public sealed class HeldObjectController
             wasUsingGravity =
                 heldRigidbody.useGravity;
 
-            if (!heldRigidbody.isKinematic)
-            {
-                heldRigidbody.linearVelocity = Vector3.zero;
-                heldRigidbody.angularVelocity = Vector3.zero;
-            }
+            heldRigidbody.linearVelocity =
+                Vector3.zero;
+
+            heldRigidbody.angularVelocity =
+                Vector3.zero;
 
             heldRigidbody.isKinematic =
                 true;
@@ -330,6 +330,9 @@ public sealed class HeldObjectController
             return false;
         }
 
+        CacheGripPose(
+            grip);
+
         savedTelekinesisLocalPosition =
             heldObject.transform.localPosition;
 
@@ -340,7 +343,6 @@ public sealed class HeldObjectController
             cameraTransform,
             true);
 
-        CacheGripPose(grip);
         BeginObjectTransition(
             handUsableItem.TransitionDuration);
 
@@ -629,7 +631,9 @@ public sealed class HeldObjectController
     private void CacheGripPose(
         Transform grip)
     {
-        gripLocalPosition = HandMotion.Offset(heldObject.transform, grip);
+        gripLocalPosition =
+            heldObject.transform.InverseTransformPoint(
+                grip.position);
 
         gripLocalRotation =
             Quaternion.Inverse(

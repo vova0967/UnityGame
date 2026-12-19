@@ -30,26 +30,12 @@ public class TerrainChecker : MonoBehaviour
 
     public int GetActiveTerrainTextureIdx(Vector3 worldPosition)
     {
-        if ((terrain == null || terrainData == null) && !InitializeTerrain())
+        if (terrainData == null && !InitializeTerrain())
         {
             return 0;
         }
 
-        return Sample(terrainData, worldPosition - terrain.transform.position);
-    }
-
-    public int GetActiveTerrainTextureIdx(Vector3 worldPosition, TerrainCollider surface)
-    {
-        if (surface == null || surface.terrainData == null)
-            return GetActiveTerrainTextureIdx(worldPosition);
-
-        return Sample(surface.terrainData, worldPosition - surface.transform.position);
-    }
-
-    private static int Sample(TerrainData terrainData, Vector3 terrainPosition)
-    {
-        if (terrainData.alphamapLayers == 0 || terrainData.size.x <= 0f || terrainData.size.z <= 0f)
-            return 0;
+        Vector3 terrainPosition = worldPosition - terrain.transform.position;
 
         float normalizedX = Mathf.Clamp01(terrainPosition.x / terrainData.size.x);
         float normalizedZ = Mathf.Clamp01(terrainPosition.z / terrainData.size.z);

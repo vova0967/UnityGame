@@ -63,7 +63,6 @@ public class CameraRayManager : MonoBehaviour
     private Transform cameraTransform;
     private AudioSource playerAudioSource;
     private RaycastHit currentHit;
-    private RaycastHit[] hoverHits = new RaycastHit[16];
     private Rigidbody currentRigidbody;
     private Button_Manager currentButton;
 
@@ -277,17 +276,30 @@ public class CameraRayManager : MonoBehaviour
                     0.5f,
                     0f));
 
-        // A full NonAlloc buffer can omit the closest collider. Grow and retry
-        // until we have the whole query, then choose the nearest eligible hit.
-        int hitCount;
-        while (true)
+        /*
+         * CheckoutTrigger не должен блокировать выбор товара.
+         * Поэтому вместо одного Physics.Raycast собираем все попадания,
+         * сортируем их по расстоянию и пропускаем только кассовую trigger-зону.
+         */
+        RaycastHit[] hits =
+            Physics.RaycastAll(
+                ray,
+                maxDistance,
+                interactableLayer,
+                QueryTriggerInteraction.Collide);
+
+        if (hits == null ||
+            hits.Length == 0)
         {
-            hitCount = Physics.RaycastNonAlloc(ray, hoverHits, maxDistance,
-                interactableLayer, QueryTriggerInteraction.Collide);
-            if (hitCount < hoverHits.Length)
-                break;
-            Array.Resize(ref hoverHits, hoverHits.Length * 2);
+            ClearHoverTarget();
+            return;
         }
+
+        System.Array.Sort(
+            hits,
+            (left, right) =>
+                left.distance.CompareTo(
+                    right.distance));
 
         bool foundTarget =
             false;
@@ -298,11 +310,12 @@ public class CameraRayManager : MonoBehaviour
         GameObject target =
             null;
 
-        for (int i = 0; i < hitCount; i++)
+        for (int i = 0;
+             i < hits.Length;
+             i++)
         {
-            RaycastHit candidateHit = hoverHits[i];
-            if (foundTarget && candidateHit.distance >= selectedHit.distance)
-                continue;
+            RaycastHit candidateHit =
+                hits[i];
 
             Collider candidateCollider =
                 candidateHit.collider;
@@ -352,7 +365,10 @@ public class CameraRayManager : MonoBehaviour
             target =
                 candidateTarget;
 
-            foundTarget = true;
+            foundTarget =
+                true;
+
+            break;
         }
 
         if (!foundTarget ||
@@ -1130,8 +1146,6 @@ public class CameraRayManager : MonoBehaviour
         }
     }
 
-    private readonly ItemNameLookup hoverName = new ItemNameLookup();
-
     private void UpdateHoverText(GameObject target)
     {
         if (itemHoverText == null || target == null)
@@ -1173,7 +1187,23 @@ public class CameraRayManager : MonoBehaviour
 
         if (info != null)
         {
-            displayName = hoverName.Resolve(info.tableName, info.itemLocalizationKey, info.itemName);
+            if (!string.IsNullOrEmpty(info.itemLocalizationKey))
+            {
+                try
+                {
+                    displayName =
+                        UnityEngine.Localization.Settings.LocalizationSettings.StringDatabase
+                            .GetLocalizedString(info.tableName, info.itemLocalizationKey);
+                }
+                catch
+                {
+                    displayName = info.itemName;
+                }
+            }
+            else
+            {
+                displayName = info.itemName;
+            }
         }
         else
         {

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4668fb9d08284a58991181ce0a68e9e5, type: 3}
+  m_Name: ND_Ruins
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.NatureDefinition
+  id: ruins
+  displayName: Руины
+  kind: 4
+  prefab: {fileID: 1000, guid: 10fb5df71cf984adf18cfb60471a567e, type: 3}
+  footprint: {x: 2, y: 2}
+  stock: 0
+  weight: 2
+  workSeconds: 20
+  visualFill: 0.92

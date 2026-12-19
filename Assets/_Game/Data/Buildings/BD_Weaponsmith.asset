@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Weaponsmith
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: weaponsmith
+  maxHealth: 300
+  displayName: Оружейная мастерская
+  description: "Из 2 железа и 1 дерева изготавливает 1 оружие для воина."
+  icon: {fileID: 21300000, guid: e1ec1f1659bfef7a0ee51ac40e80aa19, type: 3}
+  prefab: {fileID: 1000, guid: a751356348b049dcc7b793a96faa8723, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 1
+  constructionSeconds: 45
+  buildCost: 120
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 40
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 40
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 21
+  workerSlots: 2
+  requiredTownHallLevel: 3
+  buildingLevel: 1
+  upgrades:
+  - gold: 180
+    wood: 50
+    stone: 50
+    planks: 0
+    stoneBlocks: 0
+    tools: 2
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 1
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 4cb6312d26b133dd8b24f8c94febc7e1, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 360
+    wood: 70
+    stone: 70
+    planks: 10
+    stoneBlocks: 5
+    tools: 4
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 2
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: bcf13f59398f36a2b7c6efabe40a480c, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 720
+    wood: 90
+    stone: 90
+    planks: 20
+    stoneBlocks: 15
+    tools: 6
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 3
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: a00ec456efff1fe148e4156f52f40e16, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 1440
+    wood: 110
+    stone: 110
+    planks: 40
+    stoneBlocks: 30
+    tools: 10
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 4
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 63ed38920962f2f7976c6c22aaa4b27b, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Localization.Settings;
 
 /// <summary>
 /// Данные одного типа товара.
@@ -44,12 +45,39 @@ public sealed class ShopItemDefinition : ScriptableObject
     public GameObject ProductPrefab =>
         productPrefab;
 
-    private readonly ItemNameLookup displayName = new ItemNameLookup();
-
     public string GetDisplayName()
     {
-        string fallback = string.IsNullOrWhiteSpace(fallbackName) ? name : fallbackName;
-        return displayName.Resolve(localizationTable, localizationKey, fallback);
+        if (!string.IsNullOrWhiteSpace(
+                localizationKey))
+        {
+            try
+            {
+                string localized =
+                    LocalizationSettings
+                        .StringDatabase
+                        .GetLocalizedString(
+                            localizationTable,
+                            localizationKey);
+
+                if (!string.IsNullOrWhiteSpace(
+                        localized))
+                {
+                    return localized;
+                }
+            }
+            catch
+            {
+                // Fallback ниже.
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(
+                fallbackName))
+        {
+            return fallbackName;
+        }
+
+        return name;
     }
 
 #if UNITY_EDITOR

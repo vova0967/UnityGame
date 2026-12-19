@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 246bdcbcff8bcbb4d8efb78abb696638, type: 3}
+  m_Name: BD_Weavery
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder.BuildingDefinition
+  id: weavery
+  maxHealth: 300
+  displayName: Ткацкая
+  description: "Каждая партия превращает 5 ткани в 1 одежду. Улучшения повышают число партий за минуту."
+  icon: {fileID: 21300000, guid: d1adee84cadd76da07d6101988cebaff, type: 3}
+  prefab: {fileID: 1000, guid: 9ad3db483c5133418556a7afbdae309e, type: 3}
+  footprint: {x: 2, y: 2}
+  category: 1
+  constructionSeconds: 35
+  buildCost: 70
+  materialCosts:
+  - resource: {fileID: 11400000, guid: f98a66d2181a47cbbb797e6972b3d93c, type: 2}
+    amount: 30
+  - resource: {fileID: 11400000, guid: da8a0e69cd754c22b41d64ca9dc80209, type: 2}
+    amount: 15
+  showInCatalog: 1
+  allowRotation: 1
+  fitModel: 1
+  footprintFill: 1
+  workerRole: 14
+  workerSlots: 2
+  requiredTownHallLevel: 2
+  buildingLevel: 1
+  upgrades:
+  - gold: 100
+    wood: 40
+    stone: 25
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 2
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 50
+    seconds: 45
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 1
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 402311c1ef26085bff238171f89d1185, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 200
+    wood: 65
+    stone: 40
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 3
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 100
+    seconds: 60
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 2
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 900a9ac6fe04b5c75837ee438aefa91f, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 400
+    wood: 100
+    stone: 65
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 4
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 150
+    seconds: 90
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 3
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: fa3d20d94dd160f26476ca14eb6f4b99, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  - gold: 800
+    wood: 150
+    stone: 105
+    residents: 0
+    extraStorage: 0
+    extraHousing: 0
+    requiredTownHallLevel: 5
+    extraCarryCapacity: 0
+    extraFoodPerWorker: 0
+    extraHealth: 200
+    seconds: 120
+    extraArrows: 0
+    extraRoadSpeed: 0
+    extraWorkSpeed: 0
+    extraProductionPerWorker: 4
+    extraOutputCapacity: 0
+    model: {fileID: 1000, guid: 56d97a29946b3e1398ed7ab3d76273a9, type: 3}
+    ballistaModel: {fileID: 0}
+    catapultModel: {fileID: 0}
+  constructionStages: 
+  - {fileID: 1000, guid: dc0b685d67547c6ec3a41f8ecd3318dc, type: 3}
+  - {fileID: 1000, guid: 9015058a37a10c5a045c4f0f5bc9c8c2, type: 3}
+  - {fileID: 1000, guid: ceafdb1ff20d9c07fcb34af94f15d3f8, type: 3}
