@@ -3,7 +3,22 @@ guid: 74da3c7dfd304fc479d09f8eec55d079
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: UV_Body
+    second: {fileID: 2100000, guid: 006f78e8e5d4f15459fa81965d046076, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: UV_Chassis
+    second: {fileID: 2100000, guid: 2c6012e230bef79419917358aacc2c88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: UV_Interior
+    second: {fileID: 2100000, guid: 6574d3eb6ef22e446afc4a44df56b556, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
