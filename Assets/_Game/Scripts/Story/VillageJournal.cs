@@ -103,7 +103,7 @@ public sealed partial class VillageJourney
             Label(265, 320, 595, 32, Guide(page), text, Sage);
             Label(265, 354, 592, 51, "Груз   /   " + Inventory(), small, Color.white);
         }
-        Label(265, 414, 600, 48, readIntro ? "Enter   /   Достать ключ из-под сиденья" : page.Button == null ? "Tab   /   Вернуться к игре" :
+        Label(265, 414, 600, 48, readIntro ? "Enter   /   Прочитать заметку деда" : page.Button == null ? "Tab   /   Вернуться к игре" :
             "Enter   /   " + page.Button + (page.Price > 0 ? "   ·   " + page.Price + " руб." : ""), text, Amber);
         Label(22, 477, 854, 36, notice ? message : readIntro ? "Раздолькино   /   Конечная автобуса" : !started ? "Tab   /   Остаться в свободном режиме" :
             "Гнетыши     •     Свет " + (state.Has(VillageEvent.Power) ? "есть" : "отключён") +

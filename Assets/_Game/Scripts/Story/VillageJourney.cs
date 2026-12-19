@@ -110,24 +110,32 @@ public sealed partial class VillageJourney : MonoBehaviour
 
     void Begin()
     {
-        if (vehicle.HasDriver || !vehicle.IsStopped || !rider.TryBoard(vehicle))
+        var controller = player.controller;
+        if (vehicle.HasDriver || !vehicle.IsStopped || !controller || !controller.enabled)
         {
             Tell("Сначала останови дрезину и выйди из неё.");
             return;
         }
         if (!rail.PlaceOnTrack(branch, branchEnd - 3))
         {
-            rider.ForceExit();
             Tell("Не удалось поставить дрезину на ветку.");
             return;
         }
+
+        // Step off the bus onto the station forecourt. E boards the cart normally.
+        Vector3 curb = market + new Vector3(-6f, .12f, 4.6f);
+        controller.enabled = false;
+        player.transform.SetPositionAndRotation(
+            curb + Vector3.up * (controller.height * .5f - controller.center.y),
+            Quaternion.LookRotation(Vector3.ProjectOnPlane(market - Vector3.forward * 3f - curb, Vector3.up)));
+        controller.enabled = true;
         vehicle.StopEngine();
         rail.SetFacingStart(true);
         vehicle.TrySetDirection(RailwayDraisineVehicle.TravelDirection.Forward);
         SetRoute();
         started = true;
         open = false;
-        Tell("Раздолькино   •   R — завести, W — прибавить ход, пробел — тормоз");
+        Tell("Раздолькино   •   Впереди платформа. Подойди к дрезине и нажми E.");
     }
 
     void Update()

@@ -41,7 +41,9 @@ public sealed partial class VillageJourney
     bool Near(VillagePlace place)
     {
         float radius = 7;
-        if (place == VillagePlace.Halt || place == VillagePlace.Market) radius = 18;
+        if (place == VillagePlace.Halt) radius = 18;
+        // The last storefront is 20 metres south of the buffer stop.
+        if (place == VillagePlace.Market) radius = 24;
         if (place == VillagePlace.Substation) radius = 14;
         return Distance(Point(place)) <= radius;
     }
