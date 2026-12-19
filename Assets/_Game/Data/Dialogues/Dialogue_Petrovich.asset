@@ -24,6 +24,31 @@ MonoBehaviour:
       questId: ''
       requiredStage: -1
       setStage: -1
+    - text: Петрович, я ведь чуть в Раздолькино не остался. Почему автобус сюда не ходит?
+      next: washout
+      questId: gnetyshi_arrival
+      requiredStage: 1
+      setStage: -1
+    - text: Где теперь всё покупать?
+      next: supplies
+      questId: gnetyshi_arrival
+      requiredStage: 2
+      setStage: -1
+    - text: Ну как, пошли машины по новой дороге?
+      next: road_open
+      questId: gnetyshi_road
+      requiredStage: 3
+      setStage: -1
+    - text: Что ты первым делом включил, когда свет дали?
+      next: fridge
+      questId: gnetyshi_power
+      requiredStage: 2
+      setStage: -1
+    - text: Видел, к Тамаре внуки приехали?
+      next: family
+      questId: gnetyshi_family
+      requiredStage: 1
+      setStage: -1
     - text: Вам помочь с чем-нибудь?
       next: offer
       questId: petrovich_square
@@ -125,6 +150,81 @@ MonoBehaviour:
     voice: {fileID: 0}
     answers:
     - text: До встречи, Петрович.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: washout
+    text: В тот апрель вода унесла мостик. Автобус развернулся у ручья, да так сюда и не вернулся. Дед твой тогда за два вечера дрезину собрал. На ней и почту, и муку, и нас с Тамарой возил.
+    expression: 2
+    voice: {fileID: 0}
+    answers:
+    - text: А к дому как пройти?
+      next: directions
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: directions
+    text: От лавки к гаражу. Видишь жестянку у двери? Бабушка твоя каждый раз ключ прятала и каждый раз мне показывала, куда.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Значит, она всё-таки помнит про пуговицы.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: supplies
+    text: У меня по мелочи. За продуктами впрок езжай в Раздолькино. У станции три вывески. Где хлебом пахнет, сам поймёшь. Слева автозапчасти, за углом стройматериалы.
+    expression: 0
+    voice: {fileID: 0}
+    answers:
+    - text: А у кого тут можно попросить машину?
+      next: boris
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Спасибо, зайду ещё.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: boris
+    text: У Бориса за сараем УАЗик. На нём однажды трактор из болота вытянули. Ключ у старика на гвозде, но сначала спроси. Без спроса он тебя этим же тросом к забору привяжет.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Зайду к нему.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: fridge
+    text: Холодильник. Сел на табуретку, слушаю. А он как застучит! Думал, компрессор. Оказалось, ложечка в стакане на крышке дребезжит.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: За мороженым теперь к тебе.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: road_open
+    text: Утром фургон привёз хлеб, ещё тёплый. Я на всякий случай всё равно на платформу сходил. Привычка.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Дрезину я тоже не брошу.
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: family
+    text: Видел! Младший уже спрашивал, отчего у дрезины руля нет. Точно ты в его возрасте.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Пойду покажу ему стрелку.
       next: ''
       questId: ''
       requiredStage: -1

@@ -107,6 +107,17 @@ public sealed class RailwayDraisineController : MonoBehaviour
         brakeInput = ReadBrakeKey();
     }
 
+    // A turntable reverses the vehicle, not the spline or the turnout network.
+    public bool FacingStart { get; private set; }
+
+    public bool SetFacingStart(bool towardsStart)
+    {
+        if (!initialized || Mathf.Abs(signedSpeed) > .001f) return false;
+        FacingStart = towardsStart;
+        ApplyPose(true);
+        return true;
+    }
+
     private void FixedUpdate()
     {
         if (!initialized || currentSpline == null)
@@ -130,7 +141,7 @@ public sealed class RailwayDraisineController : MonoBehaviour
             signedSpeed = 0f;
 
         if (signedSpeed != 0f)
-            MoveAlongNetwork(signedSpeed * dt);
+            MoveAlongNetwork((FacingStart ? -signedSpeed : signedSpeed) * dt);
 
         ApplyPose();
         UpdateTurnoutLocks();
@@ -181,6 +192,7 @@ public sealed class RailwayDraisineController : MonoBehaviour
     {
         ReleaseTurnoutLocks();
         currentSpline = startSpline;
+        FacingStart = false;
         signedSpeed = 0f;
         driveInput = 0f;
         brakeInput = false;
@@ -356,7 +368,7 @@ public sealed class RailwayDraisineController : MonoBehaviour
             return;
 
         Vector3 targetPosition = centre + up * heightAboveTrack;
-        Quaternion targetRotation = Quaternion.LookRotation(tangent, up);
+        Quaternion targetRotation = Quaternion.LookRotation(FacingStart ? -tangent : tangent, up);
         if (vehicleBody != null)
         {
             if (immediate || !Application.isPlaying)
