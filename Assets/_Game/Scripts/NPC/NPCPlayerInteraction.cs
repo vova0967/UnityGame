@@ -29,6 +29,7 @@ public sealed class NPCPlayerInteraction : MonoBehaviour
         if (motor) reliefEffect = motor.transform.Find("PeeEffect");
     }
 
+    internal bool Available => CanAct && !speaker;
     private bool CanAct => motor && motor.isActiveAndEnabled && ray && ray.isActiveAndEnabled &&
         !ray.HasBusyHands && !LetterPickup.CurrentReading && (!look || (!look.isLocked && !look.followHeadRotation)) &&
         (!PlayerNeedsSystem.Instance || !PlayerNeedsSystem.Instance.IsDead);
@@ -145,6 +146,7 @@ public sealed class NPCPlayerInteraction : MonoBehaviour
                 if (!Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) continue;
                 var answer = choices[i];
                 if (!answer.Available) { Show(line); return; }
+                if (speaker.Boris && !speaker.Boris.Answer(answer)) { Close(); return; }
                 NPCQuestLog.SetStage(answer.questId, answer.setStage);
                 if (speaker && speaker.Talking) Show(speaker.Dialogue.Find(answer.next));
                 return;

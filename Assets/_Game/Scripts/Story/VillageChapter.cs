@@ -71,7 +71,7 @@ internal static class VillageChapter
             case Topic.Letter:
                 if (!s.Has(VillageEvent.Home))
                     return new VillagePage("Три дымка над тайгой",
-                        "Гнетыши. На всей улице дымят три трубы. У Петровича лавка, у Бориса во дворе старый УАЗик, а у бабы Тамары на окне керосиновая лампа.\n\n" +
+                        "Гнетыши. На всей улице дымят три трубы. У Петровича лавка, у Бориса во дворе старая «Буханка», а у бабы Тамары на окне керосиновая лампа.\n\n" +
                         "На конверте знакомый почерк бабушки: «Ключ от дома в жестянке, где раньше хранили пуговицы».",
                         VillagePlace.Home, "Открыть дом и заглянуть в гараж", VillageEvent.Home);
                 return new VillagePage("Наследство",
@@ -80,16 +80,16 @@ internal static class VillageChapter
                     VillagePlace.Home);
             case Topic.Boris:
                 if (!s.Has(VillageEvent.Boris))
-                    return new VillagePage("Борис  /  Ключ на гвозде",
-                        "Из-за калитки тянет перегаром. «УАЗик нужен? В грязи он как дома. Дед твой лебёдку ставил. Принеси бутылку водки из Раздолькино — дам ключ. Только машина моя, уговор?»",
-                        VillagePlace.Boris, "Уговор. Возьму на время.", VillageEvent.Boris);
+                    return new VillagePage("Борис  /  Ключ в замке",
+                        "Из-за калитки тянет перегаром. «Тебе „Буханка“ нужна? В грязи она как дома. Дед твой лебёдку ставил. Принеси бутылку водки из Раздолькино — разрешу ездить. Только машина моя, уговор?»",
+                        VillagePlace.Boris, "Поговорить с Борисом (Y)", VillageEvent.Boris);
                 if (s.Has(VillageEvent.Keys))
-                    return new VillagePage("Борис  /  Ключи у меня",
-                        "«На просеке ступай по колее. Завал бери с блоком. А увязнешь на своей — оставь её, выходи на твёрдое и тяни оттуда».\n\nУАЗик доступен для расчистки, эвакуации и поездок по восстановленной дороге.");
+                    return new VillagePage("Борис  /  Можно ехать",
+                        "«На просеке ступай по колее. Завал бери с блоком. А увязнешь на своей — оставь её, выходи на твёрдое и тяни оттуда».\n\n«Буханка» доступна для расчистки, эвакуации и поездок по восстановленной дороге.");
                 if (!s.Has(VillageEvent.Bottle)) return Bottle();
                 return new VillagePage("Борис  /  Уговор",
-                    "«А я думал, забудешь. Держи. Только трос после дела смотай, а то зимой встанет колом».",
-                    VillagePlace.Boris, "Отдать бутылку и взять ключи от УАЗика", VillageEvent.Keys, 0, VillageEvent.Bottle);
+                    "«А я думал, забудешь. Ключ в замке. Только трос после дела смотай, а то зимой встанет колом».",
+                    VillagePlace.Boris, "Отдать бутылку и получить разрешение на поездки", VillageEvent.Keys, 0, VillageEvent.Bottle);
             case Topic.Power:
                 if (!s.Has(VillageEvent.Tamara))
                     return new VillagePage("Баба Тамара  /  Последняя свечка",
@@ -110,11 +110,11 @@ internal static class VillageChapter
                 return new VillagePage("Свет в окне", "«Ты бы видел, как Петрович обрадовался. Включил холодильник, а сам сидит и слушает, как гудит». — Тамара");
             case Topic.Road:
                 if (!s.Has(VillageEvent.Keys))
-                    return new VillagePage("Старая дорога", "За деревней лес лёг поперёк дороги. Дальше размыло переправу и насыпь. Сначала договорись с Борисом об УАЗике с лебёдкой.", VillagePlace.Boris);
+                    return new VillagePage("Старая дорога", "За деревней лес лёг поперёк дороги. Дальше размыло переправу и насыпь. Сначала договорись с Борисом о «Буханке» с лебёдкой.", VillagePlace.Boris);
                 if (!s.Has(VillageEvent.Trees))
                 {
                     if (!s.Has(VillageEvent.Pulley)) return Pulley();
-                    return new VillagePage("01  /  Бурелом", "За поворотом раскисла колея, но УАЗик прошёл. Блок лебёдки пригодится для тяжёлых стволов. Вытащим их на обочину.",
+                    return new VillagePage("01  /  Бурелом", "За поворотом раскисла колея, но «Буханка» прошла. Блок лебёдки пригодится для тяжёлых стволов. Вытащим их на обочину.",
                         VillagePlace.Windfall, "Растащить завал лебёдкой", VillageEvent.Trees);
                 }
                 if (!s.Has(VillageEvent.Crossing))
@@ -129,7 +129,7 @@ internal static class VillageChapter
                     return new VillagePage("03  /  Размытая насыпь", "Осталась колея у поворота на Раздолькино. Самосвалы ждут на сухой стороне.",
                         VillagePlace.Washout, "Принять щебень и открыть проезд", VillageEvent.Road, 0, VillageEvent.Gravel);
                 }
-                return new VillagePage("Дорога открыта", "До Раздолькино снова можно доехать на УАЗике. Рейсы отправляются с обеих станций. Пора подыскать соседей.");
+                return new VillagePage("Дорога открыта", "До Раздолькино снова можно доехать на «Буханке». Рейсы отправляются с обеих станций. Пора подыскать соседей.");
             case Topic.Neighbours:
                 if (!s.Has(VillageEvent.Home | VillageEvent.Power | VillageEvent.Road))
                     return new VillagePage("Чтобы деревня жила", "Тамара бережёт ключи от соседнего дома. У её дочки двое детей. Они бы вернулись, будь здесь свет и дорога.\n\nСначала открой родной дом, восстанови линию и проезд.");
@@ -172,19 +172,19 @@ internal static class VillageChapter
                 return new VillagePage("Подработка на станции", "Грузчики ищут сменщика. Час разгрузки — 40 руб. Забрать плату можно сразу.",
                     inTown ? VillagePlace.Market : VillagePlace.Halt, "Разгрузить вагон  /  +40 руб.", action: VillageAction.Shift);
             case Topic.Uaz:
-                if (!s.Has(VillageEvent.Road)) return new VillagePage("Между деревнями", "Пока не восстановлена насыпь, через тайгу идёт только дрезина. Для проезда на УАЗике закончи все три участка дороги.");
-                return new VillagePage("Рейс на УАЗике", "Дрезина останется у платформы. Поездка по старой дороге займёт полчаса.",
+                if (!s.Has(VillageEvent.Road)) return new VillagePage("Между деревнями", "Пока не восстановлена насыпь, через тайгу идёт только дрезина. Для проезда на «Буханке» закончи все три участка дороги.");
+                return new VillagePage("Рейс на «Буханке»", "Дрезина останется у платформы. Поездка по старой дороге займёт полчаса.",
                     inTown ? VillagePlace.Market : VillagePlace.Halt, inTown ? "В Гнетыши" : "В Раздолькино", action: VillageAction.Ride);
             default:
-                if (!s.Has(VillageEvent.Keys)) return new VillagePage("Эвакуация", "Сначала получи у Бориса ключи от УАЗика.");
-                return new VillagePage("Лебёдка УАЗика", "Заглуши Marussia, выйди и отойди на 6–24 м в сторону твёрдой земли. Трос потянет кузов к выбранной точке. Повторное нажатие отпустит трос.",
+                if (!s.Has(VillageEvent.Keys)) return new VillagePage("Эвакуация", "Сначала получи у Бориса ключи от «Буханки».");
+                return new VillagePage("Лебёдка «Буханки»", "Заглуши Marussia, выйди и отойди на 6–24 м в сторону твёрдой земли. Трос потянет кузов к выбранной точке. Повторное нажатие отпустит трос.",
                     VillagePlace.Car, "Включить или отпустить лебёдку", action: VillageAction.Winch);
         }
     }
 
     static VillagePage Bottle() => new VillagePage("Продукты  /  Раздолькино", "На нижней полке осталась бутылка с выцветшей этикеткой. Продавщица сразу спрашивает: «Опять для Бориса?»",
         VillagePlace.Market, "Взять бутылку водки", VillageEvent.Bottle, 20);
-    static VillagePage Pulley() => new VillagePage("Автозапчасти  /  Раздолькино", "Для завала нужен усиленный блок с серьгой под трос УАЗика.",
+    static VillagePage Pulley() => new VillagePage("Автозапчасти  /  Раздолькино", "Для завала нужен усиленный блок с серьгой под трос «Буханки».",
         VillagePlace.Market, "Купить блок лебёдки", VillageEvent.Pulley, 35);
     static VillagePage Cable() => new VillagePage("Стройматериалы  /  Раздолькино", "Комплект для ремонта линии на Гнетыши.",
         VillagePlace.Market, "Заказать провод и изоляторы", VillageEvent.Cable, 55);

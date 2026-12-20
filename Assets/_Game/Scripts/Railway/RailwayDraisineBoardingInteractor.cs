@@ -47,6 +47,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     private float cameraYaw;
     private float cameraPitch;
     private bool seated;
+    private BuhankaController van;
 
     private readonly List<MonoBehaviour> suspendedBehaviours = new List<MonoBehaviour>();
     private readonly List<bool> suspendedStates = new List<bool>();
@@ -84,6 +85,11 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     {
         if (seated)
         {
+            if (van)
+            {
+                UpdateDriverLook();
+                return;
+            }
             if (seatedVehicle == null)
             {
                 ForceExit();
@@ -137,6 +143,32 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         if (!vehicle.TryRegisterDriver(this))
             return false;
 
+        Seat(vehicle.DriverSeat, vehicle.CameraSeat, vehicle.ExitPoint);
+        seatedVehicle = vehicle;
+        SetPrompt("E — выйти | W/S — скорость | R — двигатель");
+        return true;
+    }
+
+    internal bool BoardVan(BuhankaController driver, Transform seat, Transform eyes, Transform exit)
+    {
+        if (seated || !playerRoot || !playerCamera || !isActiveAndEnabled) return false;
+        van = driver;
+        Seat(seat, eyes, exit);
+        SetPrompt(string.Empty);
+        return true;
+    }
+
+    internal void LeaveVan(Vector3 feet, Quaternion rotation)
+    {
+        if (!van) return;
+        lastSafeExitPosition = feet + Vector3.up * (characterController
+            ? characterController.height * .5f - characterController.center.y + .05f : .1f);
+        lastSafeExitRotation = rotation;
+        ExitInternal(false);
+    }
+
+    private void Seat(Transform seat, Transform eyes, Transform exit)
+    {
         if (restoreCoroutine != null)
         {
             StopCoroutine(restoreCoroutine);
@@ -168,24 +200,21 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         SuspendPlayerBehaviours();
         HidePlayerRenderers(true);
 
-        lastSafeExitPosition = vehicle.ExitPoint.position;
-        lastSafeExitRotation = vehicle.ExitPoint.rotation;
-        playerRoot.SetParent(vehicle.DriverSeat, true);
-        playerRoot.SetPositionAndRotation(vehicle.DriverSeat.position, vehicle.DriverSeat.rotation);
-        cameraTransform.SetParent(vehicle.CameraSeat, false);
+        lastSafeExitPosition = exit.position;
+        lastSafeExitRotation = exit.rotation;
+        playerRoot.SetParent(seat, true);
+        playerRoot.SetPositionAndRotation(seat.position, seat.rotation);
+        cameraTransform.SetParent(eyes, false);
         cameraTransform.localPosition = Vector3.zero;
         cameraTransform.localRotation = Quaternion.identity;
         cameraYaw = 0f;
         cameraPitch = 0f;
-        seatedVehicle = vehicle;
         seated = true;
-        SetPrompt("E — выйти | W/S — скорость | R — двигатель");
-        return true;
     }
 
     public bool TryExit()
     {
-        if (!seated || (seatedVehicle != null && !seatedVehicle.IsStopped))
+        if (van || !seated || (seatedVehicle != null && !seatedVehicle.IsStopped))
             return false;
         ExitInternal(false);
         return true;
@@ -207,6 +236,8 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         Quaternion exitRotation = previous != null && previous.ExitPoint != null
             ? previous.ExitPoint.rotation : lastSafeExitRotation;
 
+        if (van) van.Park();
+        van = null;
         seatedVehicle = null;
         seated = false;
         if (activity != null) activity.SetDrivingState(false);
@@ -294,14 +325,19 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         suspendedStates.Clear();
     }
 
+    private Renderer[] seatedRenderers;
+
     private void HidePlayerRenderers(bool hide)
     {
         if (hide)
         {
             hiddenRendererStates.Clear();
-            if (hideWhileSeated == null)
+            seatedRenderers = hideWhileSeated;
+            if (van && (seatedRenderers == null || seatedRenderers.Length == 0))
+                seatedRenderers = playerRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if (seatedRenderers == null)
                 return;
-            foreach (Renderer renderer in hideWhileSeated)
+            foreach (Renderer renderer in seatedRenderers)
             {
                 hiddenRendererStates.Add(renderer != null && renderer.enabled);
                 if (renderer != null)
@@ -309,12 +345,13 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
             }
             return;
         }
-        if (hideWhileSeated == null)
+        if (seatedRenderers == null)
             return;
-        for (int i = 0; i < hideWhileSeated.Length && i < hiddenRendererStates.Count; i++)
-            if (hideWhileSeated[i] != null)
-                hideWhileSeated[i].enabled = hiddenRendererStates[i];
+        for (int i = 0; i < seatedRenderers.Length && i < hiddenRendererStates.Count; i++)
+            if (seatedRenderers[i] != null)
+                seatedRenderers[i].enabled = hiddenRendererStates[i];
         hiddenRendererStates.Clear();
+        seatedRenderers = null;
     }
 
     private void UpdateDriverLook()

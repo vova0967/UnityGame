@@ -18,6 +18,23 @@ public sealed partial class VillageJourney : MonoBehaviour
     MarussiaGarage garage;
     VillageEvent state;
     static bool leavingIntro;
+    BorisBehaviour boris;
+    internal bool Agreed => state.Has(VillageEvent.Boris);
+    internal bool HasVan => state.Has(VillageEvent.Keys);
+    internal bool HasBottle => state.Has(VillageEvent.Bottle);
+    internal bool JournalOpen => open;
+
+    internal bool BorisDeal(bool handover)
+    {
+        if (HasVan || Agreed != handover || (handover && !HasBottle)) return false;
+        if (handover)
+        {
+            Complete(VillageEvent.Keys, VillageEvent.Bottle);
+            if (boris) boris.Exchange();
+        }
+        else Complete(VillageEvent.Boris);
+        return true;
+    }
     bool started, passedBranch, open, autoStart, readIntro;
     Topic topic;
     int item;
@@ -57,6 +74,12 @@ public sealed partial class VillageJourney : MonoBehaviour
         rider = player ? player.GetComponentInChildren<RailwayDraisineBoardingInteractor>() : null;
         ray = player ? player.GetComponentInChildren<CameraRayManager>() : null;
         garage = FindAnyObjectByType<MarussiaGarage>();
+        state = (VillageEvent)PlayerPrefs.GetInt(SaveKey, 0);
+        started = Arrived;
+        var model = GameObject.Find("alkash (1)") ?? GameObject.Find("alkash");
+        if (model) boris = BorisBehaviour.Install(model, this);
+        var van = GameObject.Find("buhanka");
+        if (van && rider && ray) BuhankaController.Install(van, this, rider, ray);
         if (!player || !rider || !ray || !rail || !rail.IsReady || !FindLine())
         {
             Debug.LogWarning("Гнетыши — проверьте игрока, дрезину и две стрелки в title 3.", this);
@@ -66,8 +89,6 @@ public sealed partial class VillageJourney : MonoBehaviour
 
         var station = GameObject.Find("SM_Electrical_Substation");
         substation = station ? station.transform.position : new Vector3(460, 60, 435);
-        state = (VillageEvent)PlayerPrefs.GetInt(SaveKey, 0);
-        started = Arrived;
         if (started) SetRoute();
         autoStart &= !started;
         if (state.Has(VillageEvent.Power)) SupplyPower();
@@ -212,6 +233,7 @@ public sealed partial class VillageJourney : MonoBehaviour
         PlayerPrefs.SetInt(SaveKey, (int)state);
         PlayerPrefs.Save();
         Publish();
+        if (boris) boris.RefreshDialogue();
         if (grant == VillageEvent.Power) SupplyPower();
     }
 
@@ -236,6 +258,11 @@ public sealed partial class VillageJourney : MonoBehaviour
         if (!Near(p.Place)) { Tell("Подойди ближе к месту задания."); return; }
         if (Aboard && p.Place != VillagePlace.Market && p.Place != VillagePlace.Halt)
         { Tell("Выйди из дрезины."); return; }
+        if (p.Place == VillagePlace.Boris && boris)
+        {
+            Tell("Подойди к Борису и нажми Y, чтобы поговорить.");
+            return;
+        }
         var money = PlayerMoneySystem.Instance;
         var needs = PlayerNeedsSystem.Instance;
         var clock = GameTimeSystem.Instance;

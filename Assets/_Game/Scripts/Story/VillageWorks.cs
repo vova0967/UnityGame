@@ -17,7 +17,7 @@ public sealed partial class VillageJourney
             case VillagePlace.Market: return market;
             case VillagePlace.Halt: return halt;
             case VillagePlace.Home: return new Vector3(535, 61, 469);
-            case VillagePlace.Boris: return new Vector3(416, 61, 460);
+            case VillagePlace.Boris: return boris ? boris.transform.position : new Vector3(416, 61, 460);
             case VillagePlace.Tamara: return new Vector3(450, 61, 473);
             case VillagePlace.Shop: return garage && garage.checkout ? garage.checkout.position : new Vector3(541, 60, 471);
             case VillagePlace.Substation: return substation;

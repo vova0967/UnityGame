@@ -6,10 +6,10 @@ public sealed partial class VillageJourney
     static readonly string[] Tabs = {
         "Дедово письмо", "Уговор с Борисом", "Линия электропередачи", "Старая дорога",
         "Новые соседи", "Продукты", "Автозапчасти", "Стройматериалы",
-        "Лавка Петровича", "Подработка", "Рейс на УАЗике", "Эвакуация"
+        "Лавка Петровича", "Подработка", "Рейс на «Буханке»", "Эвакуация"
     };
     static readonly string[] Places = {
-        "", "Раздолькино", "Гнетыши · платформа", "Дом дедушки и бабушки", "Калитка Бориса",
+        "", "Раздолькино", "Гнетыши · платформа", "Дом дедушки и бабушки", "Борис",
         "Баба Тамара", "Лавка Петровича", "Подстанция", "Опора ЛЭП", "Бурелом",
         "Чёрный ручей", "Насыпь", "Соседний дом", "Marussia"
     };
@@ -117,7 +117,7 @@ public sealed partial class VillageJourney
     {
         string list = "";
         if (state.Has(VillageEvent.Bottle)) list += "водка · ";
-        if (state.Has(VillageEvent.Keys)) list += "ключи УАЗа · ";
+        if (state.Has(VillageEvent.Keys)) list += "доступ к «Буханке» · ";
         if (state.Has(VillageEvent.Pulley)) list += "блок · ";
         if (state.Has(VillageEvent.Cable)) list += "провод · ";
         if (state.Has(VillageEvent.Timber)) list += "брус и труба · ";

@@ -10,8 +10,8 @@ public sealed class NPCReactionController : MonoBehaviour
     [SerializeField] private NPCDialogueDefinition dialogue;
     [Header("Конфликт — метры и секунды")]
     [Min(1)] public int provocationsToFight = 2;
-    [Min(1f)] public float calmSeconds = 14f;
-    [Min(1f)] public float pursuitSeconds = 9f;
+    [Min(1f)] public float calmSeconds = 60f;
+    [Min(1f)] public float pursuitSeconds = 28f;
     [Min(1f)] public float pursuitRadius = 16f;
     [Min(0.5f)] public float punchRange = 1.5f;
     [Min(0f)] public float punchDamage = 8f;
@@ -21,7 +21,7 @@ public sealed class NPCReactionController : MonoBehaviour
     [Header("Попадание в голову")]
     [Min(0.1f)] public float heavyMassKg = 2f;
     [Min(1f)] public float knockoutJoules = 22f;
-    [Min(1f)] public float unconsciousSeconds = 20f;
+    [Min(1f)] public float unconsciousSeconds = 180f;
     [SerializeField] private NPCReaction reaction;
     [SerializeField] private int anger;
 
@@ -58,8 +58,50 @@ public sealed class NPCReactionController : MonoBehaviour
 
     private bool Navigable => agent && agent.isActiveAndEnabled && agent.isOnNavMesh;
 
+    internal void SetDialogue(NPCDialogueDefinition value) => dialogue = value;
+    internal BorisBehaviour Boris { get; private set; }
+    internal Transform Glance { get; private set; }
+    private NPCPlayerInteraction visitor;
+    private float scanAt, lastSeen = -10000f;
+    private bool nearby;
+    private static readonly string[] Greetings = { "Давно тебя не видно! Как дела?", "А, знакомые лица!", "Здорово! Как сам?" };
+
+    private void NoticeVisitor()
+    {
+        if (Time.time < scanAt) return;
+        scanAt = Time.time + .25f;
+        if (!visitor)
+        {
+            visitor = FindAnyObjectByType<NPCPlayerInteraction>();
+            if (!visitor) { scanAt += 2f; return; }
+        }
+        var eye = visitor.transform;
+        float range = (eye.position - transform.position).sqrMagnitude;
+        if (!visitor.Available || range > 49 || !Visible(eye) || (Boris && Boris.Resting) || Pose == NPCActivityKind.Sleep)
+        {
+            Glance = null;
+            nearby = false;
+            return;
+        }
+        Glance = eye;
+        if (range > 16) return;
+        if (!nearby && Time.time - lastSeen > 120 && anger == 0)
+        {
+            string words = Boris ? Boris.Greeting : Greetings[Random.Range(0, Greetings.Length)];
+            visitor.Notify(DisplayName + " — " + words);
+            if (performance) performance.Speak(NPCExpression.Friendly, words, null);
+        }
+        nearby = true;
+        lastSeen = Time.time;
+    }
+
     private void Awake()
     {
+        Boris = GetComponent<BorisBehaviour>();
+        // Migrate the original serialized defaults without changing custom timings.
+        if (calmSeconds == 14f) calmSeconds = 60f;
+        if (pursuitSeconds == 9f) pursuitSeconds = 28f;
+        if (unconsciousSeconds == 20f) unconsciousSeconds = 180f;
         brain = GetComponent<NPCBrainController>();
         doors = GetComponent<NPCDoorInteractionController>();
         agent = GetComponent<NavMeshAgent>();
@@ -147,14 +189,18 @@ public sealed class NPCReactionController : MonoBehaviour
             reaction == NPCReaction.Unconscious || reaction == NPCReaction.Recovering ||
             brain.CrossingDoor || Time.time - lastOffence < 0.45f) return;
         lastOffence = Time.time;
-        if (reaction == NPCReaction.Pursuit) return; // Never extend a running chase.
+        if (reaction == NPCReaction.Pursuit)
+        {
+            if (target == player) until = Time.time + pursuitSeconds;
+            return;
+        }
         if (Time.time >= calmAt) anger = 0;
         anger++;
         calmAt = Time.time + calmSeconds;
         if (anger < provocationsToFight)
         {
             Interrupt(NPCReaction.Warning, player);
-            until = Time.time + 2.8f;
+            until = Time.time + 6f;
             switch (kind)
             {
                 case NPCProvocation.Gesture: Warn("Руки при себе держи!"); break;
@@ -237,7 +283,8 @@ public sealed class NPCReactionController : MonoBehaviour
 #endif
         if (Time.deltaTime <= 0f) return;
         if (anger > 0 && Time.time >= calmAt) anger = 0;
-        if (reaction == NPCReaction.Routine) return;
+        if (reaction == NPCReaction.Routine) { NoticeVisitor(); return; }
+        Glance = null;
         if (reaction == NPCReaction.Unconscious)
         {
             if (Time.time >= until) Wake(true);
@@ -268,7 +315,9 @@ public sealed class NPCReactionController : MonoBehaviour
         return delta.magnitude;
     }
 
-    private bool Visible()
+    private bool Visible() => Visible(target);
+
+    private bool Visible(Transform target)
     {
         Vector3 start = head ? head.position : transform.position + Vector3.up * agent.height * 0.85f;
         Vector3 delta = target.position - start;
@@ -298,8 +347,11 @@ public sealed class NPCReactionController : MonoBehaviour
         bool visible = Visible();
         if (visible) lostAt = 0f;
         else if (lostAt == 0f) lostAt = Time.time;
+        bool close = visible && distance <= 5f;
+        if (close) until = Mathf.Max(until, Time.time + 8f);
+        bool boundary = (transform.position - origin).sqrMagnitude >= pursuitRadius * pursuitRadius;
         if (Time.time >= until || distance > pursuitRadius ||
-            (transform.position - origin).sqrMagnitude >= pursuitRadius * pursuitRadius ||
+            (boundary && !close) ||
             (!visible && Time.time - lostAt > 2f) || !Navigable)
         {
             anger = 0;
@@ -308,7 +360,7 @@ public sealed class NPCReactionController : MonoBehaviour
         }
         bool near = distance <= punchRange && visible &&
             Mathf.Abs(target.position.y - transform.position.y - agent.height * 0.75f) < punchRange;
-        if (near || pendingPunch || Time.time < flinchUntil)
+        if (near || (boundary && Vector3.Distance(target.position, origin) > pursuitRadius) || pendingPunch || Time.time < flinchUntil)
         {
             agent.isStopped = true;
             bool facing = FaceTarget();
@@ -322,7 +374,7 @@ public sealed class NPCReactionController : MonoBehaviour
             {
                 pendingPunch = true;
                 PunchTime = Time.time;
-                impactAt = Time.time + 0.29f;
+                impactAt = Time.time + (Boris ? Boris.StrikeDelay : 0.29f);
                 nextPunch = Time.time + punchInterval;
             }
             return;

@@ -9,13 +9,14 @@ public sealed class NPCPerformance : MonoBehaviour
     private Animator animator;
     private Transform jaw, chest, head;
     private SkinnedMeshRenderer face;
-    private readonly int[] slots = { -1, -1, -1, -1, -1, -1, -1 };
-    private readonly float[] weights = new float[7];
+    private readonly int[] slots = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    private readonly float[] weights = new float[8];
     private readonly float[] samples = new float[128];
     private readonly Transform[] fingers = new Transform[24];
     private readonly Quaternion[] fingerRest = new Quaternion[24];
     private Quaternion jawRest, chestRest, headRest;
     private bool posed, curled;
+    private Vector2 gaze;
     private float start, end, blinkAt, mouth, guard;
     private NPCExpression expression;
     private AudioSource voice;
@@ -38,10 +39,11 @@ public sealed class NPCPerformance : MonoBehaviour
                 switch (key.Substring(key.LastIndexOf('.') + 1))
                 {
                     case "smile": slots[0] = i; break;
-                    case "sad": slots[1] = i; break;
-                    case "y": slots[2] = i; break;
-                    case "eye": slots[3] = i; break;
-                    case "brownuo": case "brownup": case "browup": slots[4] = i; break;
+                    case "agly": case "sad": slots[1] = i; break;
+                    case "sayy": case "y": slots[2] = i; break;
+                    case "closeeye": case "eye": slots[3] = i; break;
+                    case "scare": slots[7] = i; break;
+                    case "brovuped": case "brownuo": case "brownup": case "browup": slots[4] = i; break;
                     case "left": slots[5] = i; break;
                     case "right": case "roghht": slots[6] = i; break;
                 }
@@ -159,8 +161,8 @@ public sealed class NPCPerformance : MonoBehaviour
         if (!owner) return;
         bool down = owner.Reaction == NPCReaction.Unconscious;
         bool fighting = owner.Reaction == NPCReaction.Pursuit;
-        bool sleeping = owner.Pose == NPCActivityKind.Sleep;
-        guard = Mathf.MoveTowards(guard, fighting ? 1f : 0f, Time.deltaTime * 6f);
+        bool sleeping = owner.Boris ? owner.Boris.Sleeping : owner.Pose == NPCActivityKind.Sleep;
+        guard = Mathf.MoveTowards(guard, fighting && !owner.Boris ? 1f : 0f, Time.deltaTime * 6f);
         AnimateFace(sleeping || down, fighting);
         if (down || owner.Reaction == NPCReaction.Recovering || !animator.enabled) return;
         posed = true;
@@ -181,7 +183,20 @@ public sealed class NPCPerformance : MonoBehaviour
         if (head)
         {
             headRest = head.localRotation;
-            float nod = sleeping ? 28f : mouth * 2f - recoil * 14f;
+            Vector2 desired = Vector2.zero;
+            Transform focus = owner.Glance;
+            if (owner.Boris && owner.Target) focus = owner.Target;
+            if (focus && !sleeping)
+            {
+                Vector3 local = owner.transform.InverseTransformDirection((focus.position - head.position).normalized);
+                if (local.z > -.15f)
+                    desired = new Vector2(Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg,-56,56),
+                        -Mathf.Clamp(Mathf.Asin(Mathf.Clamp(local.y,-1,1)) * Mathf.Rad2Deg,-24,24));
+            }
+            gaze = Vector2.Lerp(gaze, desired, 1f - Mathf.Exp(-8f * Time.deltaTime));
+            head.rotation = Quaternion.AngleAxis(gaze.x, Vector3.up) *
+                Quaternion.AngleAxis(gaze.y, owner.transform.right) * head.rotation;
+            float nod = sleeping && !owner.Boris ? 28f : mouth * 2f - recoil * 14f;
             head.rotation = Quaternion.AngleAxis(nod, transform.right) * head.rotation;
         }
         if (guard > 0f)
@@ -225,6 +240,7 @@ public sealed class NPCPerformance : MonoBehaviour
         Blend(3, closed ? 100f : blink * 100f);
         Blend(4, mood == NPCExpression.Surprised ? 83f : mouth * 32f);
         Blend(5, 24f * Mathf.Max(0f, -side));
+        Blend(7, mood == NPCExpression.Surprised ? 60f : 0f);
         Blend(6, 24f * Mathf.Max(0f, side));
     }
 

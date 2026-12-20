@@ -47,6 +47,10 @@ public sealed class NPCScheduleEntry
 
     [Tooltip("В дождь или грозу вместо уличного занятия идти в это укрытие. Пусто — оставить занятие.")]
     [SerializeField] private string rainPointId;
+    internal static NPCScheduleEntry Daily(string point, NPCActivityKind kind, int from, int to, string cover)
+        => new NPCScheduleEntry { entryName = point, activity = kind, startHour = from,
+            endHour = to, endMinute = 0, targetPointId = point, rainPointId = cover };
+
     public string RainPointId => rainPointId;
 
     [Tooltip("Необязательное состояние Animator для занятия. Если пусто, используется состояние точки.")]
@@ -230,6 +234,8 @@ public sealed class NPCScheduleDefinition :
 
     public IReadOnlyList<NPCScheduleEntry>
         Entries => entries;
+
+    internal void Add(NPCScheduleEntry entry) => entries.Add(entry);
 
     public int EntryCount =>
         entries != null
