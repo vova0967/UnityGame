@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopItemDefinition
   itemId: _cucumber
   localizationTable: ItemData
-  localizationKey: '_cucumber '
+  localizationKey: _cucumber
   fallbackName: "\u0422\u043E\u0432\u0430\u0440"
   price: 15
   productPrefab: {fileID: 195070801992728280, guid: 6f9172b320809f54aa45f309f7749d26, type: 3}
