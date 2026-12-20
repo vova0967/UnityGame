@@ -52,11 +52,13 @@ public class PlayerNeedsActivityController : MonoBehaviour
     [Tooltip("Сколько стресса добавляется за каждые реальные 10% изменения затяжки болта ключом. При 0.5 полностью обработанный болт добавит 5 единиц стресса.")]
     [SerializeField, Min(0f)] private float wrenchStressPer10PercentBoltProgress = 0.5f;
 
-    [Header("Будущий режим вождения")]
+    [Header("Вождение")]
     [Tooltip("Изменение стресса за минуту вождения. По текущему дизайну должно оставаться 0.")]
     [SerializeField] private float drivingStressPerMinute = 0f;
 
     private float accumulatedTime;
+    private float walkSeconds, runSeconds, crouchSeconds, driveSeconds;
+    private float excessKgSeconds;
     private bool isDriving;
     private CameraRayManager subscribedRayManager;
 
@@ -68,6 +70,8 @@ public class PlayerNeedsActivityController : MonoBehaviour
         CameraRayManager rayManager)
     {
         UnsubscribeFromRayManager();
+        if (movementController != null)
+            movementController.Jumped -= HandleJumped;
 
         needsSystem = needs;
         movementController = movement;
@@ -75,12 +79,14 @@ public class PlayerNeedsActivityController : MonoBehaviour
 
         if (isActiveAndEnabled)
         {
+            if (movementController != null)
+                movementController.Jumped += HandleJumped;
             SubscribeToRayManager();
         }
     }
 
     /// <summary>
-    /// Заготовка для будущего контроллера автомобиля.
+    /// При посадке в транспорт исключаем затраты на ходьбу.
     /// Пока drivingStressPerMinute = 0, поэтому само вождение не меняет стресс.
     /// </summary>
     public void SetDrivingState(bool driving)
@@ -115,84 +121,62 @@ public class PlayerNeedsActivityController : MonoBehaviour
         UnsubscribeFromRayManager();
     }
 
-    private void Update()
+    // Sample after movement and boarding. Charge only the time actually spent
+    // in each state, not the last frame's state multiplied by the entire tick.
+    private void LateUpdate()
     {
         if (needsSystem == null || movementController == null || needsSystem.IsDead)
         {
+            ResetActivity();
             return;
         }
 
-        accumulatedTime += Time.deltaTime;
-
-        float tick = Mathf.Max(0.1f, activityTickSeconds);
-        if (accumulatedTime < tick)
-        {
-            return;
-        }
-
-        float elapsed = accumulatedTime;
-        accumulatedTime = 0f;
-        ApplyActivity(elapsed);
-    }
-
-    private void ApplyActivity(float elapsedSeconds)
-    {
-        float minutes = elapsedSeconds / 60f;
-
-        // Когда появится управление автомобилем, оно явно переключит это состояние.
-        // Вождение не должно одновременно считаться ходьбой или бегом.
+        float dt = Time.deltaTime;
+        accumulatedTime += dt;
         if (isDriving)
         {
-            ApplySignedStress(drivingStressPerMinute * minutes);
-            return;
+            driveSeconds += dt;
         }
-
-        if (movementController.IsMoving)
+        else
         {
-            if (movementController.IsRunning)
+            if (movementController.isActiveAndEnabled && movementController.IsMoving)
             {
-                needsSystem.AddThirst(runningThirstPerMinute * minutes);
-                needsSystem.AddFatigue(runningFatiguePerMinute * minutes);
-                needsSystem.AddHunger(runningHungerPerMinute * minutes);
-                needsSystem.MakeDirty(runningCleanlinessLossPerMinute * minutes);
-                needsSystem.AddStress(runningStressPerMinute * minutes);
+                if (movementController.IsRunning) runSeconds += dt;
+                else if (movementController.IsCrouching) crouchSeconds += dt;
+                else walkSeconds += dt;
             }
-            else if (movementController.IsCrouching)
-            {
-                needsSystem.AddThirst(crouchThirstPerMinute * minutes);
-                needsSystem.AddFatigue(crouchFatiguePerMinute * minutes);
-                needsSystem.MakeDirty(crouchCleanlinessLossPerMinute * minutes);
-                needsSystem.AddStress(crouchStressPerMinute * minutes);
-            }
-            else
-            {
-                needsSystem.AddThirst(walkingThirstPerMinute * minutes);
-                needsSystem.AddFatigue(walkingFatiguePerMinute * minutes);
-                needsSystem.MakeDirty(walkingCleanlinessLossPerMinute * minutes);
-                needsSystem.AddStress(walkingStressPerMinute * minutes);
-            }
+
+            if (cameraRayManager != null && cameraRayManager.IsHoldingObject)
+                excessKgSeconds += Mathf.Max(0f, cameraRayManager.HeldMass - freeCarryMass) * dt;
         }
 
-        ApplyCarryLoad(minutes);
+        if (accumulatedTime < Mathf.Max(0.1f, activityTickSeconds))
+            return;
+
+        float walk = walkSeconds / 60f;
+        float run = runSeconds / 60f;
+        float crouch = crouchSeconds / 60f;
+        float drive = driveSeconds / 60f;
+        float load = excessKgSeconds / 600f;
+        ResetActivity();
+
+        float thirst = walkingThirstPerMinute * walk + runningThirstPerMinute * run +
+                       crouchThirstPerMinute * crouch + carriedThirstPer10KgPerMinute * load;
+        float fatigue = walkingFatiguePerMinute * walk + runningFatiguePerMinute * run +
+                        crouchFatiguePerMinute * crouch + carriedFatiguePer10KgPerMinute * load;
+        float dirt = walkingCleanlinessLossPerMinute * walk + runningCleanlinessLossPerMinute * run +
+                     crouchCleanlinessLossPerMinute * crouch;
+        if (thirst > 0f) needsSystem.AddThirst(thirst);
+        if (fatigue > 0f) needsSystem.AddFatigue(fatigue);
+        if (dirt > 0f) needsSystem.MakeDirty(dirt);
+        if (run > 0f) needsSystem.AddHunger(runningHungerPerMinute * run);
+        ApplySignedStress(walkingStressPerMinute * walk + runningStressPerMinute * run +
+                          crouchStressPerMinute * crouch + drivingStressPerMinute * drive);
     }
 
-    private void ApplyCarryLoad(float minutes)
+    private void ResetActivity()
     {
-        if (cameraRayManager == null || !cameraRayManager.IsHoldingObject)
-        {
-            return;
-        }
-
-        float carriedMass = cameraRayManager.HeldMass;
-        float extraMass = Mathf.Max(0f, carriedMass - freeCarryMass);
-        if (extraMass <= 0f)
-        {
-            return;
-        }
-
-        float tensOfKg = extraMass / 10f;
-        needsSystem.AddThirst(carriedThirstPer10KgPerMinute * tensOfKg * minutes);
-        needsSystem.AddFatigue(carriedFatiguePer10KgPerMinute * tensOfKg * minutes);
+        accumulatedTime = walkSeconds = runSeconds = crouchSeconds = driveSeconds = excessKgSeconds = 0f;
     }
 
     private void HandleJumped()
