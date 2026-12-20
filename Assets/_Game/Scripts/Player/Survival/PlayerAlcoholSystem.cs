@@ -50,7 +50,6 @@ namespace Game.Player.Survival
 
         private void Awake()
         {
-            RegisterInstance();
             ResolveReferences();
         }
 
@@ -69,6 +68,7 @@ namespace Game.Player.Survival
 
         private void OnDisable()
         {
+            if (Instance == this) Instance = null;
             UnbindTime();
         }
 

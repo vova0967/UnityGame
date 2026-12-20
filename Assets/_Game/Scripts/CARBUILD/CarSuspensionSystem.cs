@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CarSuspensionSystem : MonoBehaviour
@@ -62,6 +63,7 @@ public class CarSuspensionSystem : MonoBehaviour
 
     // Смещение ступицы по вертикали (вычисляется динамически через луч)
     private float dynamicHeightOffset = 0f;
+    private readonly List<CarPart> childParts = new List<CarPart>(8);
 
     public bool IsSuspensionFullyInitialized()
     {
@@ -114,10 +116,8 @@ public class CarSuspensionSystem : MonoBehaviour
 
     if (!isHubInitialized || !isTopArmInitialized || !isBottomArmInitialized) return;
 
-    // --- НОВЫЙ БЛОК: Автоматическое динамическое обновление радиуса ---
-    // Ищем компонент CarPart на самой ступице и всех деталях, которые к ней прикреплены (дочерних)
-    CarPart[] childParts = wheelHub.GetComponentsInChildren<CarPart>();
-    float maxDetectedRadius = 0.3f; // Базовое значение по умолчанию, если ничего не нашли
+    wheelHub.GetComponentsInChildren(false, childParts);
+    float maxDetectedRadius = 0f;
 
     foreach (CarPart part in childParts)
     {
@@ -131,8 +131,8 @@ public class CarSuspensionSystem : MonoBehaviour
             }
         }
     }
-    // Перезаписываем калибровку живым максимальным значением
-    wheelRadiusCalibration = maxDetectedRadius;
+    // Если колесо снято, снова используем калибровку из Inspector.
+    float wheelRadius = maxDetectedRadius > 0f ? maxDetectedRadius : Mathf.Max(0f, wheelRadiusCalibration);
     // --------------------------------==================================
 
     if (tPoint2 == null) tPoint2 = topArm.transform.Find(point2Name);
@@ -143,22 +143,22 @@ public class CarSuspensionSystem : MonoBehaviour
 
     if (tPoint2 == null || tPoint5 == null || tPoint3 == null || tPoint6 == null || tPoint7 == null) return;
 
-    CalculateDynamicHeightViaRaycast();
+    CalculateDynamicHeightViaRaycast(wheelRadius);
     CalculateSuspensionGeometry();
 }
 
-    private void CalculateDynamicHeightViaRaycast()
+    private void CalculateDynamicHeightViaRaycast(float wheelRadius)
     {
         Vector3 rayStart = carChassis.TransformPoint(idealHubLocalPosition);
         Vector3 rayDirection = Vector3.down;
 
         RaycastHit hit;
-        float rayDistance = maxSuspensionDrop + wheelRadiusCalibration;
+        float rayDistance = maxSuspensionDrop + wheelRadius;
 
         if (Physics.Raycast(rayStart, rayDirection, out hit, rayDistance, groundLayer, QueryTriggerInteraction.Ignore))
         {
             float distanceToGround = hit.distance;
-            float targetOffset = distanceToGround - wheelRadiusCalibration;
+            float targetOffset = distanceToGround - wheelRadius;
             dynamicHeightOffset = Mathf.Clamp(targetOffset, -maxSuspensionCompress, maxSuspensionDrop);
         }
         else
@@ -175,13 +175,6 @@ private void CalculateSuspensionGeometry()
         Vector3 targetHubPosition = carChassis.TransformPoint(idealHubLocalPosition);
         targetHubPosition.y -= dynamicHeightOffset; 
 
-        Vector3 currentWorldHubPos = carChassis.TransformPoint(idealHubLocalPosition);
-        targetHubPosition.x = currentWorldHubPos.x;
-        targetHubPosition.z = currentWorldHubPos.z;
-
-        Vector3 hubOffset = wheelHub.transform.position - tPoint7.position;
-        wheelHub.transform.position = targetHubPosition + hubOffset;
-
         wheelHub.transform.rotation = carChassis.rotation * idealHubLocalRotation;
 
         Vector3 kingpinAxis = (tPoint3.position - tPoint6.position).normalized;
@@ -190,6 +183,10 @@ private void CalculateSuspensionGeometry()
             Quaternion steeringRotation = Quaternion.AngleAxis(steeringAngle, kingpinAxis);
             wheelHub.transform.rotation = steeringRotation * wheelHub.transform.rotation;
         }
+
+        // The steering pivot moves when the hub rotates. Align the final pose,
+        // not the previous physics frame's offset.
+        wheelHub.transform.position += targetHubPosition - tPoint7.position;
 
         // ------------------------------------------------------------
         // 2. НИЖНИЙ РЫЧАГ (ИСПРАВЛЕНО: Безошибочный SignedAngle относительно кузова)
@@ -203,7 +200,7 @@ private void CalculateSuspensionGeometry()
 
         // Строим два мировых вектора: стартовое направление (в гараже) и текущее (куда ушла ступица)
         // Нам нужно узнать начальное положение точки №5 относительно Pivot №4
-        Vector3 initialBottomDir = (carChassis.rotation * idealBottomArmLocalRotation) * Vector3.forward; 
+        Vector3 initialBottomDir = baseBottomRot * Vector3.forward;
         Vector3 targetBottomDir = tPoint6.position - pivot4;
 
         if (initialBottomDir != Vector3.zero && targetBottomDir != Vector3.zero)
@@ -237,7 +234,7 @@ private void CalculateSuspensionGeometry()
         Quaternion baseTopRot = carChassis.rotation * idealTopArmLocalRotation;
         topArm.transform.rotation = baseTopRot;
 
-        Vector3 initialTopDir = (carChassis.rotation * idealTopArmLocalRotation) * Vector3.forward;
+        Vector3 initialTopDir = baseTopRot * Vector3.forward;
         Vector3 targetTopDir = tPoint3.position - pivot1;
 
         if (initialTopDir != Vector3.zero && targetTopDir != Vector3.zero)
