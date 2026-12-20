@@ -43486,7 +43486,7 @@ Rigidbody:
   m_Mass: 1920
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0.81, z: 0.08}
+  m_CenterOfMass: {x: 0, y: 0.1, z: 0.08}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -46374,7 +46374,7 @@ MonoBehaviour:
   startSpline: {fileID: 959279854}
   startDistance: 0.57
   heightAboveTrack: 0.25
-  maxForwardSpeed: 8
+  maxForwardSpeed: 60
   maxReverseSpeed: 3
   acceleration: 2
   braking: 7
