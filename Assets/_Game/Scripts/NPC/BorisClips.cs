@@ -4,5 +4,4 @@ using UnityEngine;
 public sealed class BorisClips : ScriptableObject
 {
     public AnimationClip[] clips;
-    public GameObject chair, crate;
 }

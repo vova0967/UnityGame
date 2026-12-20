@@ -155,12 +155,6 @@ public sealed class NPCBrainController :
     private int lastEvaluatedHour = -1;
     private int lastEvaluatedMinute = -1;
 
-    internal void Configure(string id, NPCScheduleDefinition routine)
-    {
-        npcId = id;
-        schedule = routine;
-    }
-
     public string NPCId =>
         npcId;
 

@@ -116,8 +116,6 @@ public class CameraRayManager : MonoBehaviour
         }
 
         cameraTransform = cachedCamera.transform;
-        if (cachedCamera.gameObject == gameObject && !GetComponent<NPCPlayerInteraction>())
-            gameObject.AddComponent<NPCPlayerInteraction>();
         playerAudioSource = GetComponent<AudioSource>();
 
         if (controller == null)
@@ -156,12 +154,6 @@ public class CameraRayManager : MonoBehaviour
 
         wrenchIKController =
             cachedCamera.GetComponent<PlayerWrenchIKController>();
-
-        if (wrenchIKController == null)
-        {
-            wrenchIKController =
-                cachedCamera.gameObject.AddComponent<PlayerWrenchIKController>();
-        }
 
         PlayerHandIKController handIKController =
             cachedCamera.GetComponent<PlayerHandIKController>();

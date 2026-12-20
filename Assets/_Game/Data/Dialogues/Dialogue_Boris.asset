@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c27494b94e4f6fb4b1225de101fe7a, type: 3}
+  m_Name: Dialogue_Boris
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogueDefinition
+  speaker: Борис
+  lines:
+  - id: hello
+    text: Дед твой здесь каждый болтик знал. Хочешь на «Буханке» поездить? Принеси бутылку водки из Раздолькино.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Договорились
+      next: 'deal'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Расскажи о деде
+      next: 'family'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: waiting
+    text: Ну что, привёз из Раздолькино, как договаривались?
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: А что с дорогой?
+      next: 'road'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Расскажи о деде
+      next: 'family'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: handover
+    text: Ну что, привёз из Раздолькино, как договаривались?
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: Отдать бутылку
+      next: 'keys'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Расскажи о деде
+      next: 'family'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: granted
+    text: Ключ в замке. Перед выездом проверь тормоза. Лебёдку твой дед ставил.
+    expression: 1
+    voice: {fileID: 0}
+    answers:
+    - text: А что с дорогой?
+      next: 'road'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: Расскажи о деде
+      next: 'family'
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+    - text: До встречи
+      next: ''
+      questId: ''
+      requiredStage: -1
+      setStage: -1
+  - id: deal
+    text: В продуктовом спроси у продавщицы. Я тут буду.
+    expression: 1
+    voice: {fileID: 0}
+    answers: []
+  - id: keys
+    text: Держи слово и ты. Машина твоя на время. Ключ уже в замке.
+    expression: 0
+    voice: {fileID: 0}
+    answers: []
+  - id: road
+    text: Лес повалило. Без блока на лебёдку не суйся. Сначала расчисти просеку.
+    expression: 0
+    voice: {fileID: 0}
+    answers: []
+  - id: family
+    text: Помню, зимой за мной по снегу на дрезине приехал. Сам мёрз, а тулуп мне отдал.
+    expression: 2
+    voice: {fileID: 0}
+    answers: []
+  visits: []

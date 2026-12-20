@@ -13,3 +13,9 @@
 - For code fixes, provide complete changed scripts/files rather than isolated snippets where possible.
 - Do not remove or mass-rename assets, scenes, or project settings without explicit approval.
 - Use Git commits to group related changes, keeping the working baseline restorable.
+
+## Unity scene authoring rule
+
+- Deliver gameplay, mechanics, NPCs, vehicles and props as fully configured, editable objects in the target scene or as ready-to-use prefabs. They must be visible and configurable in the Inspector before Play. Serialize references, tuning, physics, scripts, attachment points, model parts and authored data.
+- Never bootstrap gameplay or spawn, rebuild, replace or auto-install models and components during scene loading, Awake, OnEnable, Start or the first frame. Do not shift this work into an automatic editor hook. If an editor tool is used for authoring, commit the finished scene or prefab with its dependencies and metadata.
+- Runtime code may validate references, read saves, bind existing animation data and operate authored objects. Respect Inspector values. Represent intentional gameplay spawns with configured prefabs and explicit in-game triggers.

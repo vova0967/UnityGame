@@ -4,142 +4,66 @@ using UnityEngine.AI;
 [DisallowMultipleComponent]
 public sealed class BuhankaController : MonoBehaviour
 {
-    static readonly string[] WheelNames = { "FrontL", "FrontR", "RearL", "RearR" };
-    static readonly string[] DoorNames = { "DoorL", "DoorR", "DoorSide", "TailL", "TailR" };
-    static readonly float[] Swing = { 73,-73,-86,104,-104 };
-    static readonly float[] Ratios = { -4.1f, 0, 4.12f, 2.64f, 1.58f, 1 };
-    readonly WheelCollider[] wheels = new WheelCollider[4];
-    readonly Transform[] rims = new Transform[4], doors = new Transform[5];
+    [Header("Связи сцены")]
+    [SerializeField] VillageJourney story;
+    [SerializeField] RailwayDraisineBoardingInteractor rider;
+    [SerializeField] CameraRayManager ray;
+    [SerializeField] Rigidbody chassis;
+    [SerializeField] NavMeshObstacle obstacle;
+    [Header("Кабина")]
+    [SerializeField] Transform seat, eyes, exit;
+    [SerializeField] Transform gear, transfer, key, steering, needle;
+    [SerializeField] bool inserted = true;
+    [Header("Двери — левая, правая, боковая, задние левая и правая")]
+    [SerializeField] Transform[] doors;
+    [SerializeField] float[] openAngles = { 73,-73,-86,104,-104 };
+    [SerializeField, Min(1)] float openingSpeed = 110f;
+    [Header("Колёса — передние Л/П, задние Л/П")]
+    [SerializeField] WheelCollider[] wheels;
+    [SerializeField] Transform[] rims;
+    [SerializeField, Range(1,55)] float steeringLimit = 34;
+    [Header("Трансмиссия — задняя, нейтраль, I–IV")]
+    [SerializeField] float[] ratios = { -4.1f, 0, 4.12f, 2.64f, 1.58f, 1 };
+    [SerializeField, Min(0)] float finalDrive = 4.625f;
+    [SerializeField, Min(1)] float lowRatio = 1.94f;
+    [SerializeField, Min(0)] float peakTorque = 175;
+    [SerializeField, Min(0)] float maxBrakeTorque = 2600;
+
     readonly Quaternion[] wheelRest = new Quaternion[4], doorRest = new Quaternion[5];
     readonly bool[] opened = new bool[5];
     readonly float[] angles = new float[5];
-    Transform gear, transfer, key, steering, needle, seat, eyes, exit;
     Quaternion gearRest, transferRest, keyRest, steeringRest, needleRest;
-    VillageJourney story;
-    RailwayDraisineBoardingInteractor rider;
-    CameraRayManager ray;
-    Rigidbody chassis;
-    NavMeshObstacle obstacle;
-    bool driving, engine, inserted = true, low;
+    bool driving, engine, low;
     int selected = 1;
     float throttle, brake, steer, speed, rpm;
     string prompt;
-    Material rubber, orange;
 
-    internal static void Install(GameObject original, VillageJourney journey,
-        RailwayDraisineBoardingInteractor rider, CameraRayManager ray)
+    static bool Complete<T>(T[] parts, int count) where T : Object =>
+        parts != null && parts.Length == count && System.Array.TrueForAll(parts, part => part != null);
+
+    void Awake()
     {
-        var prefab = Resources.Load<GameObject>("BuhankaRig");
-        if (!prefab) { Debug.LogError("Не найден BuhankaRig.fbx"); return; }
-        var root = new GameObject("Буханка");
-        root.transform.SetPositionAndRotation(original.transform.position + Vector3.up * .09f, original.transform.rotation);
-        var rig = Instantiate(prefab,root.transform,false).transform;
-        var car = root.AddComponent<BuhankaController>();
-        car.story = journey;
-        car.ray = ray;
-        car.rider = rider;
-        if (!car.Build(rig))
+        if (!story || !rider || !ray || !chassis || !obstacle || !gear || !transfer || !key ||
+            !steering || !needle || !seat || !eyes || !exit || !Complete(wheels,4) ||
+            !Complete(rims,4) || !Complete(doors,5) || openAngles == null || openAngles.Length != 5 ||
+            ratios == null || ratios.Length != 6)
         {
-            Debug.LogError("Буханка — проверьте узлы и масштаб FBX.",original);
-            Destroy(root);
+            Debug.LogError("Буханка — проверьте ссылки и размеры массивов в BuhankaController.", this);
+            enabled = false;
             return;
         }
-        original.SetActive(false);
-    }
-
-    Transform Part(string id)
-    {
-        foreach(var child in GetComponentsInChildren<Transform>())
-            if(child.name == id) return child;
-        return null;
-    }
-
-    bool Build(Transform rig)
-    {
-        for(int i=0;i<4;i++) if (!(rims[i]=Part(WheelNames[i]))) return false;
-        for(int i=0;i<5;i++) if (!(doors[i]=Part(DoorNames[i]))) return false;
-        gear=Part("Gear"); transfer=Part("Transfer"); key=Part("Keys");
-        steering=Part("Steering"); needle=Part("Needle");
-        if(!gear || !key || !transfer || !needle || !steering || !Part("Trim")) return false;
-        Vector3 forward=rims[0].position-rims[2].position;
-        Vector3 left=rims[0].position-rims[1].position;
-        if(forward.sqrMagnitude<.0001f) return false;
-        rig.rotation=transform.rotation * Quaternion.Inverse(Quaternion.LookRotation(forward,Vector3.Cross(left,forward))) * rig.rotation;
-        rig.localScale*=2.30f/forward.magnitude;
-        Vector3 center=(rims[0].position+rims[1].position+rims[2].position+rims[3].position)*.25f;
-        rig.position+=transform.position+transform.up*.395f-center;
-        if(transform.InverseTransformPoint(steering.position).y<1f) return false;
-        gearRest=gear.localRotation; transferRest=transfer.localRotation; keyRest=key.localRotation;
-        steeringRest=steering.localRotation; needleRest=needle.localRotation;
-        var shader=Shader.Find("HDRP/Lit");
-        if(shader)
+        gearRest = gear.localRotation;
+        transferRest = transfer.localRotation;
+        keyRest = key.localRotation;
+        steeringRest = steering.localRotation;
+        needleRest = needle.localRotation;
+        for (int i = 0; i < doors.Length; i++)
+            doorRest[i] = doors[i].localRotation;
+        for (int i = 0; i < wheels.Length; i++)
         {
-            rubber=new Material(shader); rubber.SetColor("_BaseColor",new Color(.024f,.024f,.022f));
-            orange=new Material(shader); orange.SetColor("_BaseColor",new Color(1f,.14f,.025f));
-            Part("Trim").GetComponent<Renderer>().sharedMaterial=rubber;
-            needle.GetComponent<Renderer>().sharedMaterial=orange;
+            wheelRest[i] = Quaternion.Inverse(wheels[i].transform.rotation) * rims[i].rotation;
+            wheels[i].ConfigureVehicleSubsteps(5,6,3);
         }
-        chassis=gameObject.AddComponent<Rigidbody>();
-        chassis.mass=1920;
-        chassis.interpolation=RigidbodyInterpolation.Interpolate;
-        chassis.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
-        Box(new Vector3(0,.61f,-.08f),new Vector3(1.75f,.39f,4.23f));
-        Box(new Vector3(-.55f,.94f,1.04f),new Vector3(.51f,.28f,.48f));
-        Box(new Vector3(0,1.9f,-.12f),new Vector3(1.73f,.16f,3.72f));
-        Box(new Vector3(0,1.26f,1.90f),new Vector3(1.7f,.99f,.21f));
-        Box(new Vector3(-.84f,1.31f,-1.23f),new Vector3(.10f,1.06f,1.26f));
-        Box(new Vector3(.84f,1.31f,-1.23f),new Vector3(.10f,1.06f,1.26f));
-        Box(new Vector3(.84f,1.29f,.55f),new Vector3(.1f,1f,.47f));
-        Box(new Vector3(-.84f,1.29f,.08f),new Vector3(.1f,1f,1.43f));
-        for(int i=0;i<5;i++)
-        {
-            doorRest[i]=doors[i].localRotation;
-            var col=doors[i].gameObject.AddComponent<BoxCollider>();
-            var size=col.size;
-            // Keep the mirror and rear ladder out of the panel collision volume.
-            Vector3 axis=doors[i].InverseTransformDirection(i<3?transform.right:transform.forward);
-            int thin=Mathf.Abs(axis.x)>.7f ? 0 : Mathf.Abs(axis.y)>.7f ? 1 : 2;
-            size[thin]=.078f/Mathf.Abs(doors[i].lossyScale[thin]);
-            col.size=size;
-        }
-        for(int i=0;i<4;i++)
-        {
-            wheelRest[i]=Quaternion.Inverse(transform.rotation)*rims[i].rotation;
-            var mount=Anchor(WheelNames[i]+" suspension",transform.InverseTransformPoint(rims[i].position)+Vector3.up*.12f);
-            var wheel=wheels[i]=mount.gameObject.AddComponent<WheelCollider>();
-            wheel.mass=38;
-            wheel.radius=.395f;
-            wheel.suspensionDistance=.25f;
-            // Static load per corner compresses a 40 kN/m spring by about 0.118 m.
-            wheel.suspensionSpring=new JointSpring{spring=40000,damper=4900,targetPosition=.08f};
-            wheel.ConfigureVehicleSubsteps(5,6,3);
-        }
-        chassis.centerOfMass=new Vector3(0,.81f,.08f);
-        chassis.ResetInertiaTensor();
-        obstacle=gameObject.AddComponent<NavMeshObstacle>();
-        obstacle.shape=NavMeshObstacleShape.Box;
-        obstacle.center=Vector3.up;
-        obstacle.size=new Vector3(1.86f,2,4.3f);
-        obstacle.carving=true;
-        seat=Anchor("Driver",new Vector3(-.55f,.96f,1.05f));
-        eyes=Anchor("Eyes",new Vector3(-.55f,1.64f,1.08f));
-        exit=Anchor("Exit",new Vector3(-1.65f,.2f,1.04f));
-        return true;
-    }
-
-    Transform Anchor(string id,Vector3 position)
-    {
-        var t=new GameObject(id).transform;
-        t.SetParent(transform,false);
-        t.localPosition=position;
-        return t;
-    }
-
-    void Box(Vector3 center,Vector3 size)
-    {
-        var panel=gameObject.AddComponent<BoxCollider>();
-        panel.center=center;
-        panel.size=size;
     }
 
     internal void Park()
@@ -223,18 +147,18 @@ public sealed class BuhankaController : MonoBehaviour
 
     void FixedUpdate()
     {
-        float ratio=Ratios[selected]*4.625f*(low?1.94f:1);
+        float ratio=ratios[selected]*finalDrive*(low?lowRatio:1);
         float wheelRpm=0;
         foreach(var w in wheels)wheelRpm+=Mathf.Abs(w.rpm)*.25f;
         rpm=engine?Mathf.Max(820,wheelRpm*Mathf.Abs(ratio)):0;
-        float torque=driving && engine && brake==0 ? 175*throttle*ratio*.21f*
+        float torque=driving && engine && brake==0 ? peakTorque*throttle*ratio*.21f*
             Mathf.Clamp01((4300-rpm)/650f) : 0;
         for(int i=0;i<4;i++)
         {
             var w=wheels[i];
             w.motorTorque=torque;
-            w.brakeTorque=driving?brake*2600:3400;
-            if(i<2)w.steerAngle=steer*Mathf.Lerp(34,12,speed/90);
+            w.brakeTorque=driving?brake*maxBrakeTorque:3400;
+            if(i<2)w.steerAngle=steer*Mathf.Lerp(steeringLimit,steeringLimit*.35f,speed/90);
         }
     }
 
@@ -247,7 +171,7 @@ public sealed class BuhankaController : MonoBehaviour
         }
         for(int i=0;i<5;i++)
         {
-            angles[i]=Mathf.MoveTowards(angles[i],opened[i]?Swing[i]:0,Time.deltaTime*110);
+            angles[i]=Mathf.MoveTowards(angles[i],opened[i]?openAngles[i]:0,Time.deltaTime*openingSpeed);
             Rotate(doors[i],doorRest[i],Vector3.up,angles[i]);
         }
         Rotate(steering,steeringRest,new Vector3(0,.805f,-.594f),steer*480);
@@ -273,5 +197,4 @@ public sealed class BuhankaController : MonoBehaviour
     }
 
     void OnDisable(){if(driving && rider)rider.ForceExit();}
-    void OnDestroy(){if(rubber)Destroy(rubber);if(orange)Destroy(orange);}
 }

@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 3841766798213553332}
   - component: {fileID: 4413628593901111153}
   - component: {fileID: 4982989183098427050}
+  - component: {fileID: 8819175700216800001}
+  - component: {fileID: 8819175700216800002}
   m_Layer: 0
   m_Name: MainCamera
   m_TagString: MainCamera
@@ -5860,3 +5862,30 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -5158465781023649361, guid: 944b4a442c17e8145b1a03bc4809eaf3, type: 3}
   m_PrefabInstance: {fileID: 5194563461135682153}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8819175700216800001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80790331084107144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28b26be4796948c5a77c28bd700720cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NPCPlayerInteraction
+  talk: 121
+  insult: 107
+  relieve: 117
+--- !u!114 &8819175700216800002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80790331084107144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2ef5730c1088e14e9a3fb08eb13019e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWrenchIKController

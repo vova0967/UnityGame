@@ -49,7 +49,6 @@ public sealed class NPCActivityPoint :
     [Header("Идентификация")]
     [SerializeField]
     private string pointId;
-    internal void InitializeId(string id) => pointId = id;
 
     [Header("Позиция")]
     [Tooltip(

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Topic = VillageChapter.Topic;
 
 [DefaultExecutionOrder(300)]
@@ -8,17 +7,18 @@ public sealed partial class VillageJourney : MonoBehaviour
 {
     const string SaveKey = "garage.gnetyshi.events.v1";
     const float StopZone = 12f;
-    RailwayDraisineVehicle vehicle;
+    [SerializeField] RailwayDraisineVehicle vehicle;
     RailwayDraisineController rail;
-    RailwayDraisineBoardingInteractor rider;
-    RailwayTurnout junction, siding;
+    [SerializeField] RailwayDraisineBoardingInteractor rider;
+    [SerializeField] RailwayTurnout junction, siding;
+    [SerializeField] Transform station;
     RailwaySpline main, branch;
-    TestCharecterController player;
-    CameraRayManager ray;
-    MarussiaGarage garage;
+    [SerializeField] TestCharecterController player;
+    [SerializeField] CameraRayManager ray;
+    [SerializeField] MarussiaGarage garage;
     VillageEvent state;
     static bool leavingIntro;
-    BorisBehaviour boris;
+    [SerializeField] BorisBehaviour boris;
     internal bool Agreed => state.Has(VillageEvent.Boris);
     internal bool HasVan => state.Has(VillageEvent.Keys);
     internal bool HasBottle => state.Has(VillageEvent.Bottle);
@@ -43,43 +43,20 @@ public sealed partial class VillageJourney : MonoBehaviour
     string message;
     float until;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Install()
-    {
-        leavingIntro = false;
-        SceneManager.sceneLoaded -= Loaded;
-        SceneManager.sceneLoaded += Loaded;
-    }
+    // Set by the room exit before the explicit transition from title 2.
+    internal static void FromIntro() => leavingIntro = true;
 
-    static void Loaded(Scene scene, LoadSceneMode mode)
+    void Awake()
     {
-        if (mode == LoadSceneMode.Single && scene.name != "title 3")
-        {
-            leavingIntro = scene.name == "title 2";
-            return;
-        }
-        if (scene.name != "title 3") return;
-        foreach (var cart in FindObjectsByType<RailwayDraisineVehicle>(FindObjectsSortMode.None))
-            if (cart.gameObject.scene == scene && cart.name == "Railway_TestDraisine" &&
-                !cart.GetComponent<VillageJourney>())
-                cart.gameObject.AddComponent<VillageJourney>().autoStart = leavingIntro;
+        state = (VillageEvent)PlayerPrefs.GetInt(SaveKey, 0);
+        started = Arrived;
+        autoStart = leavingIntro && !started;
         leavingIntro = false;
     }
 
     void Start()
     {
-        vehicle = GetComponent<RailwayDraisineVehicle>();
-        rail = vehicle.RailController;
-        player = FindAnyObjectByType<TestCharecterController>();
-        rider = player ? player.GetComponentInChildren<RailwayDraisineBoardingInteractor>() : null;
-        ray = player ? player.GetComponentInChildren<CameraRayManager>() : null;
-        garage = FindAnyObjectByType<MarussiaGarage>();
-        state = (VillageEvent)PlayerPrefs.GetInt(SaveKey, 0);
-        started = Arrived;
-        var model = GameObject.Find("alkash (1)") ?? GameObject.Find("alkash");
-        if (model) boris = BorisBehaviour.Install(model, this);
-        var van = GameObject.Find("buhanka");
-        if (van && rider && ray) BuhankaController.Install(van, this, rider, ray);
+        rail = vehicle ? vehicle.RailController : null;
         if (!player || !rider || !ray || !rail || !rail.IsReady || !FindLine())
         {
             Debug.LogWarning("Гнетыши — проверьте игрока, дрезину и две стрелки в title 3.", this);
@@ -87,10 +64,8 @@ public sealed partial class VillageJourney : MonoBehaviour
             return;
         }
 
-        var station = GameObject.Find("SM_Electrical_Substation");
-        substation = station ? station.transform.position : new Vector3(460, 60, 435);
+        substation = station ? station.position : new Vector3(460, 60, 435);
         if (started) SetRoute();
-        autoStart &= !started;
         if (state.Has(VillageEvent.Power)) SupplyPower();
         Publish();
     }
@@ -98,20 +73,12 @@ public sealed partial class VillageJourney : MonoBehaviour
     bool FindLine()
     {
         main = rail.CurrentSpline;
-        var switches = FindObjectsByType<RailwayTurnout>(FindObjectsSortMode.None);
-        foreach (var first in switches)
-        foreach (var second in switches)
-        {
-            if (first == second || first.MainLine != main || !first.BranchLine ||
-                first.BranchLine != second.MainLine) continue;
-            junction = first;
-            siding = second;
-            branch = junction.BranchLine;
-            branchEnd = branch.TotalLength;
-            return branchEnd > StopZone * 2 && main.TryGetPoseAtDistance(0, out halt, out _) &&
-                   branch.TryGetPoseAtDistance(branchEnd, out market, out _);
-        }
-        return false;
+        if (!main || !junction || !siding || junction.MainLine != main ||
+            !junction.BranchLine || junction.BranchLine != siding.MainLine) return false;
+        branch = junction.BranchLine;
+        branchEnd = branch.TotalLength;
+        return branchEnd > StopZone * 2 && main.TryGetPoseAtDistance(0, out halt, out _) &&
+               branch.TryGetPoseAtDistance(branchEnd, out market, out _);
     }
 
     bool Arrived => state.Has(VillageEvent.Arrived);
@@ -233,7 +200,6 @@ public sealed partial class VillageJourney : MonoBehaviour
         PlayerPrefs.SetInt(SaveKey, (int)state);
         PlayerPrefs.Save();
         Publish();
-        if (boris) boris.RefreshDialogue();
         if (grant == VillageEvent.Power) SupplyPower();
     }
 

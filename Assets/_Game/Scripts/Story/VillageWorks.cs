@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering.HighDefinition;
 
 public sealed partial class MarussiaGarage
 {
@@ -48,24 +47,13 @@ public sealed partial class VillageJourney
         return Distance(Point(place)) <= radius;
     }
 
+    [SerializeField] Light[] restoredLights;
+
     void SupplyPower()
     {
-        AddLamp(Point(VillagePlace.Home) + Vector3.up * 2);
-        AddLamp(Point(VillagePlace.Shop) + Vector3.up * 2);
-    }
-
-    void AddLamp(Vector3 position)
-    {
-        var lamp = new GameObject("Гнетыши • свет в окне");
-        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lamp, gameObject.scene);
-        lamp.transform.position = position;
-        var light = lamp.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = new Color(1f, .72f, .43f);
-        light.range = 6;
-        light.shadows = LightShadows.None;
-        if (!lamp.GetComponent<HDAdditionalLightData>()) lamp.AddComponent<HDAdditionalLightData>();
-        light.intensity = 100;
+        if (restoredLights == null) return;
+        foreach (var lamp in restoredLights)
+            if (lamp) lamp.enabled = true;
     }
 
     void TravelByRoad()

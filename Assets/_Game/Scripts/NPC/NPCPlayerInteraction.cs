@@ -156,7 +156,7 @@ public sealed class NPCPlayerInteraction : MonoBehaviour
         if (focused && Input.GetKeyDown(talk) && focused.BeginTalk(transform))
         {
             speaker = focused;
-            Show(speaker.Dialogue.lines[0]);
+            Show(speaker.Boris ? speaker.Boris.OpeningLine() : speaker.Dialogue.lines[0]);
         }
     }
 

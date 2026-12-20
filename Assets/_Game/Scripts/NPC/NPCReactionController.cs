@@ -58,10 +58,16 @@ public sealed class NPCReactionController : MonoBehaviour
 
     private bool Navigable => agent && agent.isActiveAndEnabled && agent.isOnNavMesh;
 
-    internal void SetDialogue(NPCDialogueDefinition value) => dialogue = value;
     internal BorisBehaviour Boris { get; private set; }
     internal Transform Glance { get; private set; }
     private NPCPlayerInteraction visitor;
+    [Header("Встречи и преследование")]
+    [SerializeField, Min(0)] float greetAfterSeconds = 120f;
+    [SerializeField, Min(0)] float greetingDistance = 4f;
+    [SerializeField, Min(0)] float lookDistance = 7f;
+    [SerializeField, Min(0)] float warningSeconds = 6f;
+    [SerializeField, Min(0)] float keepChasingDistance = 5f;
+    [SerializeField, Min(0)] float keepChasingSeconds = 8f;
     private float scanAt, lastSeen = -10000f;
     private bool nearby;
     private static readonly string[] Greetings = { "Давно тебя не видно! Как дела?", "А, знакомые лица!", "Здорово! Как сам?" };
@@ -77,15 +83,15 @@ public sealed class NPCReactionController : MonoBehaviour
         }
         var eye = visitor.transform;
         float range = (eye.position - transform.position).sqrMagnitude;
-        if (!visitor.Available || range > 49 || !Visible(eye) || (Boris && Boris.Resting) || Pose == NPCActivityKind.Sleep)
+        if (!visitor.Available || range > lookDistance * lookDistance || !Visible(eye) || (Boris && Boris.Resting) || Pose == NPCActivityKind.Sleep)
         {
             Glance = null;
             nearby = false;
             return;
         }
         Glance = eye;
-        if (range > 16) return;
-        if (!nearby && Time.time - lastSeen > 120 && anger == 0)
+        if (range > greetingDistance * greetingDistance) return;
+        if (!nearby && Time.time - lastSeen > greetAfterSeconds && anger == 0)
         {
             string words = Boris ? Boris.Greeting : Greetings[Random.Range(0, Greetings.Length)];
             visitor.Notify(DisplayName + " — " + words);
@@ -98,10 +104,6 @@ public sealed class NPCReactionController : MonoBehaviour
     private void Awake()
     {
         Boris = GetComponent<BorisBehaviour>();
-        // Migrate the original serialized defaults without changing custom timings.
-        if (calmSeconds == 14f) calmSeconds = 60f;
-        if (pursuitSeconds == 9f) pursuitSeconds = 28f;
-        if (unconsciousSeconds == 20f) unconsciousSeconds = 180f;
         brain = GetComponent<NPCBrainController>();
         doors = GetComponent<NPCDoorInteractionController>();
         agent = GetComponent<NavMeshAgent>();
@@ -109,8 +111,7 @@ public sealed class NPCReactionController : MonoBehaviour
         if (animator)
         {
             performance = animator.GetComponent<NPCPerformance>();
-            if (!performance) performance = animator.gameObject.AddComponent<NPCPerformance>();
-            performance.Bind(this, animator);
+            if (performance) performance.Bind(this, animator);
         }
     }
 
@@ -200,7 +201,7 @@ public sealed class NPCReactionController : MonoBehaviour
         if (anger < provocationsToFight)
         {
             Interrupt(NPCReaction.Warning, player);
-            until = Time.time + 6f;
+            until = Time.time + warningSeconds;
             switch (kind)
             {
                 case NPCProvocation.Gesture: Warn("Руки при себе держи!"); break;
@@ -347,8 +348,8 @@ public sealed class NPCReactionController : MonoBehaviour
         bool visible = Visible();
         if (visible) lostAt = 0f;
         else if (lostAt == 0f) lostAt = Time.time;
-        bool close = visible && distance <= 5f;
-        if (close) until = Mathf.Max(until, Time.time + 8f);
+        bool close = visible && distance <= keepChasingDistance;
+        if (close) until = Mathf.Max(until, Time.time + keepChasingSeconds);
         bool boundary = (transform.position - origin).sqrMagnitude >= pursuitRadius * pursuitRadius;
         if (Time.time >= until || distance > pursuitRadius ||
             (boundary && !close) ||

@@ -43,6 +43,8 @@ public class RoomExitDoor : MonoBehaviour
         // 2. ПРОВЕРКА СБОРА ВЕЩЕЙ
         if (bagManager.isBagComplete)
         {
+            if (nextSceneName == "title 3" && gameObject.scene.name == "title 2")
+                VillageJourney.FromIntro();
             SceneManager.LoadScene(nextSceneName);
         }
         else

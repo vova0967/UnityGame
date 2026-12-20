@@ -11,22 +11,30 @@ public sealed class BorisBehaviour : MonoBehaviour
     // Same order as the subclips in BorisClips.asset.
     enum Motion { Idle, Walk, Squat, Sit, Lie, Sleep, SitUp, Rise, SearchStart, Search, Retrieve,
         Drink, ScratchBack, ScratchBelly, ChairDown, ChairIdle, ChairUp, Guard, Right, Left, Pick, Give, Talk, Fall, Stand }
-    BorisClips library;
-    NPCBrainController brain;
-    NPCReactionController social;
-    NPCScheduleDefinition routine;
-    NPCDialogueDefinition dialogue;
-    VillageJourney journey;
-    NavMeshAgent agent;
-    Animator rig;
-    CapsuleCollider capsule;
+    [SerializeField] BorisClips library;
+    [SerializeField] VillageJourney journey;
+    [SerializeField] NPCBrainController brain;
+    [SerializeField] NPCReactionController social;
+    [SerializeField] NavMeshAgent agent;
+    [SerializeField] CapsuleCollider capsule;
+    [SerializeField] Animator rig;
+    [Header("Места занятий")]
+    [SerializeField] NPCActivityPoint grass, chairPoint, cratePoint;
+    [Header("Случайные остановки в пути")]
+    [SerializeField] Vector2 firstStopSeconds = new Vector2(4,11);
+    [SerializeField] Vector2 stopIntervalSeconds = new Vector2(8,20);
+    [SerializeField, Range(0,1)] float fallChance = .6f;
+    [SerializeField, Range(0,1)] float napChance = .4f;
+    [SerializeField] Vector2 sitSeconds = new Vector2(4,10);
+    [SerializeField] Vector2 napSeconds = new Vector2(14,35);
     Transform skull;
+    Vector3 standingCenter;
+    float standingHeight, standingRadius;
     PlayableGraph graph;
     AnimationLayerMixerPlayable layers;
     AnimationMixerPlayable body;
     readonly AvatarMask[] masks = new AvatarMask[2];
     readonly float[] armUntil = new float[2];
-    readonly GameObject[] points = new GameObject[4];
     Motion current;
     int slot;
     float finish, blend, nextGesture, nextTrip, lastPunch = -1, restUntil, exchangeAt;
@@ -38,109 +46,34 @@ public sealed class BorisBehaviour : MonoBehaviour
         "О, внучок! Вот уж кого не ждал. Заходи!";
     AnimationClip Clip(Motion m) => library.clips[(int)m];
 
-    internal static BorisBehaviour Install(GameObject model, VillageJourney story)
+    void Start()
     {
-        var bank = Resources.Load<BorisClips>("BorisClips");
-        var animator = model.GetComponentInChildren<Animator>();
-        if (!bank || bank.clips.Length != 25 || System.Array.Exists(bank.clips, c => !c) ||
-            !animator || !animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman)
+        if (!library || library.clips == null || library.clips.Length != 25 ||
+            System.Array.Exists(library.clips, c => !c) || !journey || !brain || !brain.Schedule ||
+            !social || !social.Dialogue || !agent || !capsule || !grass || !chairPoint || !cratePoint ||
+            !rig || !rig.avatar || !rig.avatar.isValid || !rig.avatar.isHuman)
         {
-            Debug.LogError("Борис — проверьте Humanoid Avatar и ссылки BorisClips.", model);
-            return null;
+            Debug.LogError("Борис — проверьте ссылки в Inspector, Humanoid Avatar, расписание и клипы.", this);
+            enabled = false;
+            return;
         }
-        var root = new GameObject("Борис");
-        root.SetActive(false);
-        var home = Ground(model.transform.position, 6f);
-        root.transform.SetPositionAndRotation(home, model.transform.rotation);
-        model.transform.SetParent(root.transform, false);
-        model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-        animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        var npc = root.AddComponent<BorisBehaviour>();
-        npc.library = bank;
-        npc.rig = animator;
-        npc.journey = story;
-        var capsule = root.AddComponent<CapsuleCollider>();
-        npc.capsule = capsule;
-        capsule.height = 1.91f;
-        capsule.radius = .31f;
-        capsule.center = Vector3.up * .955f;
-        npc.agent = root.AddComponent<NavMeshAgent>();
-        npc.agent.speed = 1.04f;
-        npc.agent.angularSpeed = 200;
-        npc.agent.radius = .34f;
-        npc.agent.height = 1.9f;
-        npc.agent.stoppingDistance = .08f;
-        npc.brain = root.AddComponent<NPCBrainController>();
-        npc.social = root.AddComponent<NPCReactionController>();
-        npc.social.chaseSpeed = 2.15f;
-        npc.CreateDay(home);
-        npc.dialogue = ScriptableObject.CreateInstance<NPCDialogueDefinition>();
-        npc.dialogue.speaker = "Борис";
-        npc.social.SetDialogue(npc.dialogue);
-        npc.RefreshDialogue();
-        root.SetActive(true);
-        npc.CreateGraph();
-        return npc;
+        standingCenter = capsule.center;
+        standingHeight = capsule.height;
+        standingRadius = capsule.radius;
+        CreateGraph();
     }
 
-    static Vector3 Ground(Vector3 p, float radius)
+    internal Line OpeningLine()
     {
-        return NavMesh.SamplePosition(p, out var hit, radius, NavMesh.AllAreas) ? hit.position : p;
+        string id = journey.HasVan ? "granted" : !journey.Agreed ? "hello" :
+            journey.HasBottle ? "handover" : "waiting";
+        return social.Dialogue.Find(id) ?? social.Dialogue.lines[0];
     }
 
-    void Station(int i, string id, Vector3 position, GameObject prop = null, float offset = 0)
+    static float Seconds(Vector2 range)
     {
-        var point = points[i] = new GameObject(id);
-        point.SetActive(false);
-        point.transform.position = Ground(position, 2.5f);
-        point.AddComponent<NPCActivityPoint>().InitializeId(id);
-        if (prop)
-        {
-            var obj = Instantiate(prop, point.transform);
-            obj.transform.localPosition = Vector3.forward * offset;
-            obj.transform.localRotation = Quaternion.identity;
-            foreach (var col in obj.GetComponentsInChildren<Collider>()) col.enabled = false;
-        }
-        point.SetActive(true);
-    }
-
-    void At(int i, NPCActivityKind activity, int from, int to) =>
-        routine.Add(NPCScheduleEntry.Daily(points[i].name, activity, from, to, points[2].name));
-
-    void CreateDay(Vector3 home)
-    {
-        Station(0, "boris.gate", home);
-        Station(1, "boris.box", home + new Vector3(-3,0,4), library.crate, .6f);
-        Station(2, "boris.chair", home + new Vector3(-5,0,-1), library.chair, -.59f);
-        Station(3, "boris.grass", home + new Vector3(-2,0,-5));
-        routine = ScriptableObject.CreateInstance<NPCScheduleDefinition>();
-        At(0,NPCActivityKind.Idle,6,9);
-        At(1,NPCActivityKind.Work,9,11);
-        At(2,NPCActivityKind.Leisure,11,13);
-        At(3,NPCActivityKind.Sleep,13,15);
-        At(0,NPCActivityKind.Idle,15,19);
-        At(2,NPCActivityKind.Leisure,19,22);
-        At(3,NPCActivityKind.Sleep,22,6);
-        brain.Configure("boris", routine);
-    }
-
-    internal void RefreshDialogue()
-    {
-        string offer = journey.HasVan ? "Ключ в замке. Перед выездом проверь тормоза. Лебёдку твой дед ставил." :
-            journey.Agreed ? "Ну что, привёз из Раздолькино, как договаривались?" :
-            "Дед твой здесь каждый болтик знал. Хочешь на «Буханке» поездить? Принеси бутылку водки из Раздолькино.";
-        var action = new AnswerOption { text = "А что с дорогой?", next = "road" };
-        if (!journey.HasVan && (!journey.Agreed || journey.HasBottle))
-            action = new AnswerOption { text = journey.Agreed ? "Отдать бутылку" : "Договорились", next = journey.Agreed ? "keys" : "deal" };
-        dialogue.lines = new[] {
-            new Line { id="hello", text=offer, expression=NPCExpression.Friendly, answers=new[] {
-                action, new AnswerOption { text="Расскажи о деде", next="family" }, new AnswerOption { text="До встречи" } } },
-            new Line { id="deal", text="В продуктовом спроси у продавщицы. Я тут буду.", expression=NPCExpression.Friendly },
-            new Line { id="keys", text="Держи слово и ты. Машина твоя на время. Ключ уже в замке." },
-            new Line { id="road", text="Лес повалило. Без блока на лебёдку не суйся. Сначала расчисти просеку." },
-            new Line { id="family", text="Помню, зимой за мной по снегу на дрезине приехал. Сам мёрз, а тулуп мне отдал.", expression=NPCExpression.Sad }
-        };
+        float min = Mathf.Max(.1f, range.x);
+        return Random.Range(min, Mathf.Max(min, range.y));
     }
 
     internal bool Answer(AnswerOption option)
@@ -150,6 +83,7 @@ public sealed class BorisBehaviour : MonoBehaviour
     }
     internal void Exchange()
     {
+        if (!graph.IsValid()) return;
         PlayArm(1,Motion.Pick);
         exchangeAt = Time.time + Clip(Motion.Pick).length;
         exchanging = true;
@@ -177,7 +111,7 @@ public sealed class BorisBehaviour : MonoBehaviour
         body.SetInputWeight(slot,1);
         graph.Play();
         nextGesture=Time.time+5;
-        nextTrip=Random.Range(4f,11f);
+        nextTrip=Seconds(firstStopSeconds);
     }
 
     void Replace(Playable mixer,int index,Motion motion)
@@ -273,22 +207,22 @@ public sealed class BorisBehaviour : MonoBehaviour
     {
         bool at=brain.IsAtScheduledPoint;
         var clock=GameTimeSystem.Instance;
-        bool sleep=(at || ground) && brain.CurrentPointId=="boris.grass" && clock &&
-            routine.TryGetCurrentEntry(clock.CurrentDay,clock.CurrentHour,clock.CurrentMinute,out var entry) &&
+        bool sleep=(at || ground) && brain.CurrentPointId==grass.PointId && clock &&
+            brain.Schedule.TryGetCurrentEntry(clock.CurrentDay,clock.CurrentHour,clock.CurrentMinute,out var entry) &&
             entry.Activity==NPCActivityKind.Sleep && !brain.IsWet();
-        bool chair=at && brain.CurrentPointId=="boris.chair";
-        bool work=at && brain.CurrentPointId=="boris.box";
+        bool chair=at && brain.CurrentPointId==chairPoint.PointId;
+        bool work=at && brain.CurrentPointId==cratePoint.PointId;
         if (ground)
         {
             if (Time.time<finish && current!=Motion.Sleep && current!=Motion.Sit) return;
             switch(current)
             {
                 case Motion.Fall: Play(Motion.Stand);return;
-                case Motion.Squat: Play(Motion.Sit);restUntil=Time.time+Random.Range(4f,10f);return;
+                case Motion.Squat: Play(Motion.Sit);restUntil=Time.time+Seconds(sitSeconds);return;
                 case Motion.Sit:
                     if(Time.time<restUntil)return;
-                    Play(sleep || Random.value<.4f ? Motion.Lie : Motion.Rise);return;
-                case Motion.Lie: Play(Motion.Sleep);restUntil=Time.time+Random.Range(14f,35f);return;
+                    Play(sleep || Random.value<napChance ? Motion.Lie : Motion.Rise);return;
+                case Motion.Lie: Play(Motion.Sleep);restUntil=Time.time+Seconds(napSeconds);return;
                 case Motion.Sleep: if(sleep || Time.time<restUntil)return;Play(Motion.SitUp);return;
                 case Motion.SitUp: Play(Motion.Rise);return;
             }
@@ -306,10 +240,10 @@ public sealed class BorisBehaviour : MonoBehaviour
         }
         if(sleep || (moving && (nextTrip-=Time.deltaTime)<=0))
         {
-            nextTrip=Random.Range(8f,20f);
+            nextTrip=Seconds(stopIntervalSeconds);
             brain.InterruptSchedule();
             ground=true;
-            Play(!sleep && Random.value<.6f ? Motion.Fall : Motion.Squat);
+            Play(!sleep && Random.value<fallChance ? Motion.Fall : Motion.Squat);
             return;
         }
         if(current==Motion.ChairDown || current==Motion.SearchStart)
@@ -346,18 +280,18 @@ public sealed class BorisBehaviour : MonoBehaviour
         Vector3 p=transform.InverseTransformPoint(skull.position);
         bool prone=ground && p.y<.56f;
         capsule.direction=prone ? 2 : 1;
-        capsule.radius=prone ? .24f : .31f;
-        capsule.height=prone ? 1.88f : Mathf.Clamp(p.y+.25f,.68f,1.95f);
-        capsule.center=prone ? new Vector3(0,.255f,p.z*.24f) :
-            new Vector3(0,capsule.height*.5f,Mathf.Clamp(p.z,-.6f,.4f));
+        capsule.radius = prone ? standingRadius * .78f : standingRadius;
+        capsule.height = prone ? standingHeight :
+            Mathf.Clamp(p.y + .25f, standingRadius * 2f, standingHeight);
+        float floor = standingCenter.y - standingHeight * .5f;
+        capsule.center = new Vector3(standingCenter.x,
+            floor + (prone ? capsule.radius + .01f : capsule.height * .5f),
+            standingCenter.z + (prone ? p.z * .24f : Mathf.Clamp(p.z,-.6f,.4f)));
     }
 
     void OnDestroy()
     {
         if(graph.IsValid())graph.Destroy();
         foreach(var mask in masks)if(mask)Destroy(mask);
-        foreach(var p in points)if(p)Destroy(p);
-        if(dialogue)Destroy(dialogue);
-        if(routine)Destroy(routine);
     }
 }

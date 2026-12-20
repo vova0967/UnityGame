@@ -19,7 +19,7 @@ public sealed class NPCPerformance : MonoBehaviour
     private Vector2 gaze;
     private float start, end, blinkAt, mouth, guard;
     private NPCExpression expression;
-    private AudioSource voice;
+    [SerializeField] private AudioSource voice;
 
     internal void Bind(NPCReactionController controller, Animator rig)
     {
@@ -73,15 +73,7 @@ public sealed class NPCPerformance : MonoBehaviour
         expression = mood;
         start = Time.time;
         end = start + (clip ? clip.length : Mathf.Clamp((text?.Length ?? 0) / 15f, 1f, 7f));
-        if (!clip) return;
-        if (!voice)
-        {
-            voice = gameObject.AddComponent<AudioSource>();
-            voice.playOnAwake = false;
-            voice.spatialBlend = 1f;
-            voice.minDistance = 2f;
-            voice.maxDistance = 15f;
-        }
+        if (!clip || !voice) return;
         voice.clip = clip;
         voice.Play();
     }
