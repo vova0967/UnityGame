@@ -37,8 +37,9 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     [SerializeField, Range(0f, 89f)] private float maxVerticalLook = 65f;
 
     private RailwayDraisineVehicle seatedVehicle;
-    private Transform savedPlayerParent;
-    private Transform savedCameraParent;
+    private Transform seatAnchor;
+    private Transform viewAnchor;
+    private Transform exitAnchor;
     private Vector3 savedCameraLocalPosition;
     private Quaternion savedCameraLocalRotation;
     private bool savedCharacterControllerEnabled;
@@ -136,22 +137,30 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
 
     public bool TryBoard(RailwayDraisineVehicle vehicle)
     {
-        if (seated || vehicle == null || playerRoot == null || playerCamera == null)
+        if (!vehicle || !vehicle.isActiveAndEnabled ||
+            !CanBoard(vehicle.DriverSeat, vehicle.CameraSeat, vehicle.ExitPoint))
             return false;
         if (playerRoot == vehicle.transform || vehicle.transform.IsChildOf(playerRoot))
             return false;
         if (!vehicle.TryRegisterDriver(this))
             return false;
 
-        Seat(vehicle.DriverSeat, vehicle.CameraSeat, vehicle.ExitPoint);
         seatedVehicle = vehicle;
+        Seat(vehicle.DriverSeat, vehicle.CameraSeat, vehicle.ExitPoint);
         SetPrompt("E — выйти | W/S — скорость | R — двигатель");
         return true;
     }
 
+    private bool CanBoard(Transform seat, Transform eyes, Transform exit)
+    {
+        return !seated && isActiveAndEnabled && playerRoot && playerCamera &&
+               seat && seat.gameObject.activeInHierarchy && eyes && eyes.gameObject.activeInHierarchy &&
+               exit && !seat.IsChildOf(playerRoot) && !eyes.IsChildOf(playerRoot);
+    }
+
     internal bool BoardVan(BuhankaController driver, Transform seat, Transform eyes, Transform exit)
     {
-        if (seated || !playerRoot || !playerCamera || !isActiveAndEnabled) return false;
+        if (!driver || !driver.isActiveAndEnabled || !CanBoard(seat, eyes, exit)) return false;
         van = driver;
         Seat(seat, eyes, exit);
         SetPrompt(string.Empty);
@@ -177,8 +186,9 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         }
 
         Transform cameraTransform = playerCamera.transform;
-        savedPlayerParent = playerRoot.parent;
-        savedCameraParent = cameraTransform.parent;
+        seatAnchor = seat;
+        viewAnchor = eyes;
+        exitAnchor = exit;
         savedCameraLocalPosition = cameraTransform.localPosition;
         savedCameraLocalRotation = cameraTransform.localRotation;
 
@@ -200,16 +210,34 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         SuspendPlayerBehaviours();
         HidePlayerRenderers(true);
 
-        lastSafeExitPosition = exit.position;
-        lastSafeExitRotation = exit.rotation;
-        playerRoot.SetParent(seat, true);
-        playerRoot.SetPositionAndRotation(seat.position, seat.rotation);
-        cameraTransform.SetParent(eyes, false);
-        cameraTransform.localPosition = Vector3.zero;
-        cameraTransform.localRotation = Quaternion.identity;
         cameraYaw = 0f;
         cameraPitch = 0f;
         seated = true;
+        FollowSeat();
+    }
+
+    private void LateUpdate()
+    {
+        if (!seated) return;
+        if (!playerRoot || !playerCamera || !seatAnchor || !viewAnchor || !exitAnchor ||
+            !seatAnchor.gameObject.activeInHierarchy || !viewAnchor.gameObject.activeInHierarchy ||
+            (!van && !seatedVehicle))
+        {
+            ForceExit();
+            return;
+        }
+        FollowSeat();
+    }
+
+    // Keep both original hierarchies intact. Deactivating Eyes or unloading a vehicle
+    // must never deactivate the player or require reparenting inside OnDisable.
+    private void FollowSeat()
+    {
+        lastSafeExitPosition = exitAnchor.position;
+        lastSafeExitRotation = exitAnchor.rotation;
+        playerRoot.SetPositionAndRotation(seatAnchor.position, seatAnchor.rotation);
+        Quaternion look = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+        playerCamera.transform.SetPositionAndRotation(viewAnchor.position, viewAnchor.rotation * look);
     }
 
     public bool TryExit()
@@ -223,8 +251,13 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     /// <summary>Emergency recovery if the vehicle or this component is disabled/destroyed.</summary>
     public void ForceExit()
     {
-        if (seated)
-            ExitInternal(true);
+        if (!seated) return;
+        if (exitAnchor)
+        {
+            lastSafeExitPosition = exitAnchor.position;
+            lastSafeExitRotation = exitAnchor.rotation;
+        }
+        ExitInternal(true);
     }
 
     private void ExitInternal(bool immediateRestore)
@@ -236,23 +269,20 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         Quaternion exitRotation = previous != null && previous.ExitPoint != null
             ? previous.ExitPoint.rotation : lastSafeExitRotation;
 
+        seated = false;
+        seatAnchor = viewAnchor = exitAnchor = null;
         if (van) van.Park();
         van = null;
         seatedVehicle = null;
-        seated = false;
         if (activity != null) activity.SetDrivingState(false);
         activity = null;
         if (previous != null)
             previous.ReleaseDriver(this);
 
         if (playerRoot != null)
-        {
-            playerRoot.SetParent(savedPlayerParent, true);
             playerRoot.SetPositionAndRotation(exitPosition, exitRotation);
-        }
         if (cameraTransform != null)
         {
-            cameraTransform.SetParent(savedCameraParent, false);
             cameraTransform.localPosition = savedCameraLocalPosition;
             cameraTransform.localRotation = savedCameraLocalRotation;
         }
@@ -362,7 +392,6 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
             -maxHorizontalLook, maxHorizontalLook);
         cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * mouseSensitivity,
             -maxVerticalLook, maxVerticalLook);
-        playerCamera.transform.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
     }
 
     private void SetPrompt(string text)
