@@ -49,6 +49,11 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     private float cameraPitch;
     private bool seated;
     private BuhankaController van;
+    private PazPassengers passengerBus;
+
+    internal CharacterController Walker => characterController;
+    internal bool Riding(PazPassengers bus) => seated && passengerBus == bus;
+    internal Quaternion PassengerLook => Quaternion.Euler(cameraPitch, cameraYaw, 0f);
 
     private readonly List<MonoBehaviour> suspendedBehaviours = new List<MonoBehaviour>();
     private readonly List<bool> suspendedStates = new List<bool>();
@@ -86,6 +91,11 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     {
         if (seated)
         {
+            if (passengerBus)
+            {
+                if (Time.deltaTime > 0) UpdateDriverLook();
+                return;
+            }
             if (van)
             {
                 if (!Input.GetKey(KeyCode.LeftShift)) UpdateDriverLook();
@@ -167,6 +177,21 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         return true;
     }
 
+    internal bool BoardBus(PazPassengers bus, Transform anchor, Transform eyes, Transform exit)
+    {
+        if (!bus || !CanBoard(anchor, eyes, exit) || !characterController || !characterController.enabled)
+            return false;
+        passengerBus = bus;
+        Seat(anchor, eyes, exit);
+        SetPrompt(string.Empty);
+        return true;
+    }
+
+    internal void LeaveBus(PazPassengers bus, Vector3 feet, Quaternion rotation)
+    {
+        if (Riding(bus)) LeaveAtGround(feet, rotation);
+    }
+
     internal bool VanExitClear(Vector3 ground)
     {
         float radius = characterController ? characterController.radius : .32f;
@@ -180,7 +205,11 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
 
     internal void LeaveVan(Vector3 feet, Quaternion rotation)
     {
-        if (!van) return;
+        if (van) LeaveAtGround(feet, rotation);
+    }
+
+    private void LeaveAtGround(Vector3 feet, Quaternion rotation)
+    {
         lastSafeExitPosition = feet + Vector3.up * (characterController
             ? characterController.height * .5f - characterController.center.y + .05f : .1f);
         lastSafeExitRotation = rotation;
@@ -232,7 +261,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         if (!seated) return;
         if (!playerRoot || !playerCamera || !seatAnchor || !viewAnchor || !exitAnchor ||
             !seatAnchor.gameObject.activeInHierarchy || !viewAnchor.gameObject.activeInHierarchy ||
-            (!van && !seatedVehicle))
+            (!van && !passengerBus && !seatedVehicle))
         {
             ForceExit();
             return;
@@ -253,7 +282,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
 
     public bool TryExit()
     {
-        if (van || !seated || (seatedVehicle != null && !seatedVehicle.IsStopped))
+        if (van || passengerBus || !seated || (seatedVehicle != null && !seatedVehicle.IsStopped))
             return false;
         ExitInternal(false);
         return true;
@@ -284,6 +313,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         seatAnchor = viewAnchor = exitAnchor = null;
         if (van) van.Park();
         van = null;
+        passengerBus = null;
         seatedVehicle = null;
         if (activity != null) activity.SetDrivingState(false);
         activity = null;
@@ -374,7 +404,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         {
             hiddenRendererStates.Clear();
             seatedRenderers = hideWhileSeated;
-            if (van && (seatedRenderers == null || seatedRenderers.Length == 0))
+            if ((van || passengerBus) && (seatedRenderers == null || seatedRenderers.Length == 0))
                 seatedRenderers = playerRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             if (seatedRenderers == null)
                 return;
@@ -399,8 +429,9 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
     {
         if (playerCamera == null)
             return;
-        cameraYaw = Mathf.Clamp(cameraYaw + Input.GetAxis("Mouse X") * mouseSensitivity,
-            -maxHorizontalLook, maxHorizontalLook);
+        float yaw = cameraYaw + Input.GetAxis("Mouse X") * mouseSensitivity;
+        cameraYaw = passengerBus ? Mathf.DeltaAngle(0f, yaw)
+            : Mathf.Clamp(yaw, -maxHorizontalLook, maxHorizontalLook);
         cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * mouseSensitivity,
             -maxVerticalLook, maxVerticalLook);
     }

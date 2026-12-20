@@ -34,6 +34,9 @@ public sealed class PazBus : MonoBehaviour
     float[] distance;
     float lap, progress, best, overdue, door, wait, lateral, passEnd, blocked, backing, wheelbase;
     bool passing;
+    internal bool BoardingOpen => isActiveAndEnabled && phase == Phase.Waiting &&
+        door >= .999f && chassis.linearVelocity.sqrMagnitude < .16f && transform.up.y > .85f;
+
     public float Steering => wheels[0].steerAngle;
     public int Gear { get; private set; } = 1;
 
@@ -183,7 +186,8 @@ public sealed class PazBus : MonoBehaviour
     float Clearance(float x,bool reverse,float range,out bool pedestrian)
     {
         Vector3 origin=transform.TransformPoint(x,1.42f,reverse?-3.38f:4.05f);
-        int count=Physics.BoxCastNonAlloc(origin,new Vector3(1.48f,1.02f,.21f),
+        Vector3 halfSize=Vector3.Scale(new Vector3(1.48f,1.02f,.21f),transform.lossyScale);
+        int count=Physics.BoxCastNonAlloc(origin,halfSize,
             reverse?-transform.forward:transform.forward,hits,transform.rotation,range,
             Physics.AllLayers,QueryTriggerInteraction.Ignore); // Player uses Ignore Raycast.
         pedestrian=false;
