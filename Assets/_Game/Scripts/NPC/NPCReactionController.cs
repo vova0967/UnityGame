@@ -231,27 +231,40 @@ public sealed class NPCReactionController : MonoBehaviour
         // contact by the live head height and lateral distance from the face.
         Vector3 delta = point - center;
         if (IsKnockout(delta, height, mass, velocity.sqrMagnitude, heavyMassKg, knockoutJoules) &&
-            animator && animator.isInitialized && animator.isHuman)
-        {
-            ragdoll = NPCRagdoll.Create(animator, transform);
-            if (ragdoll != null)
-            {
-                doorEnabled = doors && doors.enabled;
-                if (doorEnabled) doors.enabled = false;
-                Interrupt(NPCReaction.Unconscious, null);
-                pendingPunch = false;
-                anger = 0;
-                performance.StopSpeech();
-                ragdoll.Fall(agent, velocity * mass);
-                until = Time.time + unconsciousSeconds;
-                return;
-            }
-        }
+            KnockDown(velocity * mass, unconsciousSeconds, false)) return;
         FlinchTime = Time.time;
         FlinchDirection = velocity.normalized;
         flinchUntil = Time.time + 0.55f;
         pendingPunch = false;
         Provoke(player, NPCProvocation.Impact);
+    }
+
+    public float Injury { get; private set; }
+
+    internal void VehicleHit(Vector3 direction, float damage)
+    {
+        if (!isActiveAndEnabled || !brain || !brain.isActiveAndEnabled ||
+            reaction == NPCReaction.Unconscious || reaction == NPCReaction.Recovering) return;
+        float injury = Mathf.Clamp(damage, 0, 100);
+        float duration = Mathf.Lerp(4, Mathf.Max(30, unconsciousSeconds), injury / 100);
+        Vector3 impulse = (direction + Vector3.up * .18f) * Mathf.Lerp(35, 310, injury / 100);
+        if (KnockDown(impulse, duration, true)) Injury = injury;
+    }
+
+    private bool KnockDown(Vector3 impulse, float seconds, bool vehicle)
+    {
+        if (!animator || !animator.isInitialized || !animator.isHuman) return false;
+        ragdoll = NPCRagdoll.Create(animator, transform);
+        if (ragdoll == null) return false;
+        doorEnabled = doors && doors.enabled;
+        if (doorEnabled) doors.enabled = false;
+        Interrupt(NPCReaction.Unconscious, null);
+        pendingPunch = false;
+        anger = 0;
+        if (performance) performance.StopSpeech();
+        ragdoll.Fall(agent, impulse, vehicle);
+        until = Time.time + seconds;
+        return true;
     }
 
     internal static bool IsKnockout(Vector3 delta, float height, float kg, float speedSquared,
@@ -264,6 +277,7 @@ public sealed class NPCReactionController : MonoBehaviour
 
     private void Wake(bool blend)
     {
+        Injury = 0;
         ragdoll.Restore(agent, blend);
         if (!blend) ragdoll = null;
         if (doorEnabled && doors) doors.enabled = true;

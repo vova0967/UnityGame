@@ -102,7 +102,7 @@ internal sealed class NPCRagdoll
         return body;
     }
 
-    public void Fall(NavMeshAgent agent, Vector3 momentum)
+    public void Fall(NavMeshAgent agent, Vector3 momentum, bool vehicle = false)
     {
         capsuleEnabled = capsule && capsule.enabled;
         agentEnabled = agent.enabled;
@@ -110,7 +110,15 @@ internal sealed class NPCRagdoll
         if (capsule) capsule.enabled = false;
         agent.enabled = false;
         animator.enabled = false;
-        head.AddForce(Vector3.ClampMagnitude(momentum, 24f), ForceMode.Impulse);
+        if (vehicle)
+        {
+            float totalMass = 0;
+            foreach (var link in links) totalMass += link.body.mass;
+            foreach (var link in links)
+                link.body.AddForce(momentum / totalMass, ForceMode.VelocityChange);
+            hips.AddForce(momentum * .1f, ForceMode.Impulse);
+        }
+        else head.AddForce(Vector3.ClampMagnitude(momentum, 24f), ForceMode.Impulse);
     }
 
     public void ApplyPose()

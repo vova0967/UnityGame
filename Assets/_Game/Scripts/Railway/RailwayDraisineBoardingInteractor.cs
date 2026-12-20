@@ -88,7 +88,7 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         {
             if (van)
             {
-                UpdateDriverLook();
+                if (!Input.GetKey(KeyCode.LeftShift)) UpdateDriverLook();
                 return;
             }
             if (seatedVehicle == null)
@@ -165,6 +165,17 @@ public sealed class RailwayDraisineBoardingInteractor : MonoBehaviour
         Seat(seat, eyes, exit);
         SetPrompt(string.Empty);
         return true;
+    }
+
+    internal bool VanExitClear(Vector3 ground)
+    {
+        float radius = characterController ? characterController.radius : .32f;
+        float height = characterController ? characterController.height : 1.9f;
+        // Allow skin contact on a slope without including the ground in the query.
+        float inset = Mathf.Min(.06f, radius * .2f);
+        return !Physics.CheckCapsule(ground + Vector3.up * (radius + .07f),
+            ground + Vector3.up * (height - radius + .05f), radius - inset,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
     internal void LeaveVan(Vector3 feet, Quaternion rotation)

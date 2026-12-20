@@ -382,6 +382,12 @@ public class TestCharecterController : MonoBehaviour
         }
     }
 
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.rigidbody && hit.rigidbody.TryGetComponent<VehicleImpact>(out var vehicle))
+            vehicle.HitWalker(this, hit.normal);
+    }
+
     private void OnDisable()
     {
         if (wasActive) StopMotion();

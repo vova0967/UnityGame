@@ -33,7 +33,15 @@ public sealed class BuhankaController : MonoBehaviour
     readonly bool[] opened = new bool[5];
     readonly float[] angles = new float[5];
     Quaternion gearRest, transferRest, keyRest, steeringRest, needleRest;
-    bool driving, engine, low;
+    [SerializeField] Light[] headlights, signals;
+    [SerializeField, Range(1,2)] float lowGrip = 1.32f;
+    readonly float[] load = new float[4], grip = new float[4];
+    bool driving, engine, low, shifting, belt, lights;
+    bool parking = true;
+    Vector2 shift;
+    int indicator;
+    float clutch, noticeUntil;
+    string notice;
     int selected = 1;
     float throttle, brake, steer, speed, rpm;
     string prompt;
@@ -43,7 +51,7 @@ public sealed class BuhankaController : MonoBehaviour
 
     void Awake()
     {
-        if (!story || !rider || !ray || !chassis || !obstacle || !gear || !transfer || !key ||
+        if (!Complete(headlights,2) || !Complete(signals,4) || !story || !rider || !ray || !chassis || !obstacle || !gear || !transfer || !key ||
             !steering || !needle || !seat || !eyes || !exit || !Complete(wheels,4) ||
             !Complete(rims,4) || !Complete(doors,5) || openAngles == null || openAngles.Length != 5 ||
             ratios == null || ratios.Length != 6)
@@ -61,6 +69,7 @@ public sealed class BuhankaController : MonoBehaviour
             doorRest[i] = doors[i].localRotation;
         for (int i = 0; i < wheels.Length; i++)
         {
+            grip[i] = wheels[i].forwardFriction.stiffness;
             wheelRest[i] = Quaternion.Inverse(wheels[i].transform.rotation) * rims[i].rotation;
             wheels[i].ConfigureVehicleSubsteps(5,6,3);
         }
@@ -68,7 +77,10 @@ public sealed class BuhankaController : MonoBehaviour
 
     internal void Park()
     {
-        driving=engine=false;
+        driving=engine=shifting=belt=false;
+        parking=true;
+        clutch=0;
+        indicator=0;
         selected=1;
         throttle=steer=0;
         brake=1;
@@ -111,36 +123,83 @@ public sealed class BuhankaController : MonoBehaviour
             return;
         }
         if(PlayerNeedsSystem.Instance && PlayerNeedsSystem.Instance.IsDead){rider.ForceExit();return;}
-        if(Input.GetKeyDown(KeyCode.F) && speed<2)
+        if(Input.GetKeyDown(KeyCode.B))belt=!belt;
+        if(Input.GetKeyDown(KeyCode.F))
         {
-            if(TryLeave())return;
-            prompt="Выход заблокирован";
+            if(speed>=2.2f)Tell("Сначала остановитесь");
+            else if(belt)Tell("B — отстегнуть ремень");
+            else if(TryLeave())return;
+            else Tell("Нет свободного места для выхода");
         }
         if(Input.GetKeyDown(KeyCode.G) && !engine && speed<1)inserted=!inserted;
-        if(Input.GetKeyDown(KeyCode.R) && inserted && story.HasVan)engine=!engine;
-        if(Input.GetKeyDown(KeyCode.L) && speed<2)low=!low;
-        if(Input.GetKeyDown(KeyCode.Q) && (selected>1 || speed<2))selected=Mathf.Max(0,selected-1);
-        if(Input.GetKeyDown(KeyCode.E) && (selected!=0 || speed<2))selected=Mathf.Min(5,selected+1);
+        if(Input.GetKeyDown(KeyCode.I) && inserted && story.HasVan)engine=!engine;
+        if(Input.GetKeyDown(KeyCode.Space))parking=!parking;
+        if(Input.GetKeyDown(KeyCode.L))lights=!lights;
+        if(Input.GetKeyDown(KeyCode.Q))indicator=indicator==-1?0:-1;
+        if(Input.GetKeyDown(KeyCode.E))indicator=indicator==1?0:1;
+        if(Input.GetKeyDown(KeyCode.R))
+        {
+            if(speed<2)low=!low;
+            else Tell("Остановитесь для переключения раздатки");
+        }
+        bool pressed=Input.GetKey(KeyCode.LeftShift);
+        if(pressed)
+        {
+            if(!shifting)shift=Vector2.zero;
+            shifting=true;
+            shift=Vector2.ClampMagnitude(shift+new Vector2(Input.GetAxis("Mouse X"),
+                Input.GetAxis("Mouse Y"))*.13f,1);
+        }
+        else if(shifting)
+        {
+            int next=Gate();
+            if(clutch<.92f)Tell("Выжмите сцепление до конца");
+            else if(next==0 && speed>3.6f)Tell("Остановитесь перед включением задней");
+            else selected=next;
+            shifting=false;
+        }
+        clutch=Mathf.MoveTowards(clutch,pressed?1:0,Time.deltaTime*(pressed?6:3));
         throttle=Input.GetKey(KeyCode.W)?1:0;
-        brake=Input.GetKey(KeyCode.Space)?1:Input.GetKey(KeyCode.S) ? .68f : 0;
+        brake=Input.GetKey(KeyCode.S)?1:0;
         steer=Mathf.MoveTowards(steer,Input.GetAxisRaw("Horizontal"),Time.deltaTime*3);
-        if(prompt==null)prompt=(inserted ? engine?"Двигатель работает":"R — пуск":"G — вставить ключ")+
-            "    "+(selected==0?"ЗХ":selected==1?"Н":(selected-1).ToString())+(low?" ↓":"")+
-            "   "+Mathf.RoundToInt(speed)+" км/ч   Q/E — КПП   L — ряд   F — выйти";
+        prompt=Time.time<noticeUntil ? notice :
+            (inserted ? engine?"Двигатель работает":"I — пуск":"G — вставить ключ")+
+            "    "+GearName(shifting?Gate():selected)+(low?" ↓":"")+
+            (parking?"   Ручник [Пробел]":"")+(belt?"   Ремень [B]":"")+
+            "   "+Mathf.RoundToInt(speed)+" км/ч   Shift + мышь — КПП   R — ряд   F — выйти";
     }
+
+    int Gate()
+    {
+        if(Mathf.Abs(shift.y)<.31f)return 1;
+        if(shift.x>.33f)return shift.y<0?0:1;
+        return (shift.x<-.33f?2:4)+(shift.y<0?1:0);
+    }
+
+    static string GearName(int value) => value==0?"ЗХ":value==1?"Н":(value-1).ToString();
+    void Tell(string text) { notice=text; noticeUntil=Time.time+2; }
 
     bool TryLeave()
     {
-        for(int i=0;i<2;i++)
+        Quaternion yaw=Quaternion.Euler(0,transform.eulerAngles.y,0);
+        Vector3 anchor=Vector3.Scale(transform.InverseTransformPoint(exit.position),transform.lossyScale);
+        float lengthScale=Mathf.Abs(transform.lossyScale.z);
+        for(int ring=0;ring<3;ring++)
         {
-            Vector3 p=exit.position+transform.right*(i*3.3f);
-            if(!Physics.Raycast(p+Vector3.up*1.1f,Vector3.down,out var hit,3,Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore) || hit.normal.y<.65f || hit.rigidbody==chassis)continue;
-            if(Physics.CheckCapsule(hit.point+Vector3.up*.4f,hit.point+Vector3.up*1.6f,.32f,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
-            opened[i]=true;
-            rider.LeaveVan(hit.point,Quaternion.Euler(0,transform.eulerAngles.y,0));
-            return true;
+            float side=Mathf.Max(1.6f,Mathf.Abs(anchor.x))+.55f*ring;
+            for(int i=0;i<10;i++)
+            {
+                float z=i<2 ? anchor.z : i<4 ? .1f : i<6 ? -1.35f*lengthScale :
+                    i<8 ? -2.2f*lengthScale-.85f-ring*.5f : 2.15f*lengthScale+.85f+ring*.5f;
+                Vector3 p=transform.position+yaw*new Vector3((i%2==0?-1:1)*(i<6?side:.55f),0,z);
+                if(!Physics.Raycast(p+Vector3.up*2.4f,Vector3.down,out var hit,4.6f,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
+                    hit.normal.y<.72f || hit.rigidbody || !rider.VanExitClear(hit.point))continue;
+                // Keep the player outside the sweep of the hinged door.
+                if(i<4 && z<.45f*lengthScale)opened[i%2]=true;
+                rider.LeaveVan(hit.point,yaw);
+                return true;
+            }
         }
         return false;
     }
@@ -148,16 +207,30 @@ public sealed class BuhankaController : MonoBehaviour
     void FixedUpdate()
     {
         float ratio=ratios[selected]*finalDrive*(low?lowRatio:1);
-        float wheelRpm=0;
-        foreach(var w in wheels)wheelRpm+=Mathf.Abs(w.rpm)*.25f;
-        rpm=engine?Mathf.Max(820,wheelRpm*Mathf.Abs(ratio)):0;
-        float torque=driving && engine && brake==0 ? peakTorque*throttle*ratio*.21f*
-            Mathf.Clamp01((4300-rpm)/650f) : 0;
+        float wheelRpm=0,totalLoad=0;
         for(int i=0;i<4;i++)
         {
             var w=wheels[i];
-            w.motorTorque=torque;
-            w.brakeTorque=driving?brake*maxBrakeTorque:3400;
+            load[i]=w.GetGroundHit(out var contact)?Mathf.Clamp(contact.force/4700f,.3f,1.4f):0;
+            totalLoad+=load[i];
+            wheelRpm+=Mathf.Abs(w.rpm)*load[i];
+            var friction=w.forwardFriction;
+            float stiffness=grip[i]*(low?lowGrip:1);
+            if(!Mathf.Approximately(stiffness,friction.stiffness))
+            {
+                friction.stiffness=stiffness;
+                w.forwardFriction=friction;
+            }
+        }
+        wheelRpm/=Mathf.Max(.01f,totalLoad);
+        rpm=engine?Mathf.Max(820,wheelRpm*Mathf.Abs(ratio)*(1-clutch)):0;
+        float torque=driving && engine && brake==0 && !parking ? peakTorque*throttle*ratio*.9f*
+            (1-clutch)*Mathf.Clamp01((4300-rpm)/650f) : 0;
+        for(int i=0;i<4;i++)
+        {
+            var w=wheels[i];
+            w.motorTorque=torque*load[i]/Mathf.Max(.01f,totalLoad);
+            w.brakeTorque=!driving || (parking && i>=2)?3400:brake*maxBrakeTorque;
             if(i<2)w.steerAngle=steer*Mathf.Lerp(steeringLimit,steeringLimit*.35f,speed/90);
         }
     }
@@ -174,14 +247,21 @@ public sealed class BuhankaController : MonoBehaviour
             angles[i]=Mathf.MoveTowards(angles[i],opened[i]?openAngles[i]:0,Time.deltaTime*openingSpeed);
             Rotate(doors[i],doorRest[i],Vector3.up,angles[i]);
         }
+        foreach(var lamp in headlights)if(lamp && lamp.enabled!=lights)lamp.enabled=lights;
+        for(int i=0;i<signals.Length;i++)
+        {
+            bool flash=indicator==(i%2==0?-1:1) && Time.time%1<.5f;
+            if(signals[i] && signals[i].enabled!=flash)signals[i].enabled=flash;
+        }
         Rotate(steering,steeringRest,new Vector3(0,.805f,-.594f),steer*480);
         Rotate(needle,needleRest,new Vector3(0,.23f,-.973f),125-Mathf.Clamp(speed,0,160)*1.56f);
         Rotate(key,keyRest,Vector3.forward,engine?48:0);
         if(key.gameObject.activeSelf!=inserted)key.gameObject.SetActive(inserted);
-        float gate=selected==1?0:selected==0?-17:selected<=3?-8:8;
-        var shift=Quaternion.Euler(selected==1?0:selected%2==0?11:-11,0,gate);
+        float gate=selected==1?0:selected==0?-13:selected<=3?10:0;
+        if(shifting)gate=-shift.x*13;
+        var gearRotation=Quaternion.Euler(shifting?shift.y*11:selected==1?0:selected==0?-11:selected%2==0?11:-11,0,gate);
         Quaternion frame = Quaternion.Inverse(gear.parent.rotation) * transform.rotation;
-        var target = frame * shift * Quaternion.Inverse(frame) * gearRest;
+        var target = frame * gearRotation * Quaternion.Inverse(frame) * gearRest;
         gear.localRotation=Quaternion.Slerp(gear.localRotation,target,Time.deltaTime*14);
         Rotate(transfer,transferRest,Vector3.right,low?14:0);
     }
@@ -193,7 +273,13 @@ public sealed class BuhankaController : MonoBehaviour
 
     void OnGUI()
     {
-        if(!string.IsNullOrEmpty(prompt)) GUI.Box(new Rect(Screen.width*.5f-280,Screen.height-98,560,28),prompt);
+        if(!string.IsNullOrEmpty(prompt)) GUI.Box(new Rect(Screen.width*.5f-355,Screen.height-98,710,28),prompt);
+        if(driving && shifting)
+        {
+            var centre=new Vector2(Screen.width*.5f,Screen.height-168);
+            GUI.Box(new Rect(centre.x-72,centre.y-56,144,112),"1          3             –\n\nН\n\n2          4          ЗХ");
+            GUI.Label(new Rect(centre.x+shift.x*52-5,centre.y-shift.y*43-11,20,22),"●");
+        }
     }
 
     void OnDisable(){if(driving && rider)rider.ForceExit();}
