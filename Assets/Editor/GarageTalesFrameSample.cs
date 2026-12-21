@@ -20,6 +20,10 @@ using UnityEngine.SceneManagement;
 internal static class GarageTalesFrameSample
 {
     private const string Menu = "Tools/Garage Tales/Measure FPS (15 s)";
+    private const string RainMenu = "Tools/Garage Tales/Start rain and measure FPS (15 s)";
+    private static bool measuringRain;
+    private static double rainStart, peakBeforeRain, rainPeak, rainPeakAt, wetnessAtPeak;
+    private static int rainStalls;
     private const string CompareMenu = "Tools/Garage Tales/Sharp turns - compare texture quality";
     private const string ToggleMenu = "Tools/Garage Tales/Toggle texture quality (title 3)";
     private static readonly List<double> Frames = new List<double>(4096);
@@ -70,6 +74,8 @@ internal static class GarageTalesFrameSample
     {
         "TimeUpdate", "WaitForLastPresentationAndUpdateTime", "EarlyUpdate", "FixedUpdate",
         "PreUpdate", "Update", "PreLateUpdate", "PostLateUpdate", "Physics.Simulate",
+        "Terrain.Update", "Terrain.Render", "Terrain.UpdateBasemap", "AudioSource.Play",
+        "AudioClip.LoadAudioData", "Gfx.WaitForRenderThread", "Gfx.WaitForPresent",
         "Shader.Parse", "Loading.ReadObject", "Application.Integrate Assets in Background"
     };
 
@@ -118,6 +124,66 @@ internal static class GarageTalesFrameSample
 
     [MenuItem(Menu)]
     private static void Start() => StartSample(false);
+
+    [MenuItem(RainMenu, true)]
+    private static bool CanMeasureRain() => Available() && WeatherSystem.Instance != null;
+
+    [MenuItem(RainMenu)]
+    private static void StartRainSample()
+    {
+        if (!CanMeasureRain()) return;
+        if (!DryWeather())
+        {
+            Debug.Log("Garage Tales — дождитесь ясной или облачной погоды без перехода.");
+            return;
+        }
+        measuringRain = true;
+        rainStart = -1;
+        peakBeforeRain = rainPeak = rainPeakAt = wetnessAtPeak = 0;
+        rainStalls = 0;
+        StartSample(false);
+        EditorApplication.update += TriggerRain;
+    }
+
+    private static bool DryWeather()
+    {
+        var weather = WeatherSystem.Instance;
+        return weather != null && !weather.IsTransitioning &&
+            (weather.TargetWeather == WeatherType.Clear || weather.TargetWeather == WeatherType.Cloudy);
+    }
+
+    // Keep the weather change outside render callbacks and inside the recording.
+    private static void TriggerRain()
+    {
+        if (elapsed < 1.0) return;
+        EditorApplication.update -= TriggerRain;
+        if (!DryWeather()) { Cancel(); return; }
+        rainStart = elapsed;
+        WeatherSystem.Instance.SetWeather(WeatherType.Rain);
+        if (WeatherSystem.Instance.TargetWeather != WeatherType.Rain) Cancel();
+    }
+
+    private static void RecordRainFrame(double ms)
+    {
+        if (rainStart < 0)
+        {
+            peakBeforeRain = Math.Max(peakBeforeRain, ms);
+            return;
+        }
+        if (ms >= 50) rainStalls++;
+        if (ms <= rainPeak) return;
+        rainPeak = ms;
+        rainPeakAt = elapsed - rainStart;
+        wetnessAtPeak = WorldWetnessController.Instance?.CurrentWetness ?? 0f;
+    }
+
+    private static string DescribeRain()
+    {
+        if (!measuringRain) return "";
+        if (rainStart < 0 || rainPeak == 0) return "Переход к дождю не попал в замер.\n";
+        return $"Дождь — до включения макс. {peakBeforeRain:F2} мс, после {rainPeak:F2} мс " +
+            $"(конец кадра через {rainPeakAt:F2} с, намокание {wetnessAtPeak:P0}), кадров от 50 мс {rainStalls}\n";
+    }
 
     [MenuItem(ToggleMenu, true)]
     private static bool CanToggle() => Available() && Title3TextureQuality.IsActive &&
@@ -170,6 +236,8 @@ internal static class GarageTalesFrameSample
             Debug.Log("Garage Tales — два замера по 10 с с прогревом. Стойте на месте и повторяйте одинаковые " +
                       "резкие повороты до конца сравнения. Между замерами возможна пауза при смене качества текстур.");
         }
+        else if (measuringRain)
+            Debug.Log("Garage Tales — стойте под открытым небом. После прогрева и 1 с замера включится дождь.");
         else
             Debug.Log("Garage Tales — прогрев 2 с. В окне Game стойте на месте, 5 с смотрите прямо, " +
                       "5 с поворачивайте камеру влево и вправо, затем 5 с снова смотрите прямо.");
@@ -252,6 +320,7 @@ internal static class GarageTalesFrameSample
             double seconds = now - previous;
             elapsed += seconds;
             Frames.Add(seconds * 1000.0);
+            if (measuringRain) RecordRainFrame(seconds * 1000.0);
             if (seconds >= 0.05)
             {
                 slowFrames++;
@@ -293,7 +362,7 @@ internal static class GarageTalesFrameSample
         if (elapsed < 15.0) return;
 
         string report;
-        try { report = ReadCounters(); }
+        try { report = DescribeRain() + ReadCounters(); }
         finally { Stop(); }
         Frames.Sort();
         Debug.Log($"Garage Tales — {SceneManager.GetActiveScene().name} | {Frames.Count} кадров " +
@@ -469,6 +538,8 @@ internal static class GarageTalesFrameSample
 
     private static void Stop()
     {
+        EditorApplication.update -= TriggerRain;
+        measuringRain = false;
         EditorApplication.update -= AdvanceComparison;
 #if ENABLE_INPUT_SYSTEM
         InputSystem.onAfterUpdate -= AfterInput;

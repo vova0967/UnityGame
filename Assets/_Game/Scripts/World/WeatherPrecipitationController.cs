@@ -90,7 +90,76 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
     private const float SplashDelay = 0.25f;
     private int visibleFrames;
     private float rainSeconds;
-    private bool rainStarted, splashStarted;
+    private readonly GraphState drops = new GraphState();
+    private readonly GraphState splashes = new GraphState();
+
+    // Keep the authored GPU systems resident between showers. Disabling the
+    // VisualEffect restarts its OnPlay event and registration on every return.
+    private sealed class GraphState
+    {
+        private Renderer output;
+        private float drainSeconds;
+        private bool hiddenByUs;
+        public bool Running { get; private set; }
+
+        public void Resume(VisualEffect effect)
+        {
+            Running = true;
+            drainSeconds = 0f;
+            if (effect == null) return;
+            if (!effect.enabled) effect.enabled = true;
+            effect.pause = false;
+            ShowOutput();
+        }
+
+        public void Idle(VisualEffect effect)
+        {
+            if (!Running) return;
+            Running = false;
+            if (effect == null) return;
+            if (!effect.HasFloat(SpawnRateId))
+            {
+                effect.enabled = false;
+                return;
+            }
+
+            effect.SetFloat(SpawnRateId, 0f);
+            if (output == null) output = effect.GetComponent<Renderer>();
+            if (output != null && !output.forceRenderingOff)
+            {
+                output.forceRenderingOff = true;
+                hiddenByUs = true;
+            }
+            // Both graphs simulate off screen. Allow existing drops to expire
+            // before pausing so they do not hang in the air at the next shower.
+            drainSeconds = 2f;
+        }
+
+        public void Drain(VisualEffect effect)
+        {
+            if (drainSeconds <= 0f) return;
+            drainSeconds -= Time.deltaTime;
+            if (drainSeconds <= 0f && effect != null) effect.pause = true;
+        }
+
+        public void Disable(VisualEffect effect)
+        {
+            Running = false;
+            drainSeconds = 0f;
+            if (effect != null)
+            {
+                if (effect.enabled) effect.enabled = false;
+                effect.pause = false;
+            }
+            ShowOutput();
+        }
+
+        private void ShowOutput()
+        {
+            if (hiddenByUs && output != null) output.forceRenderingOff = false;
+            hiddenByUs = false;
+        }
+    }
     private const float RainStrength = 0.50f;
     private const float HeavyStrength = 0.80f;
 
@@ -131,6 +200,8 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         using (RainMarker.Auto())
         {
             ResolveReferences();
+            drops.Drain(rainEffect);
+            splashes.Drain(splashEffect);
             bool wasDry = currentIntensity <= 0f;
             float target = weatherSystem != null ? GetWeatherRainStrength(weatherSystem.TargetWeather) : 0f;
             currentIntensity = Mathf.MoveTowards(currentIntensity, target,
@@ -138,7 +209,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
 
             if (followTarget == null || currentIntensity <= 0f)
             {
-                if (visibleFrames > 0) StopEffects();
+                if (visibleFrames > 0) IdleEffects();
                 return;
             }
 
@@ -147,7 +218,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             coverFactor = wasDry ? exposure : Mathf.MoveTowards(coverFactor, exposure, coverFadeSpeed * Time.deltaTime);
             if (coverFactor <= 0f)
             {
-                if (visibleFrames > 0) StopEffects();
+                if (visibleFrames > 0) IdleEffects();
                 return;
             }
 
@@ -158,26 +229,17 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
                 visibleFrames++;
                 return;
             }
-            bool startRain = !rainStarted;
-            if (rainStarted && !splashStarted) rainSeconds += Time.deltaTime;
+            if (drops.Running && !splashes.Running) rainSeconds += Time.deltaTime;
             bool includeSplash = rainSeconds >= SplashDelay;
             UpdateFollowPositions(includeSplash);
             ApplyVfx(includeSplash);
-            if (startRain)
+            if (!drops.Running)
             {
-                using (RainStart.Auto())
-                {
-                    if (rainEffect != null) rainEffect.enabled = true;
-                }
-                rainStarted = true;
+                using (RainStart.Auto()) drops.Resume(rainEffect);
             }
-            else if (includeSplash && !splashStarted)
+            else if (includeSplash && !splashes.Running)
             {
-                using (SplashStart.Auto())
-                {
-                    if (splashEffect != null) splashEffect.enabled = true;
-                }
-                splashStarted = true;
+                using (SplashStart.Auto()) splashes.Resume(splashEffect);
             }
         }
     }
@@ -199,11 +261,18 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         }
     }
 
+    private void IdleEffects()
+    {
+        drops.Idle(rainEffect);
+        splashes.Idle(splashEffect);
+        visibleFrames = 0;
+        rainSeconds = 0f;
+    }
+
     private void StopEffects()
     {
-        if (rainEffect != null && rainEffect.enabled) rainEffect.enabled = false;
-        if (splashEffect != null && splashEffect.enabled) splashEffect.enabled = false;
-        rainStarted = splashStarted = false;
+        drops.Disable(rainEffect);
+        splashes.Disable(splashEffect);
         visibleFrames = 0;
         rainSeconds = 0f;
     }

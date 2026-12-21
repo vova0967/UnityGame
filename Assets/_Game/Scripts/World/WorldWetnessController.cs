@@ -47,22 +47,30 @@ public sealed class WorldWetnessController : MonoBehaviour
         public float appliedWetness;
     }
 
+    // HDRP/TerrainLit reads up to eight layers. The indices belong to the
+    // terrain, not to a TerrainLayer asset shared by several tiles.
     private sealed class TerrainLayerState
     {
-        public TerrainLayer source;
-        public TerrainLayer runtime;
-        public Vector4 diffuseRemapMin;
-        public Vector4 diffuseRemapMax;
-        public bool usesMaskMap;
-        public Vector4 maskRemapMin;
-        public Vector4 maskRemapMax;
+        public int diffuseId, maskOffsetId, maskScaleId, smoothnessId;
+        public Vector4 diffuseScale, maskMin, maskMax;
         public float smoothness;
+        public bool usesMaskMap;
     }
 
-    private sealed class TerrainDataBinding
+    private sealed class TerrainBinding
     {
-        public TerrainData terrainData;
-        public TerrainLayer[] originalLayers;
+        public Terrain terrain;
+        public TerrainLayerState[] layers;
+        public readonly MaterialPropertyBlock original = new MaterialPropertyBlock();
+        public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+        public bool applied;
+
+        public void Restore()
+        {
+            if (applied && terrain != null)
+                terrain.SetSplatMaterialPropertyBlock(original);
+            applied = false;
+        }
     }
 
     private sealed class TerrainDetailBinding
@@ -188,11 +196,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     private readonly List<RendererBinding> rendererBindings =
         new List<RendererBinding>();
 
-    private readonly Dictionary<TerrainLayer, TerrainLayerState> terrainLayerStates =
-        new Dictionary<TerrainLayer, TerrainLayerState>();
-
-    private readonly List<TerrainDataBinding> terrainBindings =
-        new List<TerrainDataBinding>();
+    private readonly List<TerrainBinding> terrainBindings = new List<TerrainBinding>();
 
     private readonly List<TerrainDetailBinding> terrainDetailBindings =
         new List<TerrainDetailBinding>();
@@ -291,7 +295,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     public float CurrentWetness => currentWetness;
     public float TargetWetness => GetTargetWetness();
     public int RuntimeMaterialCount => materialStates.Count;
-    public int RuntimeTerrainLayerCount => terrainLayerStates.Count;
+    public int RuntimeTerrainLayerCount { get; private set; }
     public int DynamicExposureProbeCount => dynamicProbes.Count;
     public int TerrainVegetationDataCount => terrainVegetationDatas.Count;
     public int TerrainPrototypeMaterialCount => terrainPrototypeMaterials.Count;
@@ -385,7 +389,8 @@ public sealed class WorldWetnessController : MonoBehaviour
         RestoreRendererPropertyBlocks();
         RestoreSharedVegetationMaterials();
         RestoreTerrainVegetationPrototypeArrays();
-        RestoreAndDestroyTerrainBindings();
+        RestoreTerrainBlocks();
+        terrainBindings.Clear();
 
         materialStates.Clear();
         rendererBindings.Clear();
@@ -1817,66 +1822,42 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void BindTerrains()
     {
-        Terrain[] terrains =
-            UnityEngine.Object.FindObjectsByType<Terrain>(
-                includeInactiveObjects
-                    ? FindObjectsInactive.Include
-                    : FindObjectsInactive.Exclude,
-                FindObjectsSortMode.None
-            );
+        var terrains = UnityEngine.Object.FindObjectsByType<Terrain>(
+            includeInactiveObjects ? FindObjectsInactive.Include : FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None);
 
-        HashSet<TerrainData> processed = new HashSet<TerrainData>();
-
-        for (int i = 0; i < terrains.Length; i++)
+        RuntimeTerrainLayerCount = 0;
+        foreach (Terrain terrain in terrains)
         {
-            Terrain terrain = terrains[i];
+            if (!terrain || !terrain.gameObject.scene.IsValid() || !terrain.terrainData ||
+                IsExcluded(terrain.transform)) continue;
 
-            if (terrain == null ||
-                !terrain.gameObject.scene.IsValid() ||
-                IsExcluded(terrain.transform) ||
-                terrain.terrainData == null)
-                continue;
-
-            TerrainData data = terrain.terrainData;
-
-            if (!processed.Add(data))
-                continue;
-
-            TerrainLayer[] originals = data.terrainLayers;
-
-            if (originals == null || originals.Length == 0)
-                continue;
-
-            TerrainLayer[] replacements = new TerrainLayer[originals.Length];
-            bool changed = false;
-
-            for (int l = 0; l < originals.Length; l++)
+            var layers = terrain.terrainData.terrainLayers;
+            if (layers == null || layers.Length == 0) continue;
+            var binding = new TerrainBinding
             {
-                TerrainLayer source = originals[l];
-
-                if (source == null)
+                terrain = terrain,
+                layers = new TerrainLayerState[Mathf.Min(8, layers.Length)]
+            };
+            for (int i = 0; i < binding.layers.Length; i++)
+            {
+                TerrainLayer layer = layers[i];
+                if (!layer) continue;
+                binding.layers[i] = new TerrainLayerState
                 {
-                    replacements[l] = null;
-                    continue;
-                }
-
-                TerrainLayerState state = GetOrCreateTerrainLayerState(source);
-                replacements[l] = state.runtime;
-                changed = true;
+                    diffuseId = Shader.PropertyToID("_DiffuseRemapScale" + i),
+                    maskOffsetId = Shader.PropertyToID("_MaskMapRemapOffset" + i),
+                    maskScaleId = Shader.PropertyToID("_MaskMapRemapScale" + i),
+                    smoothnessId = Shader.PropertyToID("_Smoothness" + i),
+                    diffuseScale = layer.diffuseRemapMax - layer.diffuseRemapMin,
+                    usesMaskMap = layer.maskMapTexture != null,
+                    maskMin = layer.maskMapRemapMin,
+                    maskMax = layer.maskMapRemapMax,
+                    smoothness = layer.smoothness
+                };
+                RuntimeTerrainLayerCount++;
             }
-
-            if (!changed)
-                continue;
-
-            terrainBindings.Add(
-                new TerrainDataBinding
-                {
-                    terrainData = data,
-                    originalLayers = originals
-                }
-            );
-
-            data.terrainLayers = replacements;
+            terrainBindings.Add(binding);
         }
     }
 
@@ -2087,111 +2068,56 @@ public sealed class WorldWetnessController : MonoBehaviour
         );
     }
 
-    private TerrainLayerState GetOrCreateTerrainLayerState(TerrainLayer source)
-    {
-        if (terrainLayerStates.TryGetValue(source, out TerrainLayerState existing))
-            return existing;
-
-        TerrainLayer runtime = Instantiate(source);
-        runtime.name = source.name + " [Wet Runtime]";
-        runtime.hideFlags = HideFlags.DontSave;
-
-        TerrainLayerState state =
-            new TerrainLayerState
-            {
-                source = source,
-                runtime = runtime,
-                diffuseRemapMin = source.diffuseRemapMin,
-                diffuseRemapMax = source.diffuseRemapMax,
-                usesMaskMap = source.maskMapTexture != null,
-                maskRemapMin = source.maskMapRemapMin,
-                maskRemapMax = source.maskMapRemapMax,
-                smoothness = source.smoothness
-            };
-
-        terrainLayerStates.Add(source, state);
-        return state;
-    }
-
     private void ApplyTerrainWetness(bool force)
     {
         float wetness = Mathf.Clamp01(currentWetness);
+        if (!force && wetness == lastTerrainAppliedWetness) return;
 
-        // TerrainLayer setters invalidate native terrain state. Coalesce tiny
-        // changes, but always deliver the exact end of a transition.
-        if (!force && (wetness == lastTerrainAppliedWetness ||
-            (wetness != GetTargetWetness() && Mathf.Abs(wetness - lastTerrainAppliedWetness) < 1f / 64f)))
-            return;
-
-        foreach (TerrainLayerState state in terrainLayerStates.Values)
+        // Updating TerrainLayer properties also invalidates the terrain basemap.
+        // Only override the detailed surface shader. Leave distant basemaps intact.
+        float darken = Mathf.Lerp(1f, terrainWetColorMultiplier, wetness);
+        foreach (TerrainBinding binding in terrainBindings)
         {
-            state.runtime.diffuseRemapMin =
-                LerpTerrainDiffuse(
-                    state.diffuseRemapMin,
-                    terrainWetColorMultiplier,
-                    wetness
-                );
-
-            state.runtime.diffuseRemapMax =
-                LerpTerrainDiffuse(
-                    state.diffuseRemapMax,
-                    terrainWetColorMultiplier,
-                    wetness
-                );
-
-            if (state.usesMaskMap)
+            if (!binding.terrain) continue;
+            if (wetness <= 0f)
             {
-                Vector4 targetMin = state.maskRemapMin;
-                Vector4 targetMax = state.maskRemapMax;
-
-                targetMin.w =
-                    Mathf.Max(
-                        state.maskRemapMin.w,
-                        terrainWetMaskSmoothnessMin
-                    );
-
-                targetMax.w =
-                    Mathf.Max(
-                        state.maskRemapMax.w,
-                        terrainWetMaskSmoothnessMax
-                    );
-
-                targetMax.w = Mathf.Clamp01(targetMax.w);
-                targetMin.w = Mathf.Clamp(targetMin.w, 0f, targetMax.w);
-
-                state.runtime.maskMapRemapMin =
-                    Vector4.Lerp(state.maskRemapMin, targetMin, wetness);
-
-                state.runtime.maskMapRemapMax =
-                    Vector4.Lerp(state.maskRemapMax, targetMax, wetness);
+                binding.Restore();
+                continue;
             }
-            else
+            if (!binding.applied)
+                binding.terrain.GetSplatMaterialPropertyBlock(binding.original);
+            var block = binding.block;
+            binding.terrain.GetSplatMaterialPropertyBlock(block);
+            foreach (TerrainLayerState layer in binding.layers)
             {
-                float targetSmoothness =
-                    Mathf.Max(state.smoothness, terrainWetSmoothness);
-
-                state.runtime.smoothness =
-                    Mathf.Lerp(state.smoothness, targetSmoothness, wetness);
+                if (layer == null) continue;
+                Vector4 diffuse = layer.diffuseScale;
+                // W selects density blending and must stay unchanged.
+                diffuse.x *= darken;
+                diffuse.y *= darken;
+                diffuse.z *= darken;
+                block.SetVector(layer.diffuseId, diffuse);
+                if (layer.usesMaskMap)
+                {
+                    Vector4 min = layer.maskMin;
+                    Vector4 max = layer.maskMax;
+                    float wetMax = Mathf.Clamp01(Mathf.Max(max.w, terrainWetMaskSmoothnessMax));
+                    float wetMin = Mathf.Clamp(Mathf.Max(min.w, terrainWetMaskSmoothnessMin), 0f, wetMax);
+                    min.w = Mathf.Lerp(min.w, wetMin, wetness);
+                    max.w = Mathf.Lerp(max.w, wetMax, wetness);
+                    block.SetVector(layer.maskOffsetId, min);
+                    block.SetVector(layer.maskScaleId, max - min);
+                }
+                else
+                {
+                    block.SetFloat(layer.smoothnessId, Mathf.Lerp(layer.smoothness,
+                        Mathf.Max(layer.smoothness, terrainWetSmoothness), wetness));
+                }
             }
+            binding.terrain.SetSplatMaterialPropertyBlock(block);
+            binding.applied = true;
         }
-
         lastTerrainAppliedWetness = wetness;
-    }
-
-    private static Vector4 LerpTerrainDiffuse(
-        Vector4 original,
-        float multiplier,
-        float wetness)
-    {
-        Vector4 target =
-            new Vector4(
-                original.x * multiplier,
-                original.y * multiplier,
-                original.z * multiplier,
-                original.w
-            );
-
-        return Vector4.Lerp(original, target, wetness);
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -2217,34 +2143,10 @@ public sealed class WorldWetnessController : MonoBehaviour
         }
     }
 
-    private void RestoreAndDestroyTerrainBindings()
+    private void RestoreTerrainBlocks()
     {
-        for (int i = 0; i < terrainBindings.Count; i++)
-        {
-            TerrainDataBinding binding = terrainBindings[i];
-
-            if (binding != null &&
-                binding.terrainData != null &&
-                binding.originalLayers != null)
-            {
-                binding.terrainData.terrainLayers = binding.originalLayers;
-            }
-        }
-
-        terrainBindings.Clear();
-
-        foreach (TerrainLayerState state in terrainLayerStates.Values)
-        {
-            if (state != null && state.runtime != null)
-            {
-                if (Application.isPlaying)
-                    Destroy(state.runtime);
-                else
-                    DestroyImmediate(state.runtime);
-            }
-        }
-
-        terrainLayerStates.Clear();
+        foreach (var binding in terrainBindings) binding.Restore();
+        lastTerrainAppliedWetness = -1f;
     }
 
     private void OnEnable()
@@ -2257,6 +2159,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     {
         if (Instance != this) return;
         RestoreRendererPropertyBlocks();
+        RestoreTerrainBlocks();
         ResetVegetationShaderGlobals();
 
         if (!Application.isPlaying)
@@ -2275,7 +2178,8 @@ public sealed class WorldWetnessController : MonoBehaviour
         RestoreRendererPropertyBlocks();
         RestoreSharedVegetationMaterials();
         RestoreTerrainVegetationPrototypeArrays();
-        RestoreAndDestroyTerrainBindings();
+        RestoreTerrainBlocks();
+        terrainBindings.Clear();
 
         if (Instance == this)
             Instance = null;
