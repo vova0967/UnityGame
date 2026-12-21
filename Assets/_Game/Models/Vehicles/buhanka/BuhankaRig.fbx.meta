@@ -2,7 +2,55 @@ fileFormatVersion: 2
 guid: f6b0e44f0bd54dffb74dce39f6166caa
 ModelImporter:
   serializedVersion: 24600
-  internalIDToNameTable: []
+  internalIDToNameTable:
+  - first:
+      43: 4300000
+    second: Body
+  - first:
+      43: 4300002
+    second: DoorL
+  - first:
+      43: 4300004
+    second: DoorR
+  - first:
+      43: 4300006
+    second: DoorSide
+  - first:
+      43: 4300008
+    second: FrontL
+  - first:
+      43: 4300010
+    second: FrontR
+  - first:
+      43: 4300012
+    second: Gear
+  - first:
+      43: 4300014
+    second: Keys
+  - first:
+      43: 4300016
+    second: Needle
+  - first:
+      43: 4300018
+    second: RearL
+  - first:
+      43: 4300020
+    second: RearR
+  - first:
+      43: 4300022
+    second: Steering
+  - first:
+      43: 4300024
+    second: TailL
+  - first:
+      43: 4300026
+    second: TailR
+  - first:
+      43: 4300028
+    second: Transfer
+  - first:
+      43: 4300030
+    second: Trim
   externalObjects:
   - first:
       type: UnityEngine:Material
@@ -62,7 +110,7 @@ ModelImporter:
     importCameras: 1
     importLights: 1
     nodeNameCollisionStrategy: 1
-    fileIdsGeneration: 2
+    fileIdsGeneration: 0
     swapUVChannels: 0
     generateSecondaryUV: 0
     useFileUnits: 1
