@@ -1307,6 +1307,9 @@ public sealed class WorldWetnessController : MonoBehaviour
             );
         }
 
+        // Colour responds first. A reflective film needs more water than absorption.
+        // Keep this curve in sync with the terrain and VillageWetSurface.hlsl.
+        float film = wetness * wetness;
         if (state.usesMaskSmoothness)
         {
             float desiredMin =
@@ -1339,7 +1342,7 @@ public sealed class WorldWetnessController : MonoBehaviour
                 Mathf.Lerp(
                     state.smoothnessRemapMin,
                     targetMin,
-                    wetness
+                    film
                 )
             );
 
@@ -1348,7 +1351,7 @@ public sealed class WorldWetnessController : MonoBehaviour
                 Mathf.Lerp(
                     state.smoothnessRemapMax,
                     targetMax,
-                    wetness
+                    film
                 )
             );
         }
@@ -1372,7 +1375,7 @@ public sealed class WorldWetnessController : MonoBehaviour
                 Mathf.Lerp(
                     state.smoothness,
                     targetSmoothness,
-                    wetness
+                    film
                 )
             );
         }
@@ -2119,6 +2122,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         // Updating TerrainLayer properties also invalidates the terrain basemap.
         // Only override the detailed surface shader. Leave distant basemaps intact.
         float darken = Mathf.Lerp(1f, terrainWetColorMultiplier, wetness);
+        float film = wetness * wetness;
         foreach (TerrainBinding binding in terrainBindings)
         {
             if (!binding.terrain) continue;
@@ -2146,15 +2150,15 @@ public sealed class WorldWetnessController : MonoBehaviour
                     Vector4 max = layer.maskMax;
                     float wetMax = Mathf.Clamp01(Mathf.Max(max.w, terrainWetMaskSmoothnessMax));
                     float wetMin = Mathf.Clamp(Mathf.Max(min.w, terrainWetMaskSmoothnessMin), 0f, wetMax);
-                    min.w = Mathf.Lerp(min.w, wetMin, wetness);
-                    max.w = Mathf.Lerp(max.w, wetMax, wetness);
+                    min.w = Mathf.Lerp(min.w, wetMin, film);
+                    max.w = Mathf.Lerp(max.w, wetMax, film);
                     block.SetVector(layer.maskOffsetId, min);
                     block.SetVector(layer.maskScaleId, max - min);
                 }
                 else
                 {
                     block.SetFloat(layer.smoothnessId, Mathf.Lerp(layer.smoothness,
-                        Mathf.Max(layer.smoothness, terrainWetSmoothness), wetness));
+                        Mathf.Max(layer.smoothness, terrainWetSmoothness), film));
                 }
             }
             binding.terrain.SetSplatMaterialPropertyBlock(block);

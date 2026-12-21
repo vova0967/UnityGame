@@ -36,7 +36,7 @@ void GT_ApplyWeather(inout SurfaceData surface)
 #else
     float target = _GTWetResponse.y;
 #endif
-    float film = wet * smoothstep(0.0, 0.55, moisture);
+    float film = wet * wet;
     surface.perceptualSmoothness = lerp(drySmoothness, max(drySmoothness, target), film);
 }
 

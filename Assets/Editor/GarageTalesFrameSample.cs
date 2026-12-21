@@ -66,7 +66,7 @@ internal static class GarageTalesFrameSample
         "VolumeVoxelization", "VolumetricLighting", "VolumetricLightingFiltering",
         "VolumetricClouds", "VolumetricCloudsTrace", "OpaqueAtmosphericScattering",
         "GarageTales.Precipitation", "GarageTales.WetnessMaterials",
-        "GarageTales.WetnessTerrain", "GarageTales.WetnessSlots", "GarageTales.WeatherAudio",
+        "GarageTales.WetnessTerrain", "GarageTales.WetnessSlots", "GarageTales.WeatherAudio", "GarageTales.WeatherMix",
         "GarageTales.RainStart", "GarageTales.SplashStart",
         "VFX.Update", "VFX.ProcessCamera", "VFXManager.Update", "VFXManager.ProcessCamera"
     };

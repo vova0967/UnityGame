@@ -36,6 +36,20 @@ public sealed class WeatherAudioLayerSettings
     public List<WeatherAudioState> states =
         new List<WeatherAudioState>();
 
+    [Tooltip("One scene source per distinct clip, in order of first use. Reuse a source across weather states.")]
+    public AudioSource[] loopSources = Array.Empty<AudioSource>();
+
+    public List<AudioClip> UniqueClips()
+    {
+        var result = new List<AudioClip>();
+        if (states != null)
+            foreach (var state in states)
+                if (state?.clips != null)
+                    foreach (var clip in state.clips)
+                        if (clip != null && !result.Contains(clip)) result.Add(clip);
+        return result;
+    }
+
     public WeatherAudioState GetState(WeatherType weather)
     {
         if (states == null)
@@ -59,24 +73,114 @@ public sealed class WeatherAudioLayerSettings
 [DefaultExecutionOrder(-40)]
 public sealed class WeatherAudioController : MonoBehaviour
 {
+    // A voice owns its clip for the entire session. Weather changes only move
+    // gain targets, even when another transition interrupts the current fade.
+    private sealed class Voice
+    {
+        public AudioClip clip;
+        public AudioSource source;
+        public float from, gain, target;
+    }
+
     private sealed class LayerRuntime
     {
-        public readonly string name;
+        private readonly List<Voice> voices = new List<Voice>();
+        private AudioClip selected;
+        private float progress;
+        private bool enabled;
+        public float Volume { get; private set; }
 
-        public AudioSource sourceA;
-        public AudioSource sourceB;
-
-        public AudioSource activeSource;
-        public AudioSource fadingSource;
-
-        public float activeTargetVolume;
-        public float fadingTargetVolume;
-
-        public AudioClip lastSelectedClip;
-
-        public LayerRuntime(string name)
+        public void Open(WeatherAudioLayerSettings settings)
         {
-            this.name = name;
+            if (settings == null) return;
+            var clips = settings.UniqueClips();
+            var sources = settings.loopSources ?? Array.Empty<AudioSource>();
+            if (clips.Count > sources.Length)
+                Debug.LogWarning("Weather audio needs one loop source per unique clip. Run Tools/Project/World/Setup Weather Audio.");
+            for (int i = 0; i < clips.Count && i < sources.Length; i++)
+            {
+                var source = sources[i];
+                if (source == null) continue;
+                source.volume = 0f;
+                source.loop = true;
+                source.spatialBlend = 0f;
+                source.outputAudioMixerGroup = settings.output;
+                var pitch = settings.pitchRange;
+                source.pitch = Mathf.Max(0.01f, UnityEngine.Random.Range(
+                    Mathf.Min(pitch.x, pitch.y), Mathf.Max(pitch.x, pitch.y)));
+                if (source.clip != clips[i]) source.clip = clips[i];
+                // With Load In Background Unity queues playback until data is ready.
+                source.Play();
+                voices.Add(new Voice { clip = clips[i], source = source });
+            }
+        }
+
+        public void Select(WeatherAudioLayerSettings settings, WeatherType weather, float master,
+            bool immediate, bool reselect)
+        {
+            enabled = settings != null && settings.enabled;
+            var state = enabled ? settings.GetState(weather) : null;
+            var clips = state?.clips;
+            if (clips == null || clips.Length == 0 || state.volume <= 0f)
+                selected = null;
+            else if (reselect || selected == null || Array.IndexOf(clips, selected) < 0)
+            {
+                // Uniform selection without allocating a list on the weather frame.
+                AudioClip next = null;
+                int count = 0;
+                foreach (var clip in clips)
+                {
+                    if (clip == null || clip == selected) continue;
+                    count++;
+                    if (count == 1 || UnityEngine.Random.Range(0, count) == 0) next = clip;
+                }
+                if (next != null || Array.IndexOf(clips, selected) < 0) selected = next;
+            }
+
+            progress = 0f;
+            foreach (var voice in voices)
+            {
+                voice.from = voice.gain;
+                voice.target = selected != null && voice.clip == selected
+                    ? Mathf.Clamp01(state.volume * settings.masterVolume * master) : 0f;
+            }
+            if (immediate) Mix(1f);
+        }
+
+        public void Tick(WeatherAudioLayerSettings settings, WeatherType weather, float master, float dt)
+        {
+            if (settings == null) return;
+            if (enabled != settings.enabled) Select(settings, weather, master, false, false);
+            if (progress >= 1f) return;
+            Mix(Mathf.Clamp01(progress + dt / Mathf.Max(0.05f, settings.fadeSeconds)));
+        }
+
+        private void Mix(float t)
+        {
+            progress = t;
+            Volume = 0f;
+            float blend = t * t * (3f - 2f * t);
+            foreach (var voice in voices)
+            {
+                if (voice.source == null) continue;
+                float gain = t >= 1f ? voice.target : Mathf.Lerp(voice.from, voice.target, blend);
+                if (gain != voice.gain) voice.source.volume = gain;
+                voice.gain = gain;
+                Volume = Mathf.Max(Volume, gain);
+            }
+        }
+
+        public void Close()
+        {
+            foreach (var voice in voices)
+                if (voice.source != null)
+                {
+                    voice.source.volume = 0f;
+                    voice.source.Stop();
+                }
+            voices.Clear();
+            selected = null;
+            Volume = 0f;
         }
     }
 
@@ -107,33 +211,26 @@ public sealed class WeatherAudioController : MonoBehaviour
     [Tooltip("If enabled, weather audio starts immediately at the current weather on scene load.")]
     [SerializeField] private bool startImmediately = true;
 
-    private readonly LayerRuntime natureRuntime =
-        new LayerRuntime("Nature");
-
-    private readonly LayerRuntime windRuntime =
-        new LayerRuntime("Wind");
-
-    private readonly LayerRuntime rainRuntime =
-        new LayerRuntime("Rain");
+    private readonly LayerRuntime natureRuntime = new LayerRuntime();
+    private readonly LayerRuntime windRuntime = new LayerRuntime();
+    private readonly LayerRuntime rainRuntime = new LayerRuntime();
 
     private static readonly ProfilerMarker WeatherAudioMarker = new ProfilerMarker("GarageTales.WeatherAudio");
-    private bool pendingRain;
+    private static readonly ProfilerMarker MixMarker = new ProfilerMarker("GarageTales.WeatherMix");
     private WeatherType appliedWeather;
-    private bool hasAppliedWeather;
     private bool previewMode;
     private WeatherType previewWeather;
 
     public WeatherType AppliedWeather => appliedWeather;
     public bool PreviewMode => previewMode;
+    public float NatureVolume => natureRuntime.Volume;
+    public float WindVolume => windRuntime.Volume;
+    public float RainVolume => rainRuntime.Volume;
 
-    public float NatureVolume =>
-        GetRuntimeVolume(natureRuntime);
-
-    public float WindVolume =>
-        GetRuntimeVolume(windRuntime);
-
-    public float RainVolume =>
-        GetRuntimeVolume(rainRuntime);
+    public IEnumerable<WeatherAudioLayerSettings> Layers
+    {
+        get { yield return nature; yield return wind; yield return rain; }
+    }
 
     private void Reset()
     {
@@ -142,88 +239,35 @@ public sealed class WeatherAudioController : MonoBehaviour
         rain = CreateRainDefaults();
     }
 
-    private void Awake()
-    {
-        ResolveReferences();
-        EnsureLayerRuntimes();
-
-        if (startImmediately)
-        {
-            WeatherType weather =
-                weatherSystem != null
-                    ? weatherSystem.TargetWeather
-                    : WeatherType.Clear;
-
-            ApplyWeather(weather, true);
-        }
-    }
-
     private void OnEnable()
     {
-        ResolveReferences();
-        EnsureLayerRuntimes();
-
-        if (!hasAppliedWeather)
-        {
-            WeatherType weather =
-                weatherSystem != null
-                    ? weatherSystem.TargetWeather
-                    : WeatherType.Clear;
-
-            ApplyWeather(weather, true);
-        }
+        if (weatherSystem == null) weatherSystem = WeatherSystem.Instance;
+        natureRuntime.Open(nature);
+        windRuntime.Open(wind);
+        rainRuntime.Open(rain);
+        ApplyWeather(DesiredWeather(), startImmediately);
     }
+
+    private WeatherType DesiredWeather() => previewMode ? previewWeather :
+        weatherSystem != null ? weatherSystem.TargetWeather : appliedWeather;
 
     private void Update()
     {
-        ResolveReferences();
-        EnsureLayerRuntimes();
-
-        WeatherType desiredWeather =
-            previewMode
-                ? previewWeather
-                : weatherSystem != null
-                    ? weatherSystem.TargetWeather
-                    : appliedWeather;
-
+        if (weatherSystem == null) weatherSystem = WeatherSystem.Instance;
+        WeatherType desired = DesiredWeather();
 #if UNITY_EDITOR
-        if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Sound)) desiredWeather = appliedWeather;
+        if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Sound)) desired = appliedWeather;
 #endif
-        if (!hasAppliedWeather ||
-            desiredWeather != appliedWeather)
+        if (desired != appliedWeather)
+            ApplyWeather(desired, false);
+
+        using (MixMarker.Auto())
         {
-            // Changing the wind and starting a rain loop can both demand audio data.
-            using (WeatherAudioMarker.Auto()) ApplyWeather(desiredWeather, false, deferRain: true);
+            float dt = Mathf.Min(0.1f, useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime);
+            natureRuntime.Tick(nature, appliedWeather, globalVolume, dt);
+            windRuntime.Tick(wind, appliedWeather, globalVolume, dt);
+            rainRuntime.Tick(rain, appliedWeather, globalVolume, dt);
         }
-        else if (pendingRain)
-        {
-            pendingRain = false;
-            using (WeatherAudioMarker.Auto())
-                ApplyLayerWeather(rain, rainRuntime, appliedWeather, false, false);
-        }
-
-        float deltaTime =
-            useUnscaledTime
-                ? Time.unscaledDeltaTime
-                : Time.deltaTime;
-
-        UpdateLayerRuntime(
-            nature,
-            natureRuntime,
-            deltaTime
-        );
-
-        UpdateLayerRuntime(
-            wind,
-            windRuntime,
-            deltaTime
-        );
-
-        UpdateLayerRuntime(
-            rain,
-            rainRuntime,
-            deltaTime
-        );
     }
 
     public void Configure(WeatherSystem system)
@@ -263,511 +307,22 @@ public sealed class WeatherAudioController : MonoBehaviour
         );
     }
 
-    private void ApplyWeather(
-        WeatherType weather,
-        bool immediate,
-        bool forceNewClip = false,
-        bool deferRain = false)
+    private void ApplyWeather(WeatherType weather, bool immediate, bool forceNewClip = false)
     {
-        // A new target or an explicit preview supersedes the pending layer.
-        pendingRain = deferRain && (weather == WeatherType.Rain ||
-            weather == WeatherType.HeavyRain || weather == WeatherType.Storm);
-        appliedWeather = weather;
-        hasAppliedWeather = true;
-
-        ApplyLayerWeather(
-            nature,
-            natureRuntime,
-            weather,
-            immediate,
-            forceNewClip
-        );
-
-        ApplyLayerWeather(
-            wind,
-            windRuntime,
-            weather,
-            immediate,
-            forceNewClip
-        );
-
-        if (!pendingRain)
-            ApplyLayerWeather(rain, rainRuntime, weather, immediate, forceNewClip);
-    }
-
-    private void ApplyLayerWeather(
-        WeatherAudioLayerSettings settings,
-        LayerRuntime runtime,
-        WeatherType weather,
-        bool immediate,
-        bool forceNewClip)
-    {
-        EnsureLayerRuntime(
-            settings,
-            runtime
-        );
-
-        if (settings == null ||
-            !settings.enabled)
+        using (WeatherAudioMarker.Auto())
         {
-            FadeLayerToSilence(
-                runtime,
-                immediate
-            );
-
-            return;
+            appliedWeather = weather;
+            natureRuntime.Select(nature, weather, globalVolume, immediate, forceNewClip);
+            windRuntime.Select(wind, weather, globalVolume, immediate, forceNewClip);
+            rainRuntime.Select(rain, weather, globalVolume, immediate, forceNewClip);
         }
-
-        WeatherAudioState state =
-            settings.GetState(weather);
-
-        if (state == null)
-        {
-            FadeLayerToSilence(
-                runtime,
-                immediate
-            );
-
-            return;
-        }
-
-        float desiredVolume =
-            Mathf.Clamp01(
-                state.volume *
-                settings.masterVolume *
-                globalVolume
-            );
-
-        AudioClip selectedClip =
-            SelectClip(
-                state.clips,
-                runtime.lastSelectedClip,
-                forceNewClip
-            );
-
-        if (selectedClip == null ||
-            desiredVolume <= 0.0001f)
-        {
-            FadeLayerToSilence(
-                runtime,
-                immediate
-            );
-
-            return;
-        }
-
-        if (!forceNewClip &&
-            runtime.activeSource != null &&
-            runtime.activeSource.clip == selectedClip &&
-            runtime.activeSource.isPlaying)
-        {
-            runtime.activeTargetVolume =
-                desiredVolume;
-
-            if (immediate)
-                runtime.activeSource.volume =
-                    desiredVolume;
-
-            return;
-        }
-
-        AudioSource incoming =
-            GetInactiveSource(runtime);
-
-        AudioSource outgoing =
-            runtime.activeSource;
-
-        PrepareSource(
-            incoming,
-            selectedClip,
-            settings
-        );
-
-        incoming.volume =
-            immediate
-                ? desiredVolume
-                : 0f;
-
-        incoming.Play();
-
-        runtime.lastSelectedClip =
-            selectedClip;
-
-        runtime.fadingSource =
-            outgoing;
-
-        runtime.fadingTargetVolume = 0f;
-
-        runtime.activeSource =
-            incoming;
-
-        runtime.activeTargetVolume =
-            desiredVolume;
-
-        if (immediate)
-        {
-            StopAndClearSource(outgoing);
-
-            runtime.fadingSource = null;
-        }
-    }
-
-    private void UpdateLayerRuntime(
-        WeatherAudioLayerSettings settings,
-        LayerRuntime runtime,
-        float deltaTime)
-    {
-        if (runtime == null)
-            return;
-
-        float fadeSeconds =
-            settings != null
-                ? Mathf.Max(
-                    0.05f,
-                    settings.fadeSeconds
-                )
-                : 0.05f;
-
-        float maxDelta =
-            Mathf.Max(
-                0f,
-                deltaTime
-            ) / fadeSeconds;
-
-        if (runtime.activeSource != null)
-        {
-            float desired =
-                settings != null &&
-                settings.enabled
-                    ? runtime.activeTargetVolume
-                    : 0f;
-
-            runtime.activeSource.volume =
-                Mathf.MoveTowards(
-                    runtime.activeSource.volume,
-                    desired,
-                    maxDelta
-                );
-        }
-
-        if (runtime.fadingSource != null)
-        {
-            runtime.fadingSource.volume =
-                Mathf.MoveTowards(
-                    runtime.fadingSource.volume,
-                    runtime.fadingTargetVolume,
-                    maxDelta
-                );
-
-            if (runtime.fadingSource.volume <= 0.0001f)
-            {
-                StopAndClearSource(
-                    runtime.fadingSource
-                );
-
-                runtime.fadingSource = null;
-            }
-        }
-    }
-
-    private void FadeLayerToSilence(
-        LayerRuntime runtime,
-        bool immediate)
-    {
-        if (runtime == null)
-            return;
-
-        runtime.activeTargetVolume = 0f;
-        runtime.fadingTargetVolume = 0f;
-
-        if (!immediate)
-            return;
-
-        StopAndClearSource(
-            runtime.sourceA
-        );
-
-        StopAndClearSource(
-            runtime.sourceB
-        );
-
-        runtime.activeSource = null;
-        runtime.fadingSource = null;
-        runtime.lastSelectedClip = null;
-    }
-
-    private void PrepareSource(
-        AudioSource source,
-        AudioClip clip,
-        WeatherAudioLayerSettings settings)
-    {
-        if (source == null)
-            return;
-
-        source.Stop();
-        source.clip = clip;
-        source.loop = true;
-        source.playOnAwake = false;
-        source.spatialBlend = 0f;
-
-        source.outputAudioMixerGroup =
-            settings != null
-                ? settings.output
-                : null;
-
-        Vector2 pitchRange =
-            settings != null
-                ? settings.pitchRange
-                : new Vector2(1f, 1f);
-
-        float minPitch =
-            Mathf.Max(
-                0.01f,
-                Mathf.Min(
-                    pitchRange.x,
-                    pitchRange.y
-                )
-            );
-
-        float maxPitch =
-            Mathf.Max(
-                minPitch,
-                Mathf.Max(
-                    pitchRange.x,
-                    pitchRange.y
-                )
-            );
-
-        source.pitch =
-            UnityEngine.Random.Range(
-                minPitch,
-                maxPitch
-            );
-    }
-
-    private AudioSource GetInactiveSource(
-        LayerRuntime runtime)
-    {
-        if (runtime.activeSource == runtime.sourceA)
-            return runtime.sourceB;
-
-        return runtime.sourceA;
-    }
-
-    private static AudioClip SelectClip(
-        AudioClip[] clips,
-        AudioClip previous,
-        bool forceNewClip)
-    {
-        if (clips == null ||
-            clips.Length == 0)
-        {
-            return null;
-        }
-
-        List<AudioClip> valid =
-            new List<AudioClip>();
-
-        for (int i = 0; i < clips.Length; i++)
-        {
-            if (clips[i] != null)
-                valid.Add(clips[i]);
-        }
-
-        if (valid.Count == 0)
-            return null;
-
-        if (!forceNewClip &&
-            valid.Count == 1)
-        {
-            return valid[0];
-        }
-
-        if (valid.Count == 1)
-            return valid[0];
-
-        AudioClip selected =
-            valid[
-                UnityEngine.Random.Range(
-                    0,
-                    valid.Count
-                )
-            ];
-
-        if (selected == previous)
-        {
-            int index =
-                valid.IndexOf(selected);
-
-            index =
-                (index + UnityEngine.Random.Range(
-                    1,
-                    valid.Count
-                )) % valid.Count;
-
-            selected = valid[index];
-        }
-
-        return selected;
-    }
-
-    private void EnsureLayerRuntimes()
-    {
-        EnsureLayerRuntime(
-            nature,
-            natureRuntime
-        );
-
-        EnsureLayerRuntime(
-            wind,
-            windRuntime
-        );
-
-        EnsureLayerRuntime(
-            rain,
-            rainRuntime
-        );
-    }
-
-    private void EnsureLayerRuntime(
-        WeatherAudioLayerSettings settings,
-        LayerRuntime runtime)
-    {
-        if (runtime.sourceA == null)
-        {
-            runtime.sourceA =
-                CreateAudioSource(
-                    runtime.name + "_A"
-                );
-        }
-
-        if (runtime.sourceB == null)
-        {
-            runtime.sourceB =
-                CreateAudioSource(
-                    runtime.name + "_B"
-                );
-        }
-
-        AudioMixerGroup output =
-            settings != null
-                ? settings.output
-                : null;
-
-        runtime.sourceA.outputAudioMixerGroup =
-            output;
-
-        runtime.sourceB.outputAudioMixerGroup =
-            output;
-    }
-
-    private AudioSource CreateAudioSource(
-        string childName)
-    {
-        Transform existing =
-            transform.Find(
-                childName
-            );
-
-        GameObject child;
-
-        if (existing != null)
-        {
-            child = existing.gameObject;
-        }
-        else
-        {
-            child =
-                new GameObject(
-                    childName
-                );
-
-            child.transform.SetParent(
-                transform,
-                false
-            );
-        }
-
-        AudioSource source =
-            child.GetComponent<AudioSource>();
-
-        if (source == null)
-        {
-            source =
-                child.AddComponent<AudioSource>();
-        }
-
-        source.playOnAwake = false;
-        source.loop = true;
-        source.spatialBlend = 0f;
-        source.volume = 0f;
-
-        return source;
-    }
-
-    private void ResolveReferences()
-    {
-        if (weatherSystem == null)
-            weatherSystem = WeatherSystem.Instance;
-    }
-
-    private static float GetRuntimeVolume(
-        LayerRuntime runtime)
-    {
-        float a =
-            runtime != null &&
-            runtime.sourceA != null
-                ? runtime.sourceA.volume
-                : 0f;
-
-        float b =
-            runtime != null &&
-            runtime.sourceB != null
-                ? runtime.sourceB.volume
-                : 0f;
-
-        return Mathf.Max(a, b);
-    }
-
-    private static void StopAndClearSource(
-        AudioSource source)
-    {
-        if (source == null)
-            return;
-
-        source.Stop();
-        source.volume = 0f;
-        source.clip = null;
     }
 
     private void OnDisable()
     {
-        StopAndClearSource(
-            natureRuntime.sourceA
-        );
-
-        StopAndClearSource(
-            natureRuntime.sourceB
-        );
-
-        StopAndClearSource(
-            windRuntime.sourceA
-        );
-
-        StopAndClearSource(
-            windRuntime.sourceB
-        );
-
-        StopAndClearSource(
-            rainRuntime.sourceA
-        );
-
-        StopAndClearSource(
-            rainRuntime.sourceB
-        );
-
-        pendingRain = false;
-        hasAppliedWeather = false;
+        natureRuntime.Close();
+        windRuntime.Close();
+        rainRuntime.Close();
     }
 
     private void OnValidate()

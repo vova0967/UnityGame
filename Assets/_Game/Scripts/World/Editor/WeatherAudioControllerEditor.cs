@@ -86,7 +86,7 @@ public sealed class WeatherAudioControllerEditor : Editor
         EditorGUILayout.HelpBox(
             "Nature, Wind and Rain are three independent looping layers. " +
             "Thunder remains controlled by WorldThunderstormController. " +
-            "Each layer crossfades between two internal AudioSources, so changing weather does not hard-cut the previous loop.",
+            "Each distinct loop has a scene source. Weather changes blend volumes without restarting playback.",
             MessageType.Info
         );
     }
