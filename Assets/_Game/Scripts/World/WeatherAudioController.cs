@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using Unity.Profiling;
 
 [Serializable]
 public sealed class WeatherAudioState
@@ -115,6 +116,8 @@ public sealed class WeatherAudioController : MonoBehaviour
     private readonly LayerRuntime rainRuntime =
         new LayerRuntime("Rain");
 
+    private static readonly ProfilerMarker WeatherAudioMarker = new ProfilerMarker("GarageTales.WeatherAudio");
+    private bool pendingRain;
     private WeatherType appliedWeather;
     private bool hasAppliedWeather;
     private bool previewMode;
@@ -186,7 +189,14 @@ public sealed class WeatherAudioController : MonoBehaviour
         if (!hasAppliedWeather ||
             desiredWeather != appliedWeather)
         {
-            ApplyWeather(desiredWeather, false);
+            // Changing the wind and starting a rain loop can both demand audio data.
+            using (WeatherAudioMarker.Auto()) ApplyWeather(desiredWeather, false, deferRain: true);
+        }
+        else if (pendingRain)
+        {
+            pendingRain = false;
+            using (WeatherAudioMarker.Auto())
+                ApplyLayerWeather(rain, rainRuntime, appliedWeather, false, false);
         }
 
         float deltaTime =
@@ -253,8 +263,12 @@ public sealed class WeatherAudioController : MonoBehaviour
     private void ApplyWeather(
         WeatherType weather,
         bool immediate,
-        bool forceNewClip = false)
+        bool forceNewClip = false,
+        bool deferRain = false)
     {
+        // A new target or an explicit preview supersedes the pending layer.
+        pendingRain = deferRain && (weather == WeatherType.Rain ||
+            weather == WeatherType.HeavyRain || weather == WeatherType.Storm);
         appliedWeather = weather;
         hasAppliedWeather = true;
 
@@ -274,13 +288,8 @@ public sealed class WeatherAudioController : MonoBehaviour
             forceNewClip
         );
 
-        ApplyLayerWeather(
-            rain,
-            rainRuntime,
-            weather,
-            immediate,
-            forceNewClip
-        );
+        if (!pendingRain)
+            ApplyLayerWeather(rain, rainRuntime, weather, immediate, forceNewClip);
     }
 
     private void ApplyLayerWeather(
@@ -754,6 +763,7 @@ public sealed class WeatherAudioController : MonoBehaviour
             rainRuntime.sourceB
         );
 
+        pendingRain = false;
         hasAppliedWeather = false;
     }
 

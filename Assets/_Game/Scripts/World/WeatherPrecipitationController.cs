@@ -85,7 +85,12 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
     private float coverFactor = 1f;
 
     private static readonly ProfilerMarker RainMarker = new ProfilerMarker("GarageTales.Precipitation");
-    private bool effectsActive;
+    private static readonly ProfilerMarker RainStart = new ProfilerMarker("GarageTales.RainStart");
+    private static readonly ProfilerMarker SplashStart = new ProfilerMarker("GarageTales.SplashStart");
+    private const float SplashDelay = 0.25f;
+    private int visibleFrames;
+    private float rainSeconds;
+    private bool rainStarted, splashStarted;
     private const float RainStrength = 0.50f;
     private const float HeavyStrength = 0.80f;
 
@@ -118,7 +123,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         Instance = this;
 
         ResolveReferences();
-        SetEffectsActive(false);
+        StopEffects();
     }
 
     private void LateUpdate()
@@ -133,7 +138,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
 
             if (followTarget == null || currentIntensity <= 0f)
             {
-                if (effectsActive) SetEffectsActive(false);
+                if (visibleFrames > 0) StopEffects();
                 return;
             }
 
@@ -142,13 +147,38 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             coverFactor = wasDry ? exposure : Mathf.MoveTowards(coverFactor, exposure, coverFadeSpeed * Time.deltaTime);
             if (coverFactor <= 0f)
             {
-                if (effectsActive) SetEffectsActive(false);
+                if (visibleFrames > 0) StopEffects();
                 return;
             }
 
-            UpdateFollowPositions();
-            if (!effectsActive) SetEffectsActive(true);
-            ApplyVfx();
+            // Leave the weather change and audio crossfade their own frames.
+            // Never enable both GPU graphs together, even after a long frame.
+            if (visibleFrames < 2)
+            {
+                visibleFrames++;
+                return;
+            }
+            bool startRain = !rainStarted;
+            if (rainStarted && !splashStarted) rainSeconds += Time.deltaTime;
+            bool includeSplash = rainSeconds >= SplashDelay;
+            UpdateFollowPositions(includeSplash);
+            ApplyVfx(includeSplash);
+            if (startRain)
+            {
+                using (RainStart.Auto())
+                {
+                    if (rainEffect != null) rainEffect.enabled = true;
+                }
+                rainStarted = true;
+            }
+            else if (includeSplash && !splashStarted)
+            {
+                using (SplashStart.Auto())
+                {
+                    if (splashEffect != null) splashEffect.enabled = true;
+                }
+                splashStarted = true;
+            }
         }
     }
 
@@ -169,15 +199,16 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
         }
     }
 
-    private void SetEffectsActive(bool active)
+    private void StopEffects()
     {
-        // Both scene graphs start on OnPlay when enabled. No Reinit + Play pair.
-        if (rainEffect != null) rainEffect.enabled = active;
-        if (splashEffect != null) splashEffect.enabled = active;
-        effectsActive = active;
+        if (rainEffect != null && rainEffect.enabled) rainEffect.enabled = false;
+        if (splashEffect != null && splashEffect.enabled) splashEffect.enabled = false;
+        rainStarted = splashStarted = false;
+        visibleFrames = 0;
+        rainSeconds = 0f;
     }
 
-    private void UpdateFollowPositions()
+    private void UpdateFollowPositions(bool includeSplash)
     {
         if (rainEffect != null)
         {
@@ -186,7 +217,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             rainEffect.transform.SetPositionAndRotation(followTarget.position + offset, Quaternion.identity);
         }
 
-        if (splashEffect == null)
+        if (!includeSplash || splashEffect == null)
             return;
 
         Vector3 origin =
@@ -228,7 +259,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             coverCheckDistance, coverMask, QueryTriggerInteraction.Ignore);
     }
 
-    private void ApplyVfx()
+    private void ApplyVfx(bool includeSplash)
     {
         // Interpolate between presets, including when leaving a storm for clear skies.
         // Shelter reduces density only, without turning heavy drops into slow drizzle.
@@ -252,11 +283,8 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             dropLength
         );
 
-        ApplySplash(
-            actualSplashRate,
-            visibleIntensity,
-            windVelocity
-        );
+        if (includeSplash)
+            ApplySplash(actualSplashRate, visibleIntensity, windVelocity);
     }
 
     private void ApplyRain(
@@ -341,7 +369,7 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (Instance == this) SetEffectsActive(false);
+        if (Instance == this) StopEffects();
         currentIntensity = 0f;
     }
 

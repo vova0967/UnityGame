@@ -40,8 +40,9 @@ public sealed class WorldWetnessController : MonoBehaviour
     private sealed class RendererBinding
     {
         public Renderer renderer;
-        public MaterialState[] states;
-        public MaterialPropertyBlock[] originalBlocks;
+        public int slot;
+        public MaterialState state;
+        public readonly MaterialPropertyBlock original = new MaterialPropertyBlock();
         public WetnessExposureProbe exposureProbe;
         public float appliedWetness;
     }
@@ -322,7 +323,14 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private bool bindingsReady;
     private float lastWorldWetness = -1f;
+    private bool lastSampleSettled;
     private static readonly ProfilerMarker WetnessMarker = new ProfilerMarker("GarageTales.WetnessMaterials");
+    private static readonly ProfilerMarker TerrainMarker = new ProfilerMarker("GarageTales.WetnessTerrain");
+    private static readonly ProfilerMarker SlotsMarker = new ProfilerMarker("GarageTales.WetnessSlots");
+    // Limit both script time and the number of new per-material overrides sent to HDRP.
+    private const int SlotsPerFrame = 96;
+    private static readonly long SliceTicks = System.Math.Max(1L, System.Diagnostics.Stopwatch.Frequency / 2000L);
+    private int nextSlot, slotsRemaining;
     private const double MaterialInterval = 1.0 / 15.0;
     private double nextMaterialUpdate;
     private bool wetnessDirty;
@@ -362,9 +370,14 @@ public sealed class WorldWetnessController : MonoBehaviour
         if (timeSystem == null)
             AdvanceWetness(Time.deltaTime / 2f);
 
-        // Flush even if the clock has stopped since the last change.
-        if (wetnessDirty && Time.unscaledTimeAsDouble >= nextMaterialUpdate)
-            ApplyAllWetness(false);
+        // Finish pending slots even if the clock has stopped since the last change.
+        bool schedule = wetnessDirty && Time.unscaledTimeAsDouble >= nextMaterialUpdate;
+        if (!schedule && slotsRemaining == 0) return;
+        using (WetnessMarker.Auto())
+        {
+            if (schedule) ScheduleWetness(false);
+            if (slotsRemaining > 0) ApplyRendererSlice();
+        }
     }
 
     public void RebuildSceneBindings()
@@ -393,7 +406,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         lastTerrainDetailWetness = -1f;
         lastTerrainPrototypeRebuildWetness = -1f;
         bindingsReady = true;
-        ApplyAllWetness(true);
+        ScheduleWetness(true);
     }
 
     public void SetWetnessImmediate(float wetness)
@@ -406,7 +419,7 @@ public sealed class WorldWetnessController : MonoBehaviour
                 probe.SetWetnessImmediate(currentWetness);
         }
 
-        ApplyAllWetness(true);
+        ScheduleWetness(true);
     }
 
     private void ResolveReferences()
@@ -448,7 +461,7 @@ public sealed class WorldWetnessController : MonoBehaviour
 
         float target = GetTargetWetness();
 
-        if (!Mathf.Approximately(currentWetness, target))
+        if (currentWetness != target)
         {
             bool isWetting =
                 target > currentWetness;
@@ -480,7 +493,8 @@ public sealed class WorldWetnessController : MonoBehaviour
         }
 
         // A sheltered object may still be drying after the weather settles.
-        wetnessDirty |= probeChanged || currentWetness != lastWorldWetness;
+        wetnessDirty |= probeChanged || currentWetness != lastWorldWetness ||
+            (!lastSampleSettled && currentWetness == target);
     }
 
     private float GetTargetWetness()
@@ -571,46 +585,28 @@ public sealed class WorldWetnessController : MonoBehaviour
             if (materials == null || materials.Length == 0)
                 continue;
 
-            MaterialState[] states = new MaterialState[materials.Length];
-            MaterialPropertyBlock[] originals = new MaterialPropertyBlock[materials.Length];
-
-            bool any = false;
-
+            // One binding per supported slot lets a large multi-material mesh span frames.
+            WetnessExposureProbe probe = null;
+            bool first = true;
             for (int m = 0; m < materials.Length; m++)
             {
-                Material material = materials[m];
-
-                if (!ShouldProcessMaterial(material))
-                    continue;
-
-                states[m] = GetOrCreateMaterialState(material);
-
-                if (states[m] == null)
-                    continue;
-
-                any = true;
-
-                originals[m] = new MaterialPropertyBlock();
-            }
-
-            if (!any)
-                continue;
-
-            WetnessExposureProbe probe =
-                renderer.GetComponentInParent<WetnessExposureProbe>();
-
-            if (probe != null)
-                dynamicProbes.Add(probe);
-
-            rendererBindings.Add(
-                new RendererBinding
+                if (!ShouldProcessMaterial(materials[m])) continue;
+                MaterialState state = GetOrCreateMaterialState(materials[m]);
+                if (state == null) continue;
+                if (first)
+                {
+                    probe = renderer.GetComponentInParent<WetnessExposureProbe>();
+                    if (probe != null) dynamicProbes.Add(probe);
+                    first = false;
+                }
+                rendererBindings.Add(new RendererBinding
                 {
                     renderer = renderer,
-                    states = states,
-                    originalBlocks = originals,
+                    slot = m,
+                    state = state,
                     exposureProbe = probe
-                }
-            );
+                });
+            }
         }
     }
 
@@ -874,20 +870,28 @@ public sealed class WorldWetnessController : MonoBehaviour
         }
     }
 
-    private void ApplyAllWetness(bool force)
+    private void ScheduleWetness(bool force)
     {
-        using (WetnessMarker.Auto())
+        bool settled = currentWetness == GetTargetWetness();
+        if (force || currentWetness != lastWorldWetness || (settled && !lastSampleSettled))
         {
-            if (force || currentWetness != lastWorldWetness)
-            {
-                ApplyVegetationShaderGlobals();
-                ApplyTerrainWetness(force);
-                lastWorldWetness = currentWetness;
-            }
-            ApplyRendererWetness(force);
-            wetnessDirty = false;
-            nextMaterialUpdate = Time.unscaledTimeAsDouble + MaterialInterval;
+            ApplyVegetationShaderGlobals();
+            using (TerrainMarker.Auto()) ApplyTerrainWetness(force);
+            lastWorldWetness = currentWetness;
         }
+        lastSampleSettled = settled;
+        wetnessDirty = false;
+        nextMaterialUpdate = Time.unscaledTimeAsDouble + MaterialInterval;
+
+        // A new sample extends the circular pass without restarting at slot zero.
+        // Each slot reads the latest value, including when rain stops mid-pass.
+        slotsRemaining = rendererBindings.Count;
+        if (!force) return;
+
+        // Keep explicit editor previews and scene rebinds synchronous.
+        nextSlot = slotsRemaining = 0;
+        foreach (RendererBinding binding in rendererBindings)
+            ApplySlot(binding, true, true);
     }
 
     private void ApplyVegetationShaderGlobals()
@@ -1157,51 +1161,48 @@ public sealed class WorldWetnessController : MonoBehaviour
         lastVegetationSharedWetness = -1f;
     }
 
-    private void ApplyRendererWetness(bool force)
+    private void ApplyRendererSlice()
     {
-        for (int i = 0; i < rendererBindings.Count; i++)
+        using (SlotsMarker.Auto())
         {
-            RendererBinding binding = rendererBindings[i];
-
-            if (binding == null || binding.renderer == null)
-                continue;
-
-            float wetness =
-                binding.exposureProbe != null
-                    ? binding.exposureProbe.CurrentWetness
-                    : currentWetness;
-
-            // Even a block containing only the dry defaults excludes a renderer
-            // from SRP batching. A dry probe can coexist with a wet world.
-            if (wetness <= 0f)
+            long deadline = System.Diagnostics.Stopwatch.GetTimestamp() + SliceTicks;
+            bool settled = currentWetness == GetTargetWetness();
+            int count = System.Math.Min(slotsRemaining, SlotsPerFrame);
+            for (int i = 0; i < count; i++)
             {
-                RestoreDryRenderer(binding);
-                continue;
+                ApplySlot(rendererBindings[nextSlot], false, settled);
+                if (++nextSlot == rendererBindings.Count) nextSlot = 0;
+                slotsRemaining--;
+                if (System.Diagnostics.Stopwatch.GetTimestamp() >= deadline) break;
             }
-
-            if (!force && binding.appliedWetness == wetness)
-                continue;
-
-            if (wetnessBlock == null)
-                wetnessBlock = new MaterialPropertyBlock();
-
-            for (int m = 0; m < binding.states.Length; m++)
-            {
-                MaterialState state = binding.states[m];
-                if (state == null)
-                    continue;
-
-                // Capture each slot immediately before the first wet override.
-                // Gameplay may have changed it since scene load or the last rain.
-                if (binding.appliedWetness == 0f)
-                    binding.renderer.GetPropertyBlock(binding.originalBlocks[m], m);
-
-                binding.renderer.GetPropertyBlock(wetnessBlock, m);
-                ApplyMaterialWetness(state, wetnessBlock, wetness);
-                binding.renderer.SetPropertyBlock(wetnessBlock, m);
-            }
-            binding.appliedWetness = wetness;
         }
+    }
+
+    private void ApplySlot(RendererBinding binding, bool force, bool settled)
+    {
+        if (binding.renderer == null) return;
+        bool local = binding.exposureProbe != null;
+        float wetness = local ? binding.exposureProbe.CurrentWetness : currentWetness;
+        if (wetness <= 0f)
+        {
+            RestoreDryRenderer(binding);
+            return;
+        }
+        if (!force && binding.appliedWetness == wetness) return;
+        if (!force && !local && !settled && Mathf.Abs(binding.appliedWetness - wetness) < 1f / 255f)
+            return;
+
+        if (wetnessBlock == null) wetnessBlock = new MaterialPropertyBlock();
+        // Keep unrelated gameplay overrides, including changes made between showers.
+        if (binding.appliedWetness == 0f)
+            binding.renderer.GetPropertyBlock(binding.original, binding.slot);
+        if (binding.appliedWetness == 0f && binding.original.isEmpty)
+            wetnessBlock.Clear();
+        else
+            binding.renderer.GetPropertyBlock(wetnessBlock, binding.slot);
+        ApplyMaterialWetness(binding.state, wetnessBlock, wetness);
+        binding.renderer.SetPropertyBlock(wetnessBlock, binding.slot);
+        binding.appliedWetness = wetness;
     }
 
     private void ApplyMaterialWetness(
@@ -2116,8 +2117,10 @@ public sealed class WorldWetnessController : MonoBehaviour
     {
         float wetness = Mathf.Clamp01(currentWetness);
 
-        if (!force &&
-            Mathf.Abs(wetness - lastTerrainAppliedWetness) < 0.0005f)
+        // TerrainLayer setters invalidate native terrain state. Coalesce tiny
+        // changes, but always deliver the exact end of a transition.
+        if (!force && (wetness == lastTerrainAppliedWetness ||
+            (wetness != GetTargetWetness() && Mathf.Abs(wetness - lastTerrainAppliedWetness) < 1f / 64f)))
             return;
 
         foreach (TerrainLayerState state in terrainLayerStates.Values)
@@ -2201,12 +2204,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         if (binding.appliedWetness <= 0f)
             return;
 
-        for (int m = 0; m < binding.originalBlocks.Length; m++)
-        {
-            var original = binding.originalBlocks[m];
-            if (original == null) continue; // This slot was never overridden.
-            binding.renderer.SetPropertyBlock(original.isEmpty ? null : original, m);
-        }
+        binding.renderer.SetPropertyBlock(binding.original.isEmpty ? null : binding.original, binding.slot);
         binding.appliedWetness = 0f;
     }
 
@@ -2252,7 +2250,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     private void OnEnable()
     {
         if (Instance == this && bindingsReady)
-            ApplyAllWetness(true);
+            ScheduleWetness(true);
     }
 
     private void OnDisable()
