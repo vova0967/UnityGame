@@ -204,6 +204,9 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             splashes.Drain(splashEffect);
             bool wasDry = currentIntensity <= 0f;
             float target = weatherSystem != null ? GetWeatherRainStrength(weatherSystem.TargetWeather) : 0f;
+#if UNITY_EDITOR
+            if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Drops)) target = 0f;
+#endif
             currentIntensity = Mathf.MoveTowards(currentIntensity, target,
                 Time.deltaTime / Mathf.Max(0.1f, intensityResponseSeconds));
 
@@ -231,6 +234,9 @@ public sealed class WeatherPrecipitationController : MonoBehaviour
             }
             if (drops.Running && !splashes.Running) rainSeconds += Time.deltaTime;
             bool includeSplash = rainSeconds >= SplashDelay;
+#if UNITY_EDITOR
+            if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Splashes)) includeSplash = false;
+#endif
             UpdateFollowPositions(includeSplash);
             ApplyVfx(includeSplash);
             if (!drops.Running)

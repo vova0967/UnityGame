@@ -17,7 +17,9 @@ public sealed class WorldWetnessControllerEditor : Editor
 
         EditorGUILayout.LabelField("World Current", wetness.CurrentWetness.ToString("0.000"));
         EditorGUILayout.LabelField("World Target", wetness.TargetWetness.ToString("0.000"));
-        EditorGUILayout.LabelField("Unique Materials", wetness.RuntimeMaterialCount.ToString());
+        EditorGUILayout.LabelField("Village shader slots", wetness.GlobalVillageSlots.ToString());
+        EditorGUILayout.LabelField("Property block slots", wetness.LocalMaterialSlots.ToString());
+        EditorGUILayout.LabelField("Unique fallback materials", wetness.RuntimeMaterialCount.ToString());
         EditorGUILayout.LabelField("Runtime Terrain Layers", wetness.RuntimeTerrainLayerCount.ToString());
         EditorGUILayout.LabelField("Dynamic Exposure Probes", wetness.DynamicExposureProbeCount.ToString());
         EditorGUILayout.LabelField("Terrain Vegetation Data", wetness.TerrainVegetationDataCount.ToString());
@@ -27,7 +29,7 @@ public sealed class WorldWetnessControllerEditor : Editor
 
 
         EditorGUILayout.HelpBox(
-            "Terrain vegetation v6.7 rebuilds treePrototypes/detailPrototypes arrays so Terrain re-caches wet material values.",
+            "Village Wet Lit and supported foliage use shader globals. Terrain uses per-tile overrides. Other supported materials use the sliced property block queue.",
             MessageType.Info
         );
 

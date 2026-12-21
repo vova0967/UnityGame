@@ -33,6 +33,14 @@ public sealed class WeatherSystem : MonoBehaviour
 {
     public static WeatherSystem Instance { get; private set; }
 
+#if UNITY_EDITOR
+    // Only the explicit Play Mode diagnostic delays individual weather outputs.
+    public enum RainStage { Baseline, Atmosphere, Sound, Drops, Splashes, Globals, Terrain, Materials }
+    public static RainStage? MeasuringRain { get; set; }
+    public static bool HoldUntil(RainStage stage) =>
+        MeasuringRain.HasValue && MeasuringRain.Value < stage;
+#endif
+
     [Header("References")]
     [SerializeField] private GameTimeSystem timeSystem;
     [SerializeField] private Transform effectsAnchor;

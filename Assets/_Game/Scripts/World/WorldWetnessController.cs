@@ -235,6 +235,9 @@ public sealed class WorldWetnessController : MonoBehaviour
     private static readonly int SmoothnessRemapMaxId = Shader.PropertyToID("_SmoothnessRemapMax");
     private static readonly int SurfaceTypeId = Shader.PropertyToID("_SurfaceType");
 
+    private const string VillageShader = "Garage Tales/Village Wet Lit";
+    private static readonly int WetResponseId = Shader.PropertyToID("_GTWetResponse");
+    private static readonly int ToRainId = Shader.PropertyToID("_GTToRain");
     private static readonly int WorldWetnessGlobalId =
         Shader.PropertyToID("_WorldWetness");
 
@@ -295,6 +298,8 @@ public sealed class WorldWetnessController : MonoBehaviour
     public float CurrentWetness => currentWetness;
     public float TargetWetness => GetTargetWetness();
     public int RuntimeMaterialCount => materialStates.Count;
+    public int GlobalVillageSlots { get; private set; }
+    public int LocalMaterialSlots => rendererBindings.Count;
     public int RuntimeTerrainLayerCount { get; private set; }
     public int DynamicExposureProbeCount => dynamicProbes.Count;
     public int TerrainVegetationDataCount => terrainVegetationDatas.Count;
@@ -380,6 +385,9 @@ public sealed class WorldWetnessController : MonoBehaviour
         using (WetnessMarker.Auto())
         {
             if (schedule) ScheduleWetness(false);
+#if UNITY_EDITOR
+            if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Materials)) return;
+#endif
             if (slotsRemaining > 0) ApplyRendererSlice();
         }
     }
@@ -399,6 +407,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         terrainPrototypeMaterials.Clear();
         terrainVegetationBindings.Clear();
 
+        GlobalVillageSlots = 0;
         CacheExclusions();
         BindRenderers();
         BindTerrainVegetationPrototypes();
@@ -461,6 +470,9 @@ public sealed class WorldWetnessController : MonoBehaviour
 
     private void AdvanceWetness(float gameMinutes)
     {
+#if UNITY_EDITOR
+        if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Globals)) return;
+#endif
         if (gameMinutes <= 0f)
             return;
 
@@ -595,7 +607,14 @@ public sealed class WorldWetnessController : MonoBehaviour
             bool first = true;
             for (int m = 0; m < materials.Length; m++)
             {
-                if (!ShouldProcessMaterial(materials[m])) continue;
+                // Global materials never enter the per-renderer property block queue.
+                Material material = materials[m];
+                if (material != null && material.shader != null && material.shader.name == VillageShader)
+                {
+                    GlobalVillageSlots++;
+                    continue;
+                }
+                if (!ShouldProcessMaterial(material)) continue;
                 MaterialState state = GetOrCreateMaterialState(materials[m]);
                 if (state == null) continue;
                 if (first)
@@ -880,7 +899,17 @@ public sealed class WorldWetnessController : MonoBehaviour
         bool settled = currentWetness == GetTargetWetness();
         if (force || currentWetness != lastWorldWetness || (settled && !lastSampleSettled))
         {
-            ApplyVegetationShaderGlobals();
+            ApplyWeatherShaderGlobals();
+#if UNITY_EDITOR
+            // Leave this sample pending until terrain is released, even if the
+            // clock has already reached its target or the test is cancelled.
+            if (!force && WeatherSystem.HoldUntil(WeatherSystem.RainStage.Terrain))
+            {
+                wetnessDirty = true;
+                nextMaterialUpdate = Time.unscaledTimeAsDouble + MaterialInterval;
+                return;
+            }
+#endif
             using (TerrainMarker.Auto()) ApplyTerrainWetness(force);
             lastWorldWetness = currentWetness;
         }
@@ -899,8 +928,20 @@ public sealed class WorldWetnessController : MonoBehaviour
             ApplySlot(binding, true, true);
     }
 
-    private void ApplyVegetationShaderGlobals()
+    private void ApplyWeatherShaderGlobals()
     {
+        // Capture wind exposure as the material wets. The direction stays put
+        // during drying rather than making existing wet patches follow gusts.
+        var wind = WorldWindController.Instance;
+        if (currentWetness >= lastWorldWetness || currentWetness == 0f)
+        {
+            Vector3 velocity = wind != null ? wind.CurrentWindVelocityMetersPerSecond : Vector3.zero;
+            Vector3 toRain = (Vector3.up * 22f - velocity).normalized;
+            Shader.SetGlobalVector(ToRainId, new Vector4(toRain.x, toRain.y, toRain.z, 0f));
+        }
+        Shader.SetGlobalVector(WetResponseId, new Vector4(materialWetColorMultiplier,
+            materialWetSmoothness, Mathf.Min(materialWetSmoothnessRemapMin, materialWetSmoothnessRemapMax),
+            materialWetSmoothnessRemapMax));
         Shader.SetGlobalFloat(
             WorldWetnessGlobalId,
             Mathf.Clamp01(currentWetness)
@@ -932,9 +973,11 @@ public sealed class WorldWetnessController : MonoBehaviour
         );
     }
 
-    private static void ResetVegetationShaderGlobals()
+    private static void ResetWeatherShaderGlobals()
     {
         Shader.SetGlobalFloat(WorldWetnessGlobalId, 0f);
+        Shader.SetGlobalVector(WetResponseId, Vector4.zero);
+        Shader.SetGlobalVector(ToRainId, Vector4.zero);
         Shader.SetGlobalFloat(WorldWetnessVegetationDarkenGlobalId, 1f);
         Shader.SetGlobalFloat(WorldWetnessVegetationSmoothnessGlobalId, 0f);
         Shader.SetGlobalFloat(WorldWetnessBarkDarkenGlobalId, 1f);
@@ -2160,7 +2203,7 @@ public sealed class WorldWetnessController : MonoBehaviour
         if (Instance != this) return;
         RestoreRendererPropertyBlocks();
         RestoreTerrainBlocks();
-        ResetVegetationShaderGlobals();
+        ResetWeatherShaderGlobals();
 
         if (!Application.isPlaying)
             return;
@@ -2171,7 +2214,7 @@ public sealed class WorldWetnessController : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance != this) return;
-        ResetVegetationShaderGlobals();
+        ResetWeatherShaderGlobals();
 
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         UnsubscribeFromTime();

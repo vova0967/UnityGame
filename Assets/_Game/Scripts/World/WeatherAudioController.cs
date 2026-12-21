@@ -186,6 +186,9 @@ public sealed class WeatherAudioController : MonoBehaviour
                     ? weatherSystem.TargetWeather
                     : appliedWeather;
 
+#if UNITY_EDITOR
+        if (WeatherSystem.HoldUntil(WeatherSystem.RainStage.Sound)) desiredWeather = appliedWeather;
+#endif
         if (!hasAppliedWeather ||
             desiredWeather != appliedWeather)
         {

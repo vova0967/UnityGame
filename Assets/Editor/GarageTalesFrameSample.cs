@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Stage = WeatherSystem.RainStage;
 using Unity.Profiling;
 using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
@@ -185,6 +186,104 @@ internal static class GarageTalesFrameSample
             $"(конец кадра через {rainPeakAt:F2} с, намокание {wetnessAtPeak:P0}), кадров от 50 мс {rainStalls}\n";
     }
 
+    // A cumulative test. Collect each window before introducing the next source
+    // of work. Use the camera timestamps, not Time.deltaTime (clamped on stalls).
+    private const string StagesMenu = "Tools/Garage Tales/Measure rain by stages";
+    private static readonly (string label, double seconds)[] Stages =
+    {
+        ("Сухая сцена", 3), ("Небо, свет и ветер", 6), ("Звук", 4),
+        ("Капли", 4), ("Брызги", 4), ("Глобальные шейдеры", 2),
+        ("Рельеф", 2), ("Остальные материалы", 6)
+    };
+    private static readonly int[] StageEnds = new int[Stages.Length];
+    private static double stageStart;
+    private static bool sawRain, sawWetness;
+
+    [MenuItem(StagesMenu, true)]
+    private static bool CanMeasureStages() => CanMeasureRain() &&
+        WeatherPrecipitationController.Instance != null && WorldWetnessController.Instance != null;
+
+    [MenuItem(StagesMenu)]
+    private static void StartStages()
+    {
+        if (!CanMeasureStages()) return;
+        if (!DryWeather() || WorldWetnessController.Instance.CurrentWetness > 0f ||
+            WeatherPrecipitationController.Instance.IsUnderCover ||
+            GameTimeSystem.Instance == null || !GameTimeSystem.Instance.IsRunning)
+        {
+            Debug.Log("Garage Tales — запустите замер на сухой улице при ясной или облачной погоде с включёнными часами.");
+            return;
+        }
+
+        Array.Clear(StageEnds, 0, StageEnds.Length);
+        stageStart = 0;
+        sawRain = sawWetness = false;
+        WeatherSystem.MeasuringRain = Stage.Baseline;
+        try
+        {
+            StartSample(false);
+            EditorApplication.update += AdvanceStage;
+        }
+        catch
+        {
+            Stop();
+            throw;
+        }
+    }
+
+    private static void AdvanceStage()
+    {
+        if (!WeatherSystem.MeasuringRain.HasValue) return;
+        if (Time.realtimeSinceStartupAsDouble - lastSampleTime > 10 || WeatherSystem.Instance == null ||
+            WeatherPrecipitationController.Instance == null || WorldWetnessController.Instance == null)
+        {
+            Cancel();
+            return;
+        }
+
+        Stage stage = WeatherSystem.MeasuringRain.Value;
+        if (stage == Stage.Baseline ? !DryWeather() : WeatherSystem.Instance.TargetWeather != WeatherType.Rain)
+        {
+            Cancel();
+            return;
+        }
+        sawRain |= WeatherPrecipitationController.Instance.CurrentRainIntensity > 0f;
+        sawWetness |= WorldWetnessController.Instance.CurrentWetness > 0f;
+        int i = (int)stage;
+        if (elapsed - stageStart < Stages[i].seconds) return;
+        StageEnds[i] = Frames.Count;
+        stageStart = elapsed;
+        if (i + 1 < Stages.Length)
+        {
+            WeatherSystem.MeasuringRain = (Stage)(i + 1);
+            if (stage == Stage.Baseline) WeatherSystem.Instance.SetWeather(WeatherType.Rain);
+            return;
+        }
+
+        try
+        {
+            string counters = ReadCounters();
+            var wet = WorldWetnessController.Instance;
+            var report = new StringBuilder("Garage Tales — дождь по этапам. Предыдущие эффекты остаются включёнными.");
+            report.Append($"\nРаздолькино — {wet.GlobalVillageSlots} слотов на шейдере, " +
+                          $"отдельно обновляется {wet.LocalMaterialSlots} слотов в сцене.");
+            if (!sawRain || !sawWetness) report.Append("\nЗамер неполный. Проверьте укрытие и ход игровых часов.");
+            for (int j = 0; j < Stages.Length; j++)
+            {
+                int start = j == 0 ? 0 : StageEnds[j - 1];
+                var times = Frames.GetRange(start, StageEnds[j] - start);
+                if (times.Count == 0) continue;
+                times.Sort();
+                int firstSlow = times.FindIndex(ms => ms >= 50);
+                int slow = firstSlow < 0 ? 0 : times.Count - firstSlow;
+                report.Append($"\n{Stages[j].label} — P95 {Percentile(times, 0.95):F2} мс, " +
+                              $"макс. {times[times.Count - 1]:F2} мс, от 50 мс {slow}");
+            }
+            Debug.Log(report.AppendLine().Append(counters).ToString());
+        }
+        finally { Stop(); }
+    }
+
     [MenuItem(ToggleMenu, true)]
     private static bool CanToggle() => Available() && Title3TextureQuality.IsActive &&
                                       QualitySettings.globalTextureMipmapLimit <= 1;
@@ -236,6 +335,8 @@ internal static class GarageTalesFrameSample
             Debug.Log("Garage Tales — два замера по 10 с с прогревом. Стойте на месте и повторяйте одинаковые " +
                       "резкие повороты до конца сравнения. Между замерами возможна пауза при смене качества текстур.");
         }
+        else if (WeatherSystem.MeasuringRain.HasValue)
+            Debug.Log("Garage Tales — 2 с прогрева и 31 с замера. Стойте на улице, дождь включится автоматически.");
         else if (measuringRain)
             Debug.Log("Garage Tales — стойте под открытым небом. После прогрева и 1 с замера включится дождь.");
         else
@@ -359,7 +460,7 @@ internal static class GarageTalesFrameSample
             windowDone = elapsed >= 10.0;
             return;
         }
-        if (elapsed < 15.0) return;
+        if (WeatherSystem.MeasuringRain.HasValue || elapsed < 15.0) return;
 
         string report;
         try { report = DescribeRain() + ReadCounters(); }
@@ -539,6 +640,8 @@ internal static class GarageTalesFrameSample
     private static void Stop()
     {
         EditorApplication.update -= TriggerRain;
+        EditorApplication.update -= AdvanceStage;
+        WeatherSystem.MeasuringRain = null;
         measuringRain = false;
         EditorApplication.update -= AdvanceComparison;
 #if ENABLE_INPUT_SYSTEM
