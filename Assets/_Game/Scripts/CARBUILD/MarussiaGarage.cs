@@ -55,13 +55,30 @@ public sealed partial class MarussiaGarage : MonoBehaviour
             return;
         }
         player = FindAnyObjectByType<CameraRayManager>();
+        if (!PrepareAssembly()) return;
+        BuildTools();
+        if (player) gameObject.AddComponent<MarussiaWrenchGuide>().Bind(player);
+        foreach (CarPart part in parts)
+        {
+            part.condition = UnityEngine.Random.Range(.48f, .98f);
+            if (part.partID=="wheel") part.imbalance=UnityEngine.Random.Range(.003f,.022f);
+            if (part.requiredParentParts==null) part.requiredParentParts=Array.Empty<CarPart>();
+            part.Rebind();
+        }
+        InitService();
+        AnimateMotor(0);
+        Debug.Log($"Marussia • {parts.Count} деталей, {slots.Count} мест. F6 — гараж, J — опоры, F — за руль.");
+    }
+
+    private bool PrepareAssembly()
+    {
         parts.AddRange(GetComponentsInChildren<CarPart>(true));
         slots.AddRange(GetComponentsInChildren<PartSlot>(true));
         if (!ExistingPartsReady())
         {
             Debug.LogError("Marussia — не найдены штатные детали или точки подвески. Проверьте иерархию CAR.",this);
             enabled=false;
-            return;
+            return false;
         }
         left.enabled = right.enabled = false;
         chassis.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
@@ -93,18 +110,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         BuildMotor();
         BuildCabin();
         LinkParts();
-        BuildTools();
-        if (player) gameObject.AddComponent<MarussiaWrenchGuide>().Bind(player);
-        foreach (CarPart part in parts)
-        {
-            part.condition = UnityEngine.Random.Range(.48f, .98f);
-            if (part.partID=="wheel") part.imbalance=UnityEngine.Random.Range(.003f,.022f);
-            if (part.requiredParentParts==null) part.requiredParentParts=Array.Empty<CarPart>();
-            part.Rebind();
-        }
-        InitService();
-        AnimateMotor(0);
-        Debug.Log($"Marussia • {parts.Count} деталей, {slots.Count} мест. F6 — гараж, J — опоры, F — за руль.");
+        return true;
     }
 
     private bool ExistingPartsReady()
@@ -139,7 +145,7 @@ public sealed partial class MarussiaGarage : MonoBehaviour
         obj.transform.localPosition = pos;
         obj.transform.localScale = size;
         var col = obj.GetComponent<Collider>();
-        if (!solid) { col.enabled = false; Destroy(col); }
+        if (!solid) { col.enabled = false; if (Application.isPlaying) Destroy(col); }
         if (!palette.TryGetValue(tint, out Material mat))
         {
             var template = spanner.GetComponentInChildren<MeshRenderer>(true);

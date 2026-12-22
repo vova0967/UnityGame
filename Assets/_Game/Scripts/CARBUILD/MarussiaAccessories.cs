@@ -43,6 +43,7 @@ public sealed partial class MarussiaGarage
             warnings[i]=Shape(Part("Комбинация приборов").transform,"Лампа",
                 new Vector3(-.045f+i*.03f,-.072f,-.033f),new Vector3(.013f,.009f,.004f),i==3?Color.green:Color.red);
 
+        if (!Application.isPlaying) return;
         // A short original loop. No audio files are added to the repository.
         int[] notes={57,60,64,67,69,67,64,60,53,57,60,64,55,59,62,67};
         const int beat=6000;
@@ -141,6 +142,11 @@ public sealed partial class MarussiaGarage
         if (music) Destroy(music);
         if (rattleClip) Destroy(rattleClip);
         if (motorClip) Destroy(motorClip);
-        foreach (var mat in palette.Values) if (mat) Destroy(mat);
+        foreach (var mat in palette.Values)
+            if (mat)
+            {
+                if (Application.isPlaying) Destroy(mat);
+                else DestroyImmediate(mat);
+            }
     }
 }

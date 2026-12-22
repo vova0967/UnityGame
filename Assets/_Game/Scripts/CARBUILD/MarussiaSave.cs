@@ -139,7 +139,6 @@ public sealed partial class MarussiaGarage
 
     private void LoadCar()
     {
-        IndexSockets();
         Snapshot data=null;
         foreach (string path in new[]{SavePath,SavePath+".bak"})
         {

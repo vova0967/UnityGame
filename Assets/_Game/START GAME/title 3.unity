@@ -14428,6 +14428,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 175810c3a3c045c0b4a2bae97ec8a062, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarussiaGarage
+  assemblyLayout: {fileID: 11400000, guid: 11d694327bcf4611afb9ac6ecb078d48, type: 2}
   windowGlass: {fileID: 2100000, guid: f319e23a876b0644c98a00cc6fd2339f, type: 2}
   chassis: {fileID: 1494831967}
   left: {fileID: 1725953831}

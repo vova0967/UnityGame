@@ -126,9 +126,10 @@ internal sealed class MarussiaCorner
         Quaternion basis = body.rotation;
         Quaternion turn = Quaternion.FromToRotation(basis * vector, World(joint) - a);
         part.transform.SetPositionAndRotation(a, turn * basis * rest);
+        part.Slot.AdjustPose(part.transform);
     }
 
-    private void Pose()
+    internal void Pose()
     {
         if (!WishboneGeometry.Solve(upPivot, lowPivot, upLength, lowLength, upright,
                 -.33f + compression, out Vector2 top, out Vector2 bottom)) return;
@@ -139,6 +140,8 @@ internal sealed class MarussiaCorner
         Quaternion alignment = Quaternion.FromToRotation(body.rotation * (topJoint - bottomJoint), axis);
         Quaternion rotation = Quaternion.AngleAxis(steering, axis) * alignment * body.rotation;
         hub.transform.SetPositionAndRotation(World(bottom) - rotation * (bottomJoint * Size), rotation);
+        hub.Slot.AdjustPose(hub.transform);
+        rotation = hub.transform.rotation;
         // Camber adjustment is outboard of the upright so neither ball joint separates.
         Quaternion wheelPose = Quaternion.AngleAxis(-side * camber, rotation * Vector3.left) * rotation;
         Vector3 bearing = hub.transform.position + rotation * (spindle * Size);
@@ -148,15 +151,33 @@ internal sealed class MarussiaCorner
             Vector3 outer = bearing + rotation * Vector3.right * (rear?0:.14f*Size);
             link.transform.position = (inner + outer) * .5f;
             link.transform.rotation = Quaternion.LookRotation(Vector3.Cross(outer-inner,frame.up),frame.up);
+            link.Slot.AdjustPose(link.transform);
             link.transform.GetChild(0).localScale = new Vector3(Vector3.Distance(inner,outer)/Size,.034f,.034f);
         }
         center = bearing - wheelPose * Vector3.up * (.17f * side * Size);
-        wheelForward = wheelPose * Vector3.left;
-        Quaternion rolling = wheelPose * Quaternion.AngleAxis(-spin, Vector3.up);
-        wheelSlot.transform.SetPositionAndRotation(center, rolling *
-            (side < 0 ? Quaternion.Euler(180, 0, 0) : Quaternion.identity));
+        // Correct the neutral spindle BEFORE spin. A lateral edit must not make
+        // the contact patch orbit the hub as the wheel rolls.
+        Quaternion mirror = side < 0 ? Quaternion.Euler(180, 0, 0) : Quaternion.identity;
+        Quaternion spinRotation = Quaternion.AngleAxis(-spin, Vector3.up);
+        Quaternion rimPose = wheelPose;
+        if (wheelSlot.layout != null)
+        {
+            center += wheelPose * mirror * wheelSlot.layout.offset;
+            rimPose *= mirror * wheelSlot.layout.rotation * Quaternion.Inverse(mirror);
+        }
+        wheelForward = rimPose * Vector3.left;
+        wheelSlot.transform.SetPositionAndRotation(center, rimPose * spinRotation * mirror);
         if (disc.IsAttached)
-            disc.transform.SetPositionAndRotation(bearing - wheelPose * Vector3.up * (.096f * side * Size), rolling);
+        {
+            var hubCenter = bearing - wheelPose * Vector3.up * (.096f * side * Size);
+            var correction = disc.Slot.layout;
+            if (correction != null)
+            {
+                hubCenter += wheelPose * correction.offset;
+                wheelPose *= correction.rotation;
+            }
+            disc.transform.SetPositionAndRotation(hubCenter, wheelPose * spinRotation);
+        }
     }
 
     internal void Sample(float steer, float dt)
