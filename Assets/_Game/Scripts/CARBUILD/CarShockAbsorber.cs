@@ -42,6 +42,16 @@ public class CarShockAbsorber : MonoBehaviour
         if (shockRod != null) initialRodScale = shockRod.localScale;
     }
 
+#if UNITY_EDITOR
+    internal void PreviewAt(PartSlot slot)
+    {
+        lowerMountOnArm = slot.customLowerMount;
+        upperMountOnChassis = slot.customUpperMount;
+        Start();
+        FixedUpdate();
+    }
+#endif
+
     void FixedUpdate()
     {
         if (myPartScript == null || !myPartScript.IsAttached) return;
@@ -66,6 +76,7 @@ public class CarShockAbsorber : MonoBehaviour
                 transform.rotation = Quaternion.LookRotation(targetDirection, up) *
                     Quaternion.Euler(bodyPitchOffset, bodyRollOffset, 0f);
         }
+        if (myPartScript.Slot) myPartScript.Slot.AdjustPose(transform);
         // Вычисляем текущее «живое» расстояние между рычагом и кузовом в метрах
         float currentTotalDistance = Vector3.Distance(transform.position, upperMountOnChassis.position);
 

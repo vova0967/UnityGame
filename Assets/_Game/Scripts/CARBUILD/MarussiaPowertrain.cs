@@ -13,6 +13,7 @@ public sealed partial class MarussiaGarage
     }
 
     private State state = new State();
+    private readonly float[] pistonHeightCorrection = new float[4];
     private readonly Transform[] pistonSlots = new Transform[4];
 
     // Slider-crank displacement for an inline four. Cylinders 1/4 and 2/3 are paired.
@@ -33,6 +34,7 @@ public sealed partial class MarussiaGarage
         {
             Vector3 p=pistonSlots[i].localPosition;
             p.z=(.019f+offset+((i==0 || i==3)?-travel:travel))*Size/scale;
+            p.z += pistonHeightCorrection[i];
             pistonSlots[i].localPosition=p;
         }
     }

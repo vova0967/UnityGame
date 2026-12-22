@@ -267,6 +267,23 @@ public class CarPart : MonoBehaviour
         return false;
     }
 
+#if UNITY_EDITOR
+    // Only on the disposable editor copy. Do not touch collision pairs, events or saves.
+    internal void PreviewAt(PartSlot slot)
+    {
+        isAttached = true;
+        currentSlot = slot;
+        transform.SetParent(slot.transform, true);
+        transform.SetPositionAndRotation(slot.transform.position, slot.transform.rotation);
+    }
+#endif
+
+    internal void SetAssemblyMass(float mass)
+    {
+        savedMass = mass;
+        GetComponent<Rigidbody>().mass = mass;
+    }
+
     private void CacheRigidbodySettings()
     {
         if (cachedRigidbody == null)

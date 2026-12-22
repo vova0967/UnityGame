@@ -20,6 +20,15 @@ public class PartSlot : MonoBehaviour
     internal System.Func<bool> canRemove;
     internal bool Allows(CarPart part) => requirement == null || requirement(part);
 
+    internal MarussiaAssemblyLayout.Entry layout;
+    // Offsets are in metres in the neutral part basis, independent of FBX scale.
+    internal void AdjustPose(Transform target)
+    {
+        if (layout == null) return;
+        target.SetPositionAndRotation(target.position + target.rotation * layout.offset,
+            target.rotation * layout.rotation);
+    }
+
     private void Awake()
     {
         if (suspensionSystem == null)

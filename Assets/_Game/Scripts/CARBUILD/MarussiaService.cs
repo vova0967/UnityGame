@@ -50,7 +50,7 @@ public sealed partial class MarussiaGarage
         paper.gameObject.AddComponent<ItemInfo>().itemName="Тетрадь дедушки";
         BuildAccessories();
         BuildSound();
-        FitCoachwork();
+        FitAssembly();
         LoadCar();
     }
 

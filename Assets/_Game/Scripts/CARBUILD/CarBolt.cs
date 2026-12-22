@@ -72,6 +72,26 @@ public class CarBolt : MonoBehaviour
     private Vector3 screwedPosition;
     private Vector3 unscrewedPosition;
     private bool initialized;
+    private Vector3? authoredAxis;
+
+    internal float TravelMm => transform.parent.TransformVector(unscrewedPosition - screwedPosition).magnitude * 1000f;
+
+    internal void ApplySeat(Transform part, MarussiaAssemblyLayout.Fastener seat)
+    {
+        if (transform == part || !transform.parent) return;
+        EnsureInitialized();
+        var head = WrenchTarget;
+        var parent = transform.parent;
+        var relative = Quaternion.Inverse(transform.rotation) * head.rotation;
+        transform.rotation = part.rotation * seat.rotation * Quaternion.Inverse(relative);
+        transform.position += part.position + part.rotation * seat.position - head.position;
+        seatedRotation = transform.localRotation;
+        screwedPosition = transform.localPosition;
+        var outward = head.rotation * WrenchTurnAxisLocal;
+        authoredAxis = parent.InverseTransformDirection(outward);
+        unscrewedPosition = screwedPosition + parent.InverseTransformVector(outward * (seat.travelMm * .001f));
+        UpdatePosition();
+    }
 
     public int RequiredWrenchSizeMm =>
         Mathf.Max(
@@ -212,6 +232,7 @@ public class CarBolt : MonoBehaviour
         // Turn around the same parent-space axis as the axial travel.
         Vector3 axis = pushDirection == LocalDirection.X ? Vector3.right :
             pushDirection == LocalDirection.Y ? Vector3.up : Vector3.forward;
+        axis = authoredAxis ?? axis;
         transform.localRotation = Quaternion.AngleAxis((progress - 100f) * 7.2f, axis) * seatedRotation;
         transform.localPosition = Vector3.Lerp(
             unscrewedPosition,
